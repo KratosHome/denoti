@@ -37,6 +37,11 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
+  Future<void> openGoals() async {
+    await choose('tab-3');
+    await choose('stats-goals');
+  }
+
   Future<void> back() async {
     await binding.handlePopRoute();
     await pumpAndSettle();
@@ -81,8 +86,8 @@ void main() {
     t,
   ) async {
     await t.open(store);
-    await t.choose('tab-3');
-    await t.choose('stats-add-goal');
+    await t.openGoals();
+    await t.choose('goals-add');
     expect(syncEditors(store).value, 1);
     await t.choose('day-goal-work');
     await t.enterText(await t.reveal('day-goal-name'), 'Reading');
@@ -90,18 +95,19 @@ void main() {
     expect(syncEditors(store).value, 0);
     expect(store.hasEntriesThrough(today), isFalse);
     expect(store.weeklyGoals(today).single.rule.name, 'Reading');
+    await t.back();
     expect(_key('stats-sample'), findsOneWidget);
     expect(_key('stats-goals'), findsOneWidget);
-    await t.choose('tab-0');
     expect(find.text('Reading'), findsOneWidget);
+    await t.choose('tab-0');
+    expect(find.text('Reading'), findsNothing);
     await t.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Empty day opens goals and creation updates all entry points', (
-    t,
-  ) async {
+  testWidgets('Goals are managed from the weekly overview only', (t) async {
     await t.open(store);
-    await t.choose('day-goals');
+    expect(_key('day-goals'), findsNothing);
+    await t.openGoals();
     expect(find.text(s.goalEmpty), findsOneWidget);
     expect(find.text(s.goalIdea), findsOneWidget);
     await t.choose('goals-add');
@@ -117,14 +123,28 @@ void main() {
     expect(find.text(s.goalEmpty), findsNothing);
     await t.back();
     expect(find.text(goal.rule.name), findsOneWidget);
-    for (final (tab, key) in [(3, 'stats-goals'), (4, 'settings-goals')]) {
-      await t.choose('tab-$tab');
-      await t.choose(key);
-      await t.choose('goal-current-${goal.id}');
-      expect(find.text(s.goalNoEntries), findsOneWidget);
-      await t.back();
-      await t.back();
-    }
+    await t.choose('stats-goals');
+    await t.choose('goal-current-${goal.id}');
+    expect(find.text(s.goalNoEntries), findsOneWidget);
+    await t.back();
+    await t.back();
+    await t.choose('tab-4');
+    expect(_key('settings-goals'), findsNothing);
+    expect(find.text(s.goalsTitle), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('An ended goal stays accessible without active goals', (t) async {
+    final id = store.saveWeeklyGoal(
+      today,
+      const GoalRule(name: 'Reading', areaId: 'work', target: 3),
+    );
+    store.endWeeklyGoal(today, id);
+    await t.open(store);
+    await t.openGoals();
+    await t.choose('goal-current-$id');
+    expect(find.text(s.goalEnded), findsOneWidget);
+    expect(_key('goal-edit'), findsNothing);
     await t.pumpWidget(const SizedBox.shrink());
   });
 
@@ -149,7 +169,7 @@ void main() {
         .widget<SettingsPage>(find.byType(SettingsPage))
         .account
         .onIncoming!;
-    await t.choose('settings-goals');
+    await t.openGoals();
     store.saveWeeklyGoal(today, rule('Books', 600), id: id);
     incoming();
     await t.pump(const Duration(milliseconds: 150));
@@ -338,7 +358,7 @@ void main() {
       );
       walk(yesterday, 45);
       await t.open(store);
-      await t.choose('day-goals');
+      await t.openGoals();
       await t.choose('goal-$week-$id');
       await t.choose('goal-entry-${yesterday.day}');
       await t.choose('archive-edit');
@@ -348,7 +368,7 @@ void main() {
       await t.pumpAndSettle();
       expect(store.weeklyGoals(yesterday).single.entries, isEmpty);
       expect(store.goalReward?.id, id);
-      await t.choose('day-goals');
+      await t.openGoals();
       await t.choose('goal-$week-$id');
       expect(_key('goal-entry-${yesterday.day}'), findsNothing);
       expect(find.text(s.goalNoEntries), findsOneWidget);

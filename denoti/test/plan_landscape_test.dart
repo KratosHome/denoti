@@ -195,7 +195,8 @@ void main() {
       ),
     );
     await launch(t, small);
-    await t.select('day-goals');
+    await t.select('tab-3');
+    await t.select('stats-goals');
     await t.select('goal-current-$id');
     await t.select('goal-edit');
     await t.enterText(_key('day-goal-name'), 'Прогулянка');
@@ -244,7 +245,8 @@ void main() {
       await launch(t, size);
       await t.select('tab-1');
       await t.select('tab-0');
-      await t.select('day-goals');
+      await t.select('tab-3');
+      await t.select('stats-goals');
       await t.select('goals-add');
       final field = _key('day-goal-name');
       await t.enterText(field, 'Моя ціль');

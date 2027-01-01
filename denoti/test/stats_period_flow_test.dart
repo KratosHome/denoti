@@ -20,6 +20,7 @@ extension on WidgetTester {
     JournalStore store,
     DateTime today, {
     ValueChanged<DateTime>? onEdit,
+    VoidCallback? onGoals,
   }) async {
     view.devicePixelRatio = 1;
     view.physicalSize = const Size(402, 874);
@@ -39,7 +40,7 @@ extension on WidgetTester {
             showCalendar: false,
             onEdit: onEdit ?? (_) => fail('Unexpected edit'),
             onViewChanged: (_) => fail('Unexpected calendar switch'),
-            onGoals: () {},
+            onGoals: onGoals,
           ),
         ),
       ),
@@ -89,21 +90,25 @@ void main() {
         const DaySnapshot(entry: (mood: 5, note: 'Private draft')),
       )
       ..save(DateTime(2026, 1, 2), (mood: 1, note: 'Future'));
-    await t.openStats(store, today, onEdit: (day) => editing = day);
+    var openedGoals = false;
+    await t.openStats(
+      store,
+      today,
+      onEdit: (day) => editing = day,
+      onGoals: () => openedGoals = true,
+    );
     expect(_key('stats-sample'), findsOneWidget);
     expect(find.text('Example · Weekly overview'), findsOneWidget);
-    expect(_key('stats-add-goal'), findsOneWidget);
+    _expectValue('stats-goals', 'My goals');
     expect(find.text('Private draft'), findsNothing);
     expect(find.text('Future'), findsNothing);
     await t.choose('stats-start');
     expect(editing, today);
     expect(store.hasEntriesThrough(today), isFalse);
     expect(store.weeklyGoals(today), isEmpty);
-    await t.choose('stats-add-goal');
-    await t.choose('day-goal-days-4');
-    await t.choose('day-goal-save');
-    expect(store.weeklyGoals(today).single.rule.target, 4);
-    _expectValue('stats-goals', '0 of 4');
+    await t.choose('stats-goals');
+    expect(openedGoals, isTrue);
+    expect(store.weeklyGoals(today), isEmpty);
     expect(store.hasEntriesThrough(today), isFalse);
   });
 
@@ -213,8 +218,10 @@ void main() {
     }
     await t.openStats(store, today);
     _expectValue('stats-goals', '1 of 2');
+    _expectValue('stats-goals', 'Exercise · Walks of at least 30 min');
     await t.choose('stats-previous');
     _expectValue('stats-goals', '3 of 3');
+    _expectValue('stats-goals', 'Exercise · Walks of at least 20 min');
     await t.choose('stats-day-2026-12-08');
     expect(_key('archive-day'), findsOneWidget);
     await t.choose('archive-close');

@@ -70,7 +70,7 @@
 | `cycle-details` | `ui/period_history:_sheet` | Відкрити подробиці циклу | Довгий опис, дрібний текст, прокрутка | `cycle_calendar` |
 | `cycle-date` | `ui/period_history:showDatePicker` | Змінити дату початку або кінця періоду | Вибір, обмеження, скасування | `cycle_calendar` |
 | `cycle-delete` | `ui/period_history:showDialog` | Видалити період | Наслідки, кнопки видалення й скасування | `private_tracker_flows` |
-| `goals` | `ui/goals:page` | Відкрити цілі з дня або налаштувань | Перший запуск, прогрес, завершення, нагорода, історія | `goals_flow` |
+| `goals` | `ui/goals:page` | У «Статистиці» відкрити «Мої цілі» в огляді поточного тижня | Перший запуск, прогрес, завершення, нагорода, історія | `goals_flow` |
 | `goal-details` | `ui/goals:page` | Вибрати ціль | Інший тиждень, виконано частково й повністю, перехід до запису | `goals_flow` |
 | `goal-editor` | `ui/goal_editor:page` | Створити або змінити тижневу ціль | Прогулянка, нотатка, частота, нагадування і невалідний ввід | `goal_editor` |
 | `goal-end` | `ui/goal_editor:showDialog` | Завершити ціль | Скасування й підтвердження | `goal_editor` |
@@ -175,6 +175,7 @@
 | `health-preview` | `ui/health_day:page` | Переглянути імпорт за день | Сон, тренування, накладання, повторне відкриття | `health_settings` |
 | `health-date` | `ui/health_settings:showDatePicker` | Обрати дату в Apple Health | Поточний день, ніч через північ і межа діапазону | `health_settings` |
 | `health-options` | `ui/health_settings:PopupMenuButton` | Вибрати категорію для очищення | Сон і тренування, скасування | `health_settings` |
+| `health-auto-remove` | `ui/health_settings:showDialog` | Вимкнути автоматичне оновлення категорії Apple Health | Попередження, скасування та збереження | `health_settings` |
 | `health-clear` | `ui/health_settings:showDialog` | Підтвердити очищення рішень | Назва категорії, скасування, підтвердження | `health_settings` |
 | `stats-week` | `ui/stats_week:#_WeekChart` | Огляд тижня | Сім колонок, пропущені оцінки, обраний день | `stats_overview` |
 | `stats-month` | `ui/stats_month:#_MonthOverview` | Огляд місяця | Короткий і довгий місяць, пропуски, підписи днів | `stats_period_flow` |
@@ -191,6 +192,8 @@
 | ID | Код | Дія | Що зняти | Тест |
 | --- | --- | --- | --- | --- |
 | `app-devices` | `ui/device_app_usage:#DeviceAppUsage` | Перемкнути пристрій та групування | Програми або сфери, кільце, денні стовпчики, порожньо, довгі назви | `desktop_app_usage` |
+| `phone-usage-date` | `ui/usage_devices:showDatePicker` | Обрати день для введення екранного часу | Межі періоду, вибір і скасування | `usage_devices` |
+| `phone-usage-time` | `ui/usage_devices:showDialog` | Ввести екранний час телефона | Дата, введене значення та збереження | `usage_devices` |
 | `app-filter` | `ui/app_time_page:DropdownButton` | На iOS відкрити фільтр підключених груп | Усі програми, сфера, задача, порожня група | `app_time_page` |
 | `app-link` | `ui/app_time_links:showDialog` | Прив’язати застосунок до сфери чи задачі | Створення, зміна, відв’язування, помилка | `app_time_links` |
 | `app-link-target` | `ui/app_time_links:DropdownButton` | Відкрити список цілей у вікні зв’язку | Поточна ціль, довга назва, інші варіанти | `app_time_links` |

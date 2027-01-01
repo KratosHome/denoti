@@ -20,7 +20,6 @@ import 'ui/cycle_card.dart';
 import 'ui/day_actions.dart';
 import 'ui/day_clock.dart';
 import 'ui/day_media.dart';
-import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
 import 'ui/journal_loading.dart';
@@ -36,9 +35,6 @@ class DayPage extends StatefulWidget {
     this.scrollController,
     this.keyboardVisible = false,
     this.active = true,
-    this.goalRevision = 0,
-    this.onGoals,
-    this.onGoalsChanged,
     this.onOpenTask,
     this.healthRecords,
     this.healthSummary,
@@ -61,8 +57,7 @@ class DayPage extends StatefulWidget {
   healthRecords;
   final HealthDaySummary? healthSummary;
   final VoidCallback onProgressChanged, onAreasChanged;
-  final int areaRevision, goalRevision;
-  final VoidCallback? onGoals, onGoalsChanged;
+  final int areaRevision;
 
   @override
   State<DayPage> createState() => _DayPageState();
@@ -77,7 +72,6 @@ class _DayPageState extends State<DayPage> {
 
   final _fullDay = ValueNotifier(false);
   DayWorkSnapshot? _initialWork;
-  DayGoalData? _initialGoals;
   final _creationNotice = GlobalKey();
   final _note = TextEditingController();
   final _entryRevisions = <DateTime, int>{};
@@ -191,13 +185,6 @@ class _DayPageState extends State<DayPage> {
         _day,
         _areaTasks.values.expand((items) => items.map((item) => item.id)),
       );
-      List<WeeklyGoal>? goals;
-      try {
-        goals = store.weeklyGoals(now);
-      } on Object {
-        // DayGoalCard keeps its own retry action.
-      }
-      _initialGoals = (goals: goals, areas: _areas);
     }
     if (!_areas.contains(_created)) _created = null;
     _settings = store.trackerSettings;
@@ -302,7 +289,6 @@ class _DayPageState extends State<DayPage> {
           if (!mounted) return;
           _fullDay.value = true;
           _initialWork = null;
-          _initialGoals = null;
         });
       }
     } on Object catch (error) {
@@ -1151,14 +1137,6 @@ class _DayPageState extends State<DayPage> {
             fontFamily: 'Manrope',
           ),
         ),
-      ),
-      DayGoalCard(
-        store: widget.store,
-        day: widget.today,
-        initial: _initialGoals,
-        onGoals: widget.onGoals,
-        onChanged: widget.onGoalsChanged,
-        revision: (widget.areaRevision, widget.goalRevision),
       ),
     ];
   }

@@ -47,7 +47,8 @@ Future<void> captureSettingsScenes(WidgetTester t, CaptureScene capture) async {
   await t.closeScene();
   await t.closeScene();
 
-  await t.openScene('settings-goals');
+  await t.openScene('tab-3');
+  await t.openScene('stats-goals');
   await capture('goals', 'settings');
   await t.openScene('goals-add');
   await capture('goal-editor', 'create');
@@ -58,6 +59,7 @@ Future<void> captureSettingsScenes(WidgetTester t, CaptureScene capture) async {
   await t.closeScene();
   await t.closeScene();
 
+  await t.openScene('tab-4');
   await t.openScene('settings-journal');
   await capture('journal-prompt', 'settings');
   await t.openScene('journal-custom');

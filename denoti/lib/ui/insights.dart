@@ -673,11 +673,7 @@ class _StatsPageState extends State<StatsPage> {
                   first: first,
                   week: _week,
                   onWalkPlan: _walkPlan,
-                  onGoals: _anchor != null || widget.onGoals == null
-                      ? null
-                      : _week?.goals.isEmpty == true
-                      ? _addGoal
-                      : widget.onGoals,
+                  onGoals: _anchor == null ? widget.onGoals : null,
                   onMonth: (date) => _navigate(_Period.month, date),
                 );
                 return Column(
@@ -771,7 +767,6 @@ class _StatsPageState extends State<StatsPage> {
                         goals: _week?.goals ?? const [],
                         onStart: () => widget.onEdit(widget.today),
                         onGoals: widget.onGoals,
-                        onAddGoal: _addGoal,
                       )
                     else ...[
                       if (!empty)

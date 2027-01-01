@@ -42,10 +42,6 @@ String _when(BuildContext context, WeeklyGoal goal) {
   return '${days.join(', ')}  ·  ${time.format(context)}';
 }
 
-String _condition(Strings s, WeeklyGoal g) => g.rule.minimum == 0
-    ? s.goalNoteDays
-    : '${s.goalWalkFrom} ${NumberFormat.decimalPattern(s.localeName).format(g.rule.minimum)} ${s.minutes}';
-
 Future<DateTime?> showGoals(
   BuildContext context,
   JournalStore store,
@@ -340,7 +336,7 @@ class _GoalsPageState extends State<_GoalsPage> {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             children: [
-              Text(_condition(s, g), style: _hint(context)),
+              Text(goalCondition(s, g), style: _hint(context)),
               Text(
                 goalCount(s, g),
                 style: _title.copyWith(

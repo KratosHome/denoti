@@ -88,12 +88,11 @@ class _FirstOverview extends StatelessWidget {
     required this.goals,
     required this.onStart,
     required this.onGoals,
-    required this.onAddGoal,
   });
 
   final _Period period;
   final List<WeeklyGoal> goals;
-  final VoidCallback onStart, onAddGoal;
+  final VoidCallback onStart;
   final VoidCallback? onGoals;
 
   @override
@@ -166,17 +165,10 @@ class _FirstOverview extends StatelessWidget {
                 onPressed: onStart,
                 child: Text(s.calendarFirstAction, textAlign: TextAlign.center),
               ),
-              if (goals.isEmpty)
-                TextButton.icon(
-                  key: const ValueKey('stats-add-goal'),
-                  onPressed: onAddGoal,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(s.dayGoalAdd),
-                ),
             ],
           ),
         ),
-        if (goals.isNotEmpty) ...[
+        if (goals.isNotEmpty || onGoals != null && period == _Period.week) ...[
           const SizedBox(height: 12),
           GoalSummaryCard(goals: goals, onTap: onGoals),
         ],

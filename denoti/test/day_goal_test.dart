@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/ui/day_goal.dart';
+import 'package:denoti/ui/goals.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,9 +19,32 @@ Map<String, AreaEntry> _sport(int minutes, {bool walk = true}) => {
   'sport': AreaEntry(scale: AreaScale.faces, walk: walk, duration: minutes),
 };
 
-Finder _key(String name) => find.byKey(ValueKey('day-goal$name'));
+Finder _key(String name) => find.byKey(ValueKey(name));
 
 extension on WidgetTester {
+  Future<void> openSummary(JournalStore store, Locale locale) async {
+    final clock = ValueNotifier(_wed);
+    addTearDown(clock.dispose);
+    await pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: Strings.localizationsDelegates,
+        supportedLocales: Strings.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (context) => GoalSummaryCard(
+                goals: store.weeklyGoals(_wed),
+                onTap: () => showGoals(context, store, clock),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpAndSettle();
+  }
+
   Future<void> tapGoal(String name) async {
     final widget = _key(name);
     await Scrollable.ensureVisible(element(widget), alignment: .5);
@@ -126,50 +150,42 @@ void main() {
       addTearDown(t.view.reset);
       final store = JournalStore.memory();
       addTearDown(store.close);
-      Future<void> open(int revision) async {
-        await t.pumpWidget(
-          MaterialApp(
-            locale: const Locale('uk'),
-            localizationsDelegates: Strings.localizationsDelegates,
-            supportedLocales: Strings.supportedLocales,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: DayGoalCard(store: store, day: _wed, revision: revision),
-              ),
-            ),
-          ),
-        );
-        await t.pumpAndSettle();
-      }
-
-      await open(0);
-      await t.tapGoal('');
-      await t.tapGoal('-minutes-30');
-      await t.tapGoal('-days-7');
-      await t.tapGoal('-save');
+      await t.openSummary(store, const Locale('uk'));
+      await t.tapGoal('stats-goals');
+      await t.tapGoal('goals-add');
+      await t.tapGoal('day-goal-walk');
+      await t.tapGoal('day-goal-minutes-30');
+      await t.tapGoal('day-goal-days-7');
+      await t.tapGoal('day-goal-save');
       expect(store.dayGoals(_wed).first.target, 7);
       expect(store.dayGoals(_wed).first.minimum, 30);
       store.saveDay(_wed, _empty, _sport(30));
-      await open(1);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.openSummary(store, const Locale('uk'));
       expect(find.textContaining('1 із 7'), findsOneWidget);
-      await t.tapGoal('');
-      await t.tapGoal('-work');
-      await t.tapGoal('-save');
-      expect(_key(''), findsNothing);
-      await t.tapGoal('-edit-walk');
-      await t.tapGoal('-days-1');
-      await t.tapGoal('-save');
+      await t.tapGoal('stats-goals');
+      await t.tapGoal('goals-add');
+      await t.tapGoal('day-goal-work');
+      await t.tapGoal('day-goal-save');
+      final walk = store
+          .weeklyGoals(_wed)
+          .singleWhere((g) => g.rule.areaId == 'sport');
+      await t.tapGoal('goal-current-${walk.id}');
+      await t.tapGoal('goal-edit');
+      await t.tapGoal('day-goal-days-1');
+      await t.tapGoal('day-goal-save');
       expect(store.dayGoals(_wed).first.target, 1);
-      await t.tapGoal('-edit-walk');
-      await t.tapGoal('-remove');
+      await t.tapGoal('goal-edit');
+      await t.tapGoal('day-goal-remove');
       await t.tap(find.text('Скасувати'));
       await t.pumpAndSettle();
       expect(store.dayGoals(_wed).first.active, isTrue);
-      await t.tapGoal('-remove');
-      await t.tapGoal('-confirm-remove');
+      await t.tapGoal('day-goal-remove');
+      await t.tapGoal('day-goal-confirm-remove');
       expect(store.dayGoals(_wed).first.active, isFalse);
       expect(store.dayGoals(_wed).last.active, isTrue);
-      expect(_key(''), findsOneWidget);
+      expect(_key('goals-add'), findsOneWidget);
       expect(t.takeException(), isNull);
     },
   );
@@ -182,25 +198,17 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     final store = JournalStore.memory();
     addTearDown(store.close);
-    await t.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: Strings.localizationsDelegates,
-        supportedLocales: Strings.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: DayGoalCard(store: store, day: _wed),
-          ),
-        ),
-      ),
+    await t.openSummary(store, const Locale('ar'));
+    await t.tapGoal('stats-goals');
+    await t.tapGoal('goals-add');
+    expect(
+      Directionality.of(t.element(_key('day-goal-work'))),
+      TextDirection.rtl,
     );
-    await t.pumpAndSettle();
-    await t.tapGoal('');
-    expect(Directionality.of(t.element(_key('-work'))), TextDirection.rtl);
-    await t.tapGoal('-work');
-    expect(_key('-minutes-20'), findsNothing);
-    await t.tapGoal('-days-4');
-    await t.tapGoal('-save');
+    await t.tapGoal('day-goal-work');
+    expect(_key('day-goal-minutes-20'), findsNothing);
+    await t.tapGoal('day-goal-days-4');
+    await t.tapGoal('day-goal-save');
     expect(store.dayGoals(_wed).last.target, 4);
     expect(t.takeException(), isNull);
   });

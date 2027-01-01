@@ -45,7 +45,9 @@ void main() {
       expect(t.getBottomLeft(view).dy, 844);
       await t.drag(view, const Offset(0, -4000));
       await t.pumpAndSettle();
-      final last = _key('day-goal');
+      expect(_key('day-goal'), findsNothing);
+      expect(_key('day-goals'), findsNothing);
+      final last = _key('add-area');
       expect(last.hitTestable(), findsOneWidget);
       expect(
         t.getBottomLeft(last).dy,

@@ -109,6 +109,7 @@ void main() {
     await t.pumpAndSettle();
     await t.choose(_key('tab-4'));
     expect(find.text(s.settingsJournal), findsOneWidget);
+    expect(find.text(s.goalsTitle), findsNothing);
     expect(find.text(s.settingsData), findsOneWidget);
     for (final name in ['areas', 'trackers', 'sounds', 'language', 'storage']) {
       expect(_key('settings-$name'), findsOneWidget);

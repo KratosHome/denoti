@@ -56,7 +56,6 @@ class SettingsPage extends StatefulWidget {
     required this.account,
     required this.onAreasChanged,
     required this.onReminders,
-    required this.onGoals,
     required this.onDay,
     required this.healthImporter,
   });
@@ -64,7 +63,7 @@ class SettingsPage extends StatefulWidget {
   final JournalStore store;
   final HealthImporter healthImporter;
   final AccountSession account;
-  final VoidCallback onAreasChanged, onReminders, onDay, onGoals;
+  final VoidCallback onAreasChanged, onReminders, onDay;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -245,14 +244,6 @@ class _SettingsPageState extends State<SettingsPage> {
                         store,
                         widget.onAreasChanged,
                       ),
-                    ),
-                    _Row(
-                      key: const ValueKey('settings-goals'),
-                      icon: Icons.flag_outlined,
-                      color: context.palette.accent,
-                      title: s.goalsTitle,
-                      detail: Text(s.dayGoalWeek),
-                      onTap: widget.onGoals,
                     ),
                     if (hasAppleServices) ...[
                       _Row(

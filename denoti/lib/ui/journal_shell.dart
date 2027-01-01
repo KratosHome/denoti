@@ -696,9 +696,6 @@ class _JournalShellState extends State<JournalShell>
                     active: tab == _Tab.day,
                     keyboardVisible: keyboard,
                     scrollController: _dayScroll,
-                    goalRevision: revision,
-                    onGoals: _openGoals,
-                    onGoalsChanged: _goalsChanged,
                     today: today,
                     selected: selected,
                     onSelect: (value) => setState(() => selected = value),
@@ -769,7 +766,6 @@ class _JournalShellState extends State<JournalShell>
                       onAreasChanged: _areasChanged,
                       onDay: () => _selectTab(_Tab.day),
                       onReminders: _showReminders,
-                      onGoals: _openGoals,
                     )
                   else
                     const SizedBox.shrink(),

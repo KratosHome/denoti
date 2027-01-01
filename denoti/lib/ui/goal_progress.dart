@@ -111,7 +111,7 @@ class _ProgressPageState extends State<_ProgressPage> {
               GoalBar(g),
               const SizedBox(height: 12),
               Text(
-                '${s.dayGoalWeek} · ${_condition(s, g)}',
+                '${s.dayGoalWeek} · ${goalCondition(s, g)}',
                 style: _hint(context),
               ),
               const SizedBox(height: 16),

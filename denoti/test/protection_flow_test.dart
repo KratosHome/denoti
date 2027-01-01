@@ -6,6 +6,7 @@ import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/alarm_session.dart';
+import 'package:denoti/ui/journal_loading.dart';
 import 'package:denoti/ui/settings_page.dart';
 import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
@@ -555,6 +556,166 @@ void main() {
       expect(session.deliveryPaused, isFalse);
     }
   }, variant: TargetPlatformVariant.mobile());
+
+  group('iOS app switcher', () {
+    late List<bool> permissions;
+    setUp(() {
+      permissions = [];
+      messenger.setMockMethodCallHandler(_privacy, (call) async {
+        if (call.method == 'setSwitcherPreview') {
+          permissions.add(call.arguments as bool);
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(_privacy, null));
+    });
+
+    void ios(String name, WidgetTesterCallback test) => testWidgets(
+      name,
+      test,
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    ios('A password-free draft stays visible while delivery pauses', (t) async {
+      device.password = null;
+      store.writeDraft(
+        DateTime.now(),
+        const DaySnapshot(entry: (mood: null, note: _draft)),
+      );
+      await t.open(store);
+      final session = await t.deliverySession();
+      final lifecycle = t.binding.handleAppLifecycleStateChanged;
+      lifecycle(AppLifecycleState.inactive);
+      await t.pump();
+      expect(find.text(_draft), findsOneWidget);
+      expect(find.byType(JournalLoading), findsNothing);
+      expect(permissions.last, isTrue);
+      expect(session.deliveryPaused, isTrue);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.paused);
+      await t.pump(const Duration(minutes: 2));
+      expect(find.text(_draft), findsOneWidget);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.inactive);
+      lifecycle(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.text(_draft), findsOneWidget);
+      expect(session.deliveryPaused, isFalse);
+      expect(device.calls, isNot(contains('lock')));
+    });
+
+    ios('The open note remains readable on a quick second switch', (t) async {
+      device.password = null;
+      await t.open(store);
+      await t.tapKey('tab-2');
+      await t.tapKey('notes-tab-all');
+      await t.tapKey('note-create');
+      await t.enterText(_key('note-body'), _draft);
+      await t.tapKey('note-mode-read');
+      final lifecycle = t.binding.handleAppLifecycleStateChanged;
+      for (var i = 0; i < 2; i++) {
+        lifecycle(AppLifecycleState.inactive);
+        await t.pump();
+        expect(find.text(_draft), findsOneWidget);
+        expect(find.byType(JournalLoading), findsNothing);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.paused);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.resumed);
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+      expect(find.text(_draft), findsOneWidget);
+    });
+
+    ios('A revealed backup password never enters the preview', (t) async {
+      device.password = null;
+      const backup = MethodChannel('app.denoti.journal/backup');
+      messenger.setMockMethodCallHandler(backup, (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(backup, null));
+      await t.open(store);
+      await t.tapKey('tab-4');
+      await t.tapKey('settings-storage');
+      expect(permissions.last, isTrue);
+      await t.tapKey('storage-backup');
+      await t.password('backup-password', _original);
+      await t.tap(find.byTooltip(_s.protectShow).first);
+      await t.pumpAndSettle();
+      final field = _input('backup-password');
+      expect(t.widget<EditableText>(field).obscureText, isFalse);
+      expect(permissions.last, isFalse);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      expect(field, findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(t.widget<EditableText>(field).obscureText, isTrue);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(permissions.last, isTrue);
+    });
+
+    for (final seconds in [0, 60, 300]) {
+      ios('A $seconds-second lock delay never exposes the snapshot', (t) async {
+        device.delay = seconds;
+        store.save(DateTime.now(), (mood: 3, note: _draft));
+        await t.open(store);
+        await t.unlock();
+        expect(find.text(_draft), findsOneWidget);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await t.pump();
+        expect(find.text(_draft), findsNothing);
+        expect(find.byType(JournalLoading), findsOneWidget);
+        expect(permissions, isNotEmpty);
+        expect(permissions, isNot(contains(true)));
+        await t.background(seconds: 30);
+        expect(find.text(_draft), seconds == 0 ? findsNothing : findsOneWidget);
+      });
+    }
+
+    ios('Switching protection on and off changes the next snapshot', (t) async {
+      device.password = null;
+      await t.open(store);
+      await t.protection();
+      expect(permissions.last, isTrue);
+      await t.tapKey('protection-create');
+      expect(permissions.last, isFalse);
+      await t.password('new', _original);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      expect(_input('new'), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      await t.savePassword(_original);
+      expect(permissions.last, isFalse);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.tapKey('protection-disable');
+      await t.password('current', _original);
+      await t.tapKey('protection-confirm');
+      expect(permissions.last, isTrue);
+    });
+
+    ios('Unknown or missing vault status keeps the cover', (t) async {
+      store.setProtectionRequired(true);
+      device
+        ..password = null
+        ..unreadable = true;
+      final release = delayReply('status');
+      await t.open(store);
+      expect(permissions, isNot(contains(true)));
+      release();
+      await t.pumpAndSettle();
+      expect(find.text(_s.protectError), findsOneWidget);
+      device.unreadable = false;
+      await t.tap(find.text(_s.retry));
+      await t.pumpAndSettle();
+      expect(find.text(_s.protectRecover), findsWidgets);
+      expect(permissions, isNotEmpty);
+      expect(permissions, isNot(contains(true)));
+    });
+  });
 
   group('macOS window privacy', () {
     late Map<String, Object?> window;

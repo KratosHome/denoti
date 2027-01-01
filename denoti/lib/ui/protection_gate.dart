@@ -21,6 +21,8 @@ class ProtectionGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final access = ProtectionScope.of(context);
     final s = Strings.of(context);
+    // A visible iOS snapshot must not resume background work or accept input.
+    final preview = access.obscured && access.allowsSwitcherPreview;
     final showLock = access.locked && !access.failed && !access.loading;
     if (showLock && !access.obscured && !access.hasOpened) {
       startupTrace?.afterFrame(context, StartupEvent.lockFrame);
@@ -30,10 +32,13 @@ class ProtectionGate extends StatelessWidget {
       children: [
         if (access.hasOpened)
           Offstage(
-            offstage: access.blocked,
-            child: ExcludeFocus(
-              excluding: access.blocked,
-              child: TickerMode(enabled: !access.blocked, child: child),
+            offstage: access.blocked && !preview,
+            child: IgnorePointer(
+              ignoring: preview,
+              child: ExcludeFocus(
+                excluding: access.blocked,
+                child: TickerMode(enabled: !access.blocked, child: child),
+              ),
             ),
           ),
         if (access.failed)
@@ -67,10 +72,13 @@ class ProtectionGate extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => const LockScreen()),
             ),
           ),
-        JournalTransition(
-          key: loadingKey,
-          waiting: access.loading,
-          obscured: access.obscured,
+        Offstage(
+          offstage: preview,
+          child: JournalTransition(
+            key: loadingKey,
+            waiting: access.loading,
+            obscured: access.obscured,
+          ),
         ),
       ],
     );

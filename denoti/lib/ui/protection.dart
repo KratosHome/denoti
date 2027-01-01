@@ -158,7 +158,10 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _left;
   final bool _mac =
       hasAppleServices && defaultTargetPlatform == TargetPlatform.macOS;
+  final bool _ios =
+      hasAppleServices && defaultTargetPlatform == TargetPlatform.iOS;
   int _windowEpoch = 0;
+  int _passwordFields = 0;
 
   // A Mac window can be read alongside another app. Only an authenticated
   // session can opt out of the native cover. -1 means no password is set.
@@ -167,12 +170,31 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     return enabled ? delay : -1;
   }
 
+  // A lock delay grants time to return, never access to a protected snapshot.
+  bool get allowsSwitcherPreview =>
+      _ios && !_disposed && _windowDelay == -1 && _passwordFields == 0;
+
+  // UIKit can capture a revealed password before Flutter masks it on inactive.
+  VoidCallback protectPasswordField() {
+    if (!_ios) return () {};
+    if (++_passwordFields == 1) unawaited(_updateWindow());
+    return () {
+      if (--_passwordFields == 0 && !_disposed) unawaited(_updateWindow());
+    };
+  }
+
   Future<void> _updateWindow() async {
-    if (!_mac) return;
     try {
-      await _privacy.invokeMethod<void>('inactiveDelay', _windowDelay);
+      if (_mac) {
+        await _privacy.invokeMethod<void>('inactiveDelay', _windowDelay);
+      } else if (_ios) {
+        await _privacy.invokeMethod<void>(
+          'setSwitcherPreview',
+          allowsSwitcherPreview,
+        );
+      }
     } on PlatformException {
-      // Flutter still enforces the lock if AppKit is shutting down.
+      // Flutter still enforces the lock if the window is shutting down.
     }
   }
 
@@ -423,12 +445,15 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
       obscured = false;
       notifyListeners();
     }
+    // A reconnected iOS scene starts with previews disabled.
+    if (_ios) unawaited(_updateWindow());
     _ready();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    if (_ios) unawaited(_updateWindow());
     _initial?.dispose();
     _timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);

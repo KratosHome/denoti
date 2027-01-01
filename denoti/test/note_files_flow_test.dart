@@ -116,6 +116,49 @@ void main() {
     expect(current.updatedAt, original.updatedAt);
   }
 
+  for (final (platform, size) in [
+    (TargetPlatform.iOS, const Size(320, 568)),
+    (TargetPlatform.macOS, const Size(1080, 780)),
+  ]) {
+    testWidgets('Markdown imports from Folders use the current destination', (
+      t,
+    ) async {
+      final parent = store.createNoteFolder('Подорожі');
+      final folder = store.createNoteFolder(
+        'Маршрути до гірських озер',
+        parentId: parent,
+      );
+      await t.openNotes(store);
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      await t.choose('notes-tab-folders');
+      reply = _file();
+      await t.choose('notes-import');
+      expect(store.notes(), isEmpty);
+      await t.choose('note-import-confirm');
+      final unfiled = store.notes().single;
+      expect(store.noteFolderIds()[unfiled.id], isNull);
+      await t.choose('note-back');
+      await t.choose('folder-none');
+      expect(_key('note-open-${unfiled.id}'), findsOneWidget);
+      expect(_key('notes-import'), findsOneWidget);
+      await t.choose('folder-back');
+      await t.choose('folder-$parent');
+      await t.choose('folder-$folder');
+      await t.choose('notes-import');
+      expect(store.notes(), hasLength(1));
+      await t.choose('note-import-confirm');
+      final copy = store.notes().singleWhere((n) => n.id != unfiled.id);
+      expect(store.noteFolderIds(), {copy.id: folder});
+      expect(copy.body, _body);
+      expect(copy.links.isEmpty, isTrue);
+      await t.choose('note-back');
+      expect(_key('note-open-${copy.id}'), findsOneWidget);
+      expect(_key('note-open-${unfiled.id}'), findsNothing);
+      expect(calls.map((call) => call.method), ['pick', 'pick']);
+    }, variant: TargetPlatformVariant.only(platform));
+  }
+
   testWidgets('Canceling the picker or read-only preview creates no data', (
     t,
   ) async {

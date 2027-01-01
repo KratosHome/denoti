@@ -263,8 +263,8 @@ void main() {
     final lifecycle = t.binding.handleAppLifecycleStateChanged;
     lifecycle(AppLifecycleState.inactive);
     await t.pump();
-    expect(find.byType(JournalLoading), findsOneWidget);
-    expect(find.byType(WelcomePage), findsNothing);
+    expect(find.byType(JournalLoading), findsNothing);
+    expect(find.byType(WelcomePage), findsOneWidget);
     lifecycle(AppLifecycleState.resumed);
     await t.pump();
     expect(find.byType(JournalLoading), findsNothing);
@@ -458,6 +458,7 @@ void main() {
   ios('An iOS resume reveals the retry screen only after its frame', (t) async {
     final ready = <AppLifecycleState?>[];
     messenger.setMockMethodCallHandler(_privacy, (call) async {
+      if (call.method == 'setSwitcherPreview') return null;
       expect(call.method, 'ready');
       ready.add(t.binding.lifecycleState);
       return null;

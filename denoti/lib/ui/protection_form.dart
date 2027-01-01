@@ -386,6 +386,7 @@ class _Secret extends StatefulWidget {
 
 class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   bool hide = true;
+  late final VoidCallback _releasePreviewGuard;
 
   // Masking the last character can widen it without changing the selection.
   bool _keepCaretVisible(ScrollMetricsNotification notification) {
@@ -407,6 +408,10 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _releasePreviewGuard = context
+        .getInheritedWidgetOfExactType<ProtectionScope>()!
+        .notifier!
+        .protectPasswordField();
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -420,6 +425,7 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _releasePreviewGuard();
     super.dispose();
   }
 

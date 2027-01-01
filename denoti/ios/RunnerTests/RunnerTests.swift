@@ -456,6 +456,27 @@ struct HealthChoiceTests {
 }
 
 struct JournalCoverTests {
+  @Test @MainActor func switcherPreviewRequiresExplicitPermission() {
+    let delegate = SceneDelegate()
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    delegate.window = window
+    let journal = UIView(frame: window.bounds)
+    window.addSubview(journal)
+    delegate.conceal()
+    #expect(window.subviews.last is UIImageView)
+
+    for permission: Any? in [false, nil, 1, "true"] {
+      window.subviews.last?.removeFromSuperview()
+      delegate.setSwitcherPreview(true)
+      delegate.conceal()
+      delegate.conceal()
+      #expect(window.subviews.last === journal)
+      delegate.setSwitcherPreview(permission)
+      delegate.conceal()
+      #expect(window.subviews.last is UIImageView)
+    }
+  }
+
   @Test @MainActor func privacyCoverUsesTheOpaqueLaunchBackgroundAndBook() throws {
     let cover = SceneDelegate.makePrivacyCover()
     let image = try #require(cover.image)

@@ -114,7 +114,7 @@ extension _NotesBrowser on _NotesPageState {
               onPressed: () => _folderAction(_FolderAction.create, folder),
               icon: const Icon(Icons.create_new_folder_outlined),
             ),
-          if (!lib.browsing && !lib.archive && !_failed) ...[
+          if (!lib.archive && !_failed) ...[
             if (lib.byDay && !sidebar)
               IconButton(
                 key: const ValueKey('notes-by-date'),
@@ -136,7 +136,7 @@ extension _NotesBrowser on _NotesPageState {
                 onPressed: _chooseExisting,
                 icon: const Icon(Icons.add_link_rounded),
               ),
-            if (!lib.byDay) ...[
+            if (lib.tab == _NotesTab.all) ...[
               IconButton(
                 key: const ValueKey('notes-tasks'),
                 tooltip: s.notesForTask,
@@ -169,6 +169,12 @@ extension _NotesBrowser on _NotesPageState {
         final query = _search.text.trim();
         final inlineSearch =
             roomy && !detail && b.maxWidth >= (lib.byDay ? 730 : 825);
+        // Reserve space for Back, the four actions and a readable title.
+        final stackActions =
+            folder != null &&
+            hasAppleServices &&
+            b.maxWidth <
+                48 + 4 * 44 + MediaQuery.textScalerOf(context).scale(120);
         final title = Text(
           lib.inFolder ? folder?.name ?? s.notesUnfiled : s.notes,
           style: p.pageTitle(detail ? 23 : 28, height: 1.3),
@@ -192,7 +198,7 @@ extension _NotesBrowser on _NotesPageState {
                     ),
                   ),
                   Expanded(child: title),
-                  controls,
+                  if (!stackActions) controls,
                 ],
               )
             else
@@ -209,6 +215,8 @@ extension _NotesBrowser on _NotesPageState {
                   controls,
                 ],
               ),
+            if (stackActions)
+              Align(alignment: AlignmentDirectional.centerEnd, child: controls),
             if (!roomy || detail) ...[const SizedBox(height: 10), tabs],
             if (lib.archive) ...[
               const SizedBox(height: 12),

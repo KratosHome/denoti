@@ -7,6 +7,7 @@ class SceneDelegate: FlutterSceneDelegate {
   private let webAuth = DenotiWebAuth()
   private var flutterUIObservation: NSKeyValueObservation?
   private var cover: UIImageView?
+  private var allowsSwitcherPreview = false
   private var ready = false
   private var firstActivation = true
   private var firstReveal = true
@@ -48,14 +49,21 @@ class SceneDelegate: FlutterSceneDelegate {
     let privacy = FlutterMethodChannel(
       name: "app.denoti.journal/privacy", binaryMessenger: controller.binaryMessenger)
     privacy.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "ready" else { return result(FlutterMethodNotImplemented) }
-      self?.ready = true
-      self?.revealIfReady()
+      switch call.method {
+      case "setSwitcherPreview":
+        self?.setSwitcherPreview(call.arguments)
+      case "ready":
+        self?.ready = true
+        self?.revealIfReady()
+      default:
+        return result(FlutterMethodNotImplemented)
+      }
       result(nil)
     }
   }
 
   override func sceneDidDisconnect(_ scene: UIScene) {
+    allowsSwitcherPreview = false
     flutterUIObservation = nil
     backup.disconnect()
     webAuth.disconnect()
@@ -102,10 +110,17 @@ class SceneDelegate: FlutterSceneDelegate {
     return book
   }
 
+  // Only an explicit boolean from the current journal can opt out of the cover.
+  func setSwitcherPreview(_ permission: Any?) {
+    allowsSwitcherPreview = (permission as? NSNumber).map {
+      CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue
+    } ?? false
+  }
+
   // UIKit may take the switcher snapshot before Flutter paints its next frame.
-  private func conceal() {
+  func conceal() {
     ready = false
-    guard let window else { return }
+    guard !allowsSwitcherPreview, let window else { return }
     let book = cover ?? Self.makePrivacyCover()
     book.frame = window.bounds
     window.addSubview(book)

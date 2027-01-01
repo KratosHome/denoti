@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "レポートにはアプリの使用時間がすべて含まれます。タスクのタイマーは独立して動作します。",
   "appTimeAllow": "アクセスを許可",
   "appTimeDenied": "スクリーンタイムへのアクセスがオフです。システム設定を確認してください。",
+  "appTimeCheck": "アクセスを確認",
+  "appTimeAppleGuide": "「設定」で「スクリーンタイム」を開き、「アプリとWebサイトのアクティビティ」をオンにしてください。Denotiを閉じていても使用時間は記録されます。",
   "appTimePrivacy": "Denotiは画面の内容を読み取りません。",
   "appTimeTracking": "利用時間の記録",
   "appTimeTrackingHint": "オンにすると、Denotiの起動中にアクティブなアプリの利用時間を記録します。アプリ別のデータはこのデバイス内にのみ保存されます。1日の合計は許可した場合のみ共有されます。",

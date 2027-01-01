@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/health/health_access.dart';
+import 'package:denoti/health/health_summary.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/notes_page.dart' show DayNotesButton;
@@ -83,6 +84,51 @@ void main() {
     await t.pump();
     expect(t.getRect(_key('card-sport')), card);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  for (final persistent in [false, true]) {
+    testWidgets(
+      'First launch yields to a busy writer and recovers (persistent: $persistent)',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-start-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final fresh = JournalStore.open(dir)..setLanguage('uk');
+        addTearDown(fresh.close);
+        await t.pumpWidget(Denoti.launch(store: fresh));
+        await t.pumpAndSettle();
+        final start = find.text('Почати');
+        final s = Strings.of(t.element(start));
+        final writer = sqlite3.open('${dir.path}/denoti.sqlite');
+        addTearDown(writer.close);
+        writer.execute('BEGIN IMMEDIATE');
+        try {
+          final watch = Stopwatch()..start();
+          await t.tap(start);
+          await t.pump();
+          expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+          expect(fresh.started, isFalse);
+          expect(
+            t.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+            isNull,
+          );
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          await t.pump(Duration(milliseconds: persistent ? 2000 : 60));
+          expect(
+            find.text(s.saveError),
+            persistent ? findsOneWidget : findsNothing,
+          );
+        } finally {
+          writer.execute('ROLLBACK');
+        }
+        if (persistent) await t.tap(start);
+        await t.pump(const Duration(milliseconds: 160));
+        await t.pumpAndSettle();
+        expect(fresh.started, isTrue);
+        expect(find.byType(DayPage), findsOneWidget);
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
 
   for (final lock in ['IMMEDIATE', 'EXCLUSIVE', 'persistent']) {
     testWidgets(
@@ -183,6 +229,21 @@ void main() {
         expect(_key('card-work'), findsOneWidget);
         expect(_key('card-sport'), findsNothing);
         expect(_key('card-love'), findsNothing);
+
+        // HealthKit can notify the shell between the first two day frames.
+        // A rebuild must still use the work snapshot from the first frame.
+        if (closed) {
+          final day = DateUtils.dateOnly(now);
+          store.updateHealthDays(
+            'local',
+            day,
+            day,
+            {day: const HealthDaySummary(night: Duration(hours: 7))},
+            sleep: true,
+            workouts: false,
+          );
+          await t.idle();
+        }
 
         final writer = sqlite3.open('${dir.path}/denoti.sqlite');
         addTearDown(writer.close);

@@ -1317,6 +1317,13 @@ class StringsBn extends Strings {
       'স্ক্রিন টাইমের অ্যাক্সেস বন্ধ আছে। সিস্টেম সেটিংস দেখুন।';
 
   @override
+  String get appTimeCheck => 'অ্যাক্সেস যাচাই করুন';
+
+  @override
+  String get appTimeAppleGuide =>
+      'সেটিংসে স্ক্রিন টাইম খুলে অ্যাপ ও ওয়েবসাইটের কার্যকলাপ চালু করুন। Denoti বন্ধ থাকলেও সিস্টেম সময় গণনা করে।';
+
+  @override
   String get appTimePrivacy => 'Denoti স্ক্রিনে কী আছে তা পড়ে না।';
 
   @override

@@ -117,12 +117,18 @@ final class DenotiBackupChannel: NSObject {
       throw DenotiBackupError.invalidPassword
     }
     if method == "verify" { return try milliseconds(archive.verify(password: password)) }
-    // Do not overwrite a copy created or changed since the page was opened.
-    let existing = try archive.lastModified().map(milliseconds)
-    guard let expected = arguments?["expected"],
-          (existing == nil && expected is NSNull) ||
-            (existing != nil && expected as? Int64 == existing)
+    guard arguments?.count == 2, let expected = arguments?["expected"]
     else { throw DenotiBackupError.unavailable }
+    let stamp: Int64?
+    if expected is NSNull {
+      stamp = nil
+    } else {
+      guard let number = expected as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+            let value = expected as? Int64 else { throw DenotiBackupError.unavailable }
+      stamp = value
+    }
+    // A different copy requires a fresh user decision before replacement.
+    guard try archive.lastModified().map(milliseconds) == stamp else { throw DenotiBackupError.stale }
     return try milliseconds(archive.create(password: password))
   }
 

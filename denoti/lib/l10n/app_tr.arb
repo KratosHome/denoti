@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Rapor, uygulamada geçirdiğin sürenin tamamını içerir. Görev zamanlayıcısı bağımsız çalışır.",
   "appTimeAllow": "Erişime izin ver",
   "appTimeDenied": "Ekran Süresi erişimi kapalı. Sistem ayarlarını kontrol et.",
+  "appTimeCheck": "Erişimi kontrol et",
+  "appTimeAppleGuide": "Ayarlar’da Ekran Süresi’ni aç ve Uygulama ve Web Sitesi Etkinliği’ni etkinleştir. Sistem, Denoti kapalıyken de süreyi kaydeder.",
   "appTimePrivacy": "Denoti ekran içeriğini okumaz.",
   "appTimeTracking": "Süre takibi",
   "appTimeTrackingHint": "Bu özelliği açtığında Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama bazındaki veriler bu cihazda kalır. Günlük toplam yalnızca izninle paylaşılır.",

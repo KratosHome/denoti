@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Raport obejmuje cały czas korzystania z aplikacji. Minutnik zadania działa niezależnie.",
   "appTimeAllow": "Zezwól na dostęp",
   "appTimeDenied": "Dostęp do funkcji Czas przed ekranem jest wyłączony. Sprawdź ustawienia systemu.",
+  "appTimeCheck": "Sprawdź dostęp",
+  "appTimeAppleGuide": "W Ustawieniach otwórz Czas przed ekranem i włącz aktywność w aplikacjach i witrynach. System mierzy czas także po zamknięciu Denoti.",
   "appTimePrivacy": "Denoti nie odczytuje zawartości ekranu.",
   "appTimeTracking": "Pomiar czasu",
   "appTimeTrackingHint": "Po włączeniu tej opcji Denoti mierzy czas spędzony w aktywnej aplikacji, dopóki działa. Dane poszczególnych aplikacji pozostają na urządzeniu. Dzienna suma jest udostępniana tylko za Twoją zgodą.",

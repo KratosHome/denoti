@@ -1262,6 +1262,13 @@ class StringsKo extends Strings {
   String get appTimeDenied => '스크린 타임 접근이 꺼져 있어요. 시스템 설정을 확인해 주세요.';
 
   @override
+  String get appTimeCheck => '접근 권한 확인';
+
+  @override
+  String get appTimeAppleGuide =>
+      '설정에서 스크린 타임을 열고 앱 및 웹 사이트 활동을 켜세요. Denoti를 닫아도 시스템에서 사용 시간을 기록합니다.';
+
+  @override
   String get appTimePrivacy => 'Denoti는 화면의 내용을 읽지 않아요.';
 
   @override

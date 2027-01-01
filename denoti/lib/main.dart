@@ -309,6 +309,7 @@ class _DenotiState extends State<Denoti> {
   AppLifecycleListener? _errorListener;
   bool _failed = false;
   bool _started = false;
+  Timer? _startRetry;
   bool _repeatWelcome = false;
   String? _language;
   bool _localTheme = false;
@@ -382,6 +383,7 @@ class _DenotiState extends State<Denoti> {
 
   @override
   void dispose() {
+    _startRetry?.cancel();
     _errorListener?.dispose();
     _status?.dispose();
     _store?.preferencesRevision.removeListener(_preferencesChanged);
@@ -408,6 +410,40 @@ class _DenotiState extends State<Denoti> {
     _hasRegion = saved.hasRegion;
   }
 
+  void _startJournal(
+    BuildContext context,
+    JournalStore store, [
+    int attempt = 0,
+  ]) {
+    if (_started || attempt == 0 && _startRetry != null) return;
+    try {
+      // A background timer may have the write lock. Never block a frame
+      // waiting for it or open the journal before the preference is saved.
+      store.withoutBusyWait(store.markStarted);
+    } on Object catch (error) {
+      if (JournalStore.isBusy(error) && attempt < 5) {
+        _startRetry = Timer(Duration(milliseconds: 50 << attempt), () {
+          if (!mounted) return;
+          if (!context.mounted) {
+            setState(() => _startRetry = null);
+            return;
+          }
+          _startJournal(context, store, attempt + 1);
+        });
+        if (attempt == 0) setState(() {});
+        return;
+      }
+      setState(() => _startRetry = null);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context).saveError)));
+      return;
+    }
+    setState(() {
+      _startRetry = null;
+      _started = true;
+    });
+  }
+
   Widget _home() {
     final store = _store;
     if (store == null) {
@@ -423,16 +459,8 @@ class _DenotiState extends State<Denoti> {
     }
     return Builder(
       builder: (context) => WelcomePage(
-        onStart: () {
-          try {
-            store.markStarted();
-            setState(() => _started = true);
-          } on Object {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(Strings.of(context).saveError)),
-            );
-          }
-        },
+        starting: _startRetry != null,
+        onStart: () => _startJournal(context, store),
       ),
     );
   }

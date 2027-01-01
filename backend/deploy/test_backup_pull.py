@@ -97,22 +97,87 @@ class BackupPullTest(unittest.TestCase):
         self.assertFalse(self.old.exists())
         self.assertTrue(link.is_symlink() and keep.exists() and all(p.exists() for p in unrelated))
 
-    def test_cli_success_and_existing_archive_match(self):
+    def assert_cli(self, args, status, output='MAC_PULL=fail\n'):
         class Clock(dt.datetime):
             @classmethod
             def now(cls, tz):
                 self.assertIs(tz, dt.timezone.utc)
                 return cls.combine(DAY, dt.time(), tz)
 
+        stdout, stderr = io.StringIO(), io.StringIO()
         with patch.object(pull.dt, 'datetime', Clock), patch.object(pull.os, 'umask'):
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                self.assertEqual(pull.main([HOST]), 0)
-                self.assertEqual(pull.main([HOST, '--verify', name(0), DIGEST]), 0)
-                self.assertEqual(pull.main([HOST, '--verify', name(0), '0' * 64]), 1)
-            self.assertEqual(stdout.getvalue(), 'MAC_FILES=1\nMAC_DECRYPT=pass\n' * 2
-                             + 'MAC_MATCH=pass\nMAC_PULL=fail\n')
-            self.assertEqual(self.downloads, [name(0)])
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(pull.main(args), status)
+        self.assertEqual(stdout.getvalue(), output)
+        self.assertEqual(stderr.getvalue(), '')
+
+    def test_cli_success_and_existing_archive_match(self):
+        success = 'MAC_FILES=1\nMAC_DECRYPT=pass\n'
+        self.assert_cli([HOST], 0, success)
+        self.assert_cli([HOST, '--verify', name(0), DIGEST], 0, success + 'MAC_MATCH=pass\n')
+        self.assert_cli([HOST, '--verify', name(0), '0' * 64], 1)
+        self.assertEqual(self.downloads, [name(0)])
+
+    def test_cli_distinguishes_transfer_and_archive_checks(self):
+        self.transfer = 'printf OKpartial; exit 1'
+        self.assert_cli([HOST], 1)
+        self.transfer = 'printf OKwrong'
+        self.assert_cli([HOST], 65)
+        self.transfer = None
+        save(self.original, b'NO' + TAR)
+        self.assert_cli([HOST], 65)
+        self.assert_cli([HOST, '--verify', name(0), DIGEST], 1)
+        self.assertEqual(list(self.archives.iterdir()), [self.old])
+
+    def test_cli_rejects_changed_or_unsafe_archive(self):
+        path = save(self.archives / name(0), b'OKdifferent')
+        self.assert_cli([HOST], 65)
+        path.chmod(0o644)
+        self.assert_cli([HOST], 65)
+        self.assertEqual(self.downloads, [])
+        self.assertTrue(self.old.exists())
+
+    def test_cli_checks_retained_archive_missing_from_server(self):
+        save(self.archives / name(0))
+        save(self.archives / name(1), b'NOinvalid')
+        self.assert_cli([HOST], 65)
+        self.assertEqual(self.downloads, [])
+        self.assertTrue(self.old.exists())
+
+    def test_cli_timeout_and_launch_errors(self):
+        for error, status in [(TimeoutError('secret'), 75),
+                              (sp.TimeoutExpired(['secret'], 2), 75),
+                              (FileNotFoundError('secret'), 1)]:
+            with self.subTest(error=type(error)), patch.object(pull, 'stream', side_effect=error):
+                self.assert_cli([HOST], status)
+                self.assert_cli([HOST, '--verify', name(0), DIGEST], 1)
+
+    def test_lock_timestamp_records_start_before_inventory(self):
+        lock = save(self.base / '.pull.lock', b'')
+        os.utime(lock, (0, 0))
+        self.listing = 'exit 1'
+        with patch.object(pull.os, 'utime', wraps=os.utime) as touch:
+            self.assert_cli([HOST], 1)
+            touch.assert_called_once()
+        self.assertGreater(lock.stat().st_mtime, 0)
+
+    def test_busy_or_unsafe_lock_never_touches_file(self):
+        lock = save(self.base / '.pull.lock', b'')
+        os.utime(lock, (0, 0))
+        with patch.object(pull, 'inventory') as inventory:
+            with lock.open('r+b') as current:
+                fcntl.flock(current, fcntl.LOCK_EX)
+                self.assert_cli([HOST], 1)
+                self.assertEqual(lock.stat().st_mtime, 0)
+            lock.chmod(0o644)
+            self.assert_cli([HOST], 1)
+            self.assertEqual(lock.stat().st_mtime, 0)
+            lock.unlink()
+            os.utime(self.old, (0, 0))
+            os.link(self.old, lock)
+            self.assert_cli([HOST], 1)
+            self.assertEqual(self.old.stat().st_mtime, 0)
+            inventory.assert_not_called()
 
     def test_repair_only_corrupt_local_copy(self):
         path = save(self.archives / name(0), b'bad')

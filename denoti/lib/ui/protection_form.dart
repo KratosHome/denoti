@@ -387,6 +387,23 @@ class _Secret extends StatefulWidget {
 class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   bool hide = true;
 
+  // Masking the last character can widen it without changing the selection.
+  bool _keepCaretVisible(ScrollMetricsNotification notification) {
+    final selection = widget.controller.selection;
+    if (!hide || !selection.isValid || !selection.isCollapsed) return false;
+    final editor = notification.context
+        .findAncestorStateOfType<EditableTextState>();
+    if (editor == null || !editor.widget.focusNode.hasPrimaryFocus) {
+      return false;
+    }
+    final render = editor.renderEditable;
+    final caret = render.getLocalRectForCaret(selection.extent);
+    if (caret.left < 0 || caret.right > render.size.width) {
+      editor.bringIntoView(selection.extent);
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -455,7 +472,13 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
         ),
       ),
     );
-    return FocusTraversalOrder(order: const NumericFocusOrder(1), child: field);
+    return FocusTraversalOrder(
+      order: const NumericFocusOrder(1),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: _keepCaretVisible,
+        child: field,
+      ),
+    );
   }
 }
 

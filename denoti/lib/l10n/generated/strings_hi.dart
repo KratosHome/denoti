@@ -1317,6 +1317,13 @@ class StringsHi extends Strings {
       'स्क्रीन टाइम का ऐक्सेस बंद है। सिस्टम सेटिंग देखें।';
 
   @override
+  String get appTimeCheck => 'ऐक्सेस जाँचें';
+
+  @override
+  String get appTimeAppleGuide =>
+      'सेटिंग्ज़ में स्क्रीन टाइम खोलें और ऐप व वेबसाइट की गतिविधि चालू करें। Denoti बंद होने पर भी सिस्टम समय रिकॉर्ड करता है।';
+
+  @override
   String get appTimePrivacy =>
       'Denoti आपकी स्क्रीन पर दिखने वाली सामग्री नहीं पढ़ता।';
 

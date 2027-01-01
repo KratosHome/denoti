@@ -1312,6 +1312,13 @@ class StringsTh extends Strings {
       'การเข้าถึงเวลาหน้าจอปิดอยู่ โปรดตรวจสอบการตั้งค่าระบบ';
 
   @override
+  String get appTimeCheck => 'ตรวจสอบสิทธิ์';
+
+  @override
+  String get appTimeAppleGuide =>
+      'ในการตั้งค่า ให้เปิดเวลาหน้าจอแล้วเปิดกิจกรรมบนแอปและเว็บไซต์ ระบบจะบันทึกเวลาแม้ปิด Denoti อยู่';
+
+  @override
   String get appTimePrivacy => 'Denoti ไม่อ่านเนื้อหาบนหน้าจอ';
 
   @override

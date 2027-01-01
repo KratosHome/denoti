@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Laporan mencakup seluruh waktu penggunaan aplikasi. Timer tugas berjalan secara terpisah.",
   "appTimeAllow": "Izinkan akses",
   "appTimeDenied": "Akses ke Durasi Layar dinonaktifkan. Periksa pengaturan sistem.",
+  "appTimeCheck": "Periksa akses",
+  "appTimeAppleGuide": "Di Pengaturan, buka Durasi Layar dan nyalakan Aktivitas App & Situs Web. Sistem mencatat waktu meskipun Denoti ditutup.",
   "appTimePrivacy": "Denoti tidak membaca isi layar.",
   "appTimeTracking": "Pelacakan waktu",
   "appTimeTrackingHint": "Jika fitur ini diaktifkan, Denoti mencatat waktu penggunaan aplikasi yang aktif selama Denoti berjalan. Data tiap aplikasi tetap di perangkat ini. Total harian hanya dibagikan dengan izinmu.",

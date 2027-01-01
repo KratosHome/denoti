@@ -1315,6 +1315,13 @@ class StringsUk extends Strings {
       'Доступ до екранного часу вимкнено. Перевір системні налаштування.';
 
   @override
+  String get appTimeCheck => 'Перевірити доступ';
+
+  @override
+  String get appTimeAppleGuide =>
+      'У «Параметрах» відкрий «Екранний час» і ввімкни «Активність у програмах і на вебсайтах». Там можна переглянути звіт, навіть коли Denoti закрито.';
+
+  @override
   String get appTimePrivacy => 'Denoti не читає вміст екрана.';
 
   @override

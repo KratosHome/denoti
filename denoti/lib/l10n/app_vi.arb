@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Báo cáo tính toàn bộ thời gian bạn dùng ứng dụng. Bộ hẹn giờ của việc này hoạt động độc lập.",
   "appTimeAllow": "Cho phép truy cập",
   "appTimeDenied": "Quyền truy cập Thời gian sử dụng đang tắt. Hãy kiểm tra cài đặt hệ thống.",
+  "appTimeCheck": "Kiểm tra quyền truy cập",
+  "appTimeAppleGuide": "Trong Cài đặt, mở Thời gian sử dụng và bật Hoạt động ứng dụng và web. Hệ thống vẫn ghi nhận thời gian khi bạn đóng Denoti.",
   "appTimePrivacy": "Denoti không đọc nội dung trên màn hình.",
   "appTimeTracking": "Theo dõi thời gian",
   "appTimeTrackingHint": "Khi bạn bật tính năng này, Denoti ghi lại thời gian sử dụng ứng dụng đang hoạt động trong lúc Denoti chạy. Dữ liệu của từng ứng dụng chỉ được lưu trên thiết bị này. Tổng thời gian mỗi ngày chỉ được chia sẻ khi bạn cho phép.",

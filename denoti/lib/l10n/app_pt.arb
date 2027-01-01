@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "O relatório inclui todo o tempo que você passa no app. O temporizador da tarefa funciona separadamente.",
   "appTimeAllow": "Permitir acesso",
   "appTimeDenied": "O acesso ao Tempo de Uso está desativado. Verifique os ajustes do sistema.",
+  "appTimeCheck": "Verificar acesso",
+  "appTimeAppleGuide": "Em Ajustes, abra Tempo de Uso e ative Atividade em Apps e Sites. O sistema registra o tempo mesmo com o Denoti fechado.",
   "appTimePrivacy": "O Denoti não lê o conteúdo da tela.",
   "appTimeTracking": "Registro de tempo",
   "appTimeTrackingHint": "Ao ativar esta opção, o Denoti registra o tempo de uso do app ativo enquanto o Denoti estiver em execução. Os dados de cada app ficam neste dispositivo. O total diário só é compartilhado com sua permissão.",

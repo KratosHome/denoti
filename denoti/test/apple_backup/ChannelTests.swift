@@ -32,8 +32,15 @@ enum DenotiBackupError: Error {
 }
 struct DenotiBackup {
   let directory: URL
-  func lastModified() throws -> Date? { fatalError() }
-  func create(password: String) throws -> Date { fatalError() }
+  static var modified: Date?
+  static var writes = 0
+  func lastModified() throws -> Date? { Self.modified }
+  func create(password: String) throws -> Date {
+    Self.writes += 1
+    let date = Date(timeIntervalSince1970: 1_800_000_000 + Double(Self.writes))
+    Self.modified = date
+    return date
+  }
   func verify(password: String) throws -> Date { fatalError() }
   func export(expected: Int64) throws -> DenotiBackupExport { fatalError() }
 }
@@ -90,6 +97,23 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     let window = NSWindow()
     defer { withExtendedLifetime(window) {} }
     channel.register(messenger, host: window)
+
+    func create(_ expected: Any) async -> Any? {
+      await messenger.call("create", ["password": "test", "expected": expected])
+    }
+    expect(await messenger.call("create", ["password": "test"]), "unavailable")
+    for invalid in [false, "123", 1.5] as [Any] {
+      expect(await create(invalid), "unavailable")
+    }
+    let first = await create(NSNull()) as! Int64
+    expect(await create(NSNull()), "stale")
+    expect(await create(first - 1), "stale")
+    precondition(DenotiBackup.writes == 1)
+    let second = await create(first) as! Int64
+    precondition(second > first && DenotiBackup.writes == 2)
+    DenotiBackup.modified = nil
+    expect(await create(second), "stale")
+    precondition(DenotiBackup.writes == 2 && DenotiBackup.modified == nil)
 
     func pick() async -> String {
       let reply = await messenger.call("pickImport") as! [String: Any]

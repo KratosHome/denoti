@@ -1324,6 +1324,13 @@ class StringsFr extends Strings {
       'L’accès à Temps d’écran est désactivé. Vérifie les réglages du système.';
 
   @override
+  String get appTimeCheck => 'Vérifier l’accès';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Dans Réglages, ouvre Temps d’écran et active l’activité dans les apps et sur les sites web. Le système mesure la durée même si Denoti est fermé.';
+
+  @override
   String get appTimePrivacy => 'Denoti ne lit pas le contenu de ton écran.';
 
   @override

@@ -1325,6 +1325,13 @@ class StringsNl extends Strings {
       'Toegang tot Schermtijd staat uit. Controleer de systeeminstellingen.';
 
   @override
+  String get appTimeCheck => 'Toegang controleren';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Open Schermtijd in Instellingen en schakel app- en websiteactiviteit in. Het systeem houdt de tijd ook bij als Denoti gesloten is.';
+
+  @override
   String get appTimePrivacy => 'Denoti leest de inhoud van je scherm niet.';
 
   @override

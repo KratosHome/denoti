@@ -8,6 +8,7 @@ import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/journal_shell.dart';
 import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/sync_editor.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +63,12 @@ extension on WidgetTester {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(
+    () => (FontLoader(
+      'Manrope',
+    )..addFont(rootBundle.load('assets/Manrope.ttf'))).load(),
+  );
   late List<MethodCall> calls;
   late Future<Object?> Function(MethodCall) handle;
   setUp(() {
@@ -77,6 +84,39 @@ void main() {
   });
 
   for (final replace in [false, true]) {
+    testWidgets(
+      'A concurrent change stops ${replace ? 'replacement' : 'creation'} until refresh',
+      (t) async {
+        int? stamp = replace ? date : null;
+        handle = (call) async {
+          if (call.method == 'lastModified') return stamp;
+          throw PlatformException(code: 'stale');
+        };
+        final s = await t.openStorage(size: passwordWindow);
+        await t.choose(keyed('storage-backup'));
+        if (replace) await t.choose(find.text(s.backupReplace));
+        await t.fill(passphrase, repeat: passphrase);
+        stamp = date + 1000;
+        final submit = keyed('protection-backup-submit');
+        await t.choose(submit);
+        expect(find.text(s.backupExportStale), findsOneWidget);
+        expect(find.text(s.backupCreateError), findsNothing);
+        expect(find.text(s.backupSuccess), findsNothing);
+        expect(submit, findsNothing);
+        expect(find.byType(TextField), findsNothing);
+        await t.choose(find.text(s.retry));
+        expect(calls.map((call) => call.method), [
+          'lastModified',
+          'create',
+          'lastModified',
+        ]);
+        expect(find.text(s.backupVerify), findsOneWidget);
+        expect(t.widget<FilledButton>(submit).onPressed, isNull);
+        expect(find.text(passphrase), findsNothing);
+      },
+      variant: passwordPlatforms,
+    );
+
     testWidgets(
       'Password focus when ${replace ? 'replacing' : 'creating'} a backup',
       (t) async {
@@ -94,6 +134,26 @@ void main() {
       variant: passwordPlatforms,
     );
   }
+
+  testWidgets('The backup heading keeps words intact at larger text sizes', (
+    t,
+  ) async {
+    final s = await t.openStorage(size: const Size(375, 667));
+    await t.choose(keyed('storage-backup'));
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      await t.pumpAndSettle();
+      final heading = t.renderObject<RenderParagraph>(find.text(s.backupTitle));
+      for (final word in RegExp(r'\S+').allMatches(s.backupTitle)) {
+        final boxes = heading.getBoxesForSelection(
+          TextSelection(baseOffset: word.start, extentOffset: word.end),
+        );
+        expect(boxes.map((box) => box.top).toSet(), hasLength(1));
+      }
+      expect(t.takeException(), isNull);
+    }
+  }, variant: passwordPlatforms);
 
   for (final existing in [false, true]) {
     final operation = existing ? 'verify' : 'create';

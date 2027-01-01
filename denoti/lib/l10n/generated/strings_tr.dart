@@ -1313,6 +1313,13 @@ class StringsTr extends Strings {
       'Ekran Süresi erişimi kapalı. Sistem ayarlarını kontrol et.';
 
   @override
+  String get appTimeCheck => 'Erişimi kontrol et';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Ayarlar’da Ekran Süresi’ni aç ve Uygulama ve Web Sitesi Etkinliği’ni etkinleştir. Sistem, Denoti kapalıyken de süreyi kaydeder.';
+
+  @override
   String get appTimePrivacy => 'Denoti ekran içeriğini okumaz.';
 
   @override

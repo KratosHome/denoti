@@ -10,7 +10,8 @@ import 'ui/native_services.dart';
 import 'ui/storage_page.dart';
 
 class WelcomePage extends StatelessWidget {
-  const WelcomePage({super.key, required this.onStart});
+  const WelcomePage({super.key, required this.onStart, this.starting = false});
+  final bool starting;
   final VoidCallback onStart;
 
   static const _portraitRatio = 1343 / 1920;
@@ -131,6 +132,7 @@ class WelcomePage extends StatelessWidget {
                 child: inset(
                   JournalButton(
                     text: Strings.of(context).start,
+                    busy: starting,
                     onTap: startupTrace == null
                         ? onStart
                         : () {

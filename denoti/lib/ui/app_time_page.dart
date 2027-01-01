@@ -271,12 +271,22 @@ class _AppTimePageState extends State<AppTimePage> {
     );
     final body = TextStyle(color: p.muted, fontSize: 15, height: 1.45);
     final access = _access;
-    final offer = access == AppTimeAccess.notDetermined;
-    final details = switch (access) {
-      AppTimeAccess.unavailable || AppTimeAccess.failed => s.appTimeUnavailable,
-      AppTimeAccess.denied => s.appTimeDenied,
-      AppTimeAccess.notDetermined => s.appTimeConsent,
-      _ => null,
+    // Keep the authorized platform view in place until the recheck finishes.
+    final showReport = _reportRevision > 0;
+    final prompt = switch (access) {
+      AppTimeAccess.notDetermined => (
+        s.appTimePermission,
+        s.appTimeConsent,
+        s.appTimeAllow,
+      ),
+      AppTimeAccess.denied => (s.appTimeDenied, null, s.appTimeCheck),
+      AppTimeAccess.failed => (s.appTimeError, null, s.retry),
+      AppTimeAccess.unavailable => (
+        s.appTimeUnavailable,
+        ios ? s.appTimeAppleGuide : null,
+        null,
+      ),
+      AppTimeAccess.approved || null => null,
     };
 
     Widget panel(List<Widget> children) => JournalCard(
@@ -289,7 +299,7 @@ class _AppTimePageState extends State<AppTimePage> {
     final from = _period.start(_anchor ?? widget.today);
     final to = _period.shift(from, 1);
     final previous = _period.shift(from, -1);
-    final canBrowse = localReport || access == AppTimeAccess.approved;
+    final canBrowse = localReport || showReport;
     final heading = Text(
       _label(s, from, to),
       textAlign: TextAlign.center,
@@ -360,49 +370,51 @@ class _AppTimePageState extends State<AppTimePage> {
     Widget screenTime() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (access == AppTimeAccess.approved) ...[
+        if (showReport) ...[
           _filters(s, targets, filters, group),
           const SizedBox(height: 12),
           nativeReport(),
-        ] else ...[
+          const SizedBox(height: 8),
+          Text(s.appTimeAppleGuide, style: body),
+        ] else if (prompt case (final message, final hint, final action)) ...[
           const SizedBox(height: 22),
-          if (access == null)
-            const Center(child: CircularProgressIndicator())
-          else ...[
-            Center(
-              child: CircleAvatar(
-                radius: 32,
-                backgroundColor: p.softAccent,
-                child: Icon(
-                  offer ? Icons.lock_clock_outlined : Icons.timer_outlined,
-                  size: 34,
-                  color: p.accent,
-                ),
+          Center(
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: p.softAccent,
+              child: Icon(
+                switch (access) {
+                  AppTimeAccess.denied ||
+                  AppTimeAccess.notDetermined => Icons.lock_clock_outlined,
+                  AppTimeAccess.failed => Icons.error_outline_rounded,
+                  _ => Icons.timer_outlined,
+                },
+                size: 34,
+                color: p.accent,
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              offer ? s.appTimePermission : s.appTimeEmpty,
-              textAlign: TextAlign.center,
-              style: title,
+          ),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center, style: title),
+          if (hint != null) ...[
+            const SizedBox(height: 8),
+            Text(hint, style: body, textAlign: TextAlign.center),
+          ],
+          if (action != null) ...[
+            const SizedBox(height: 18),
+            JournalButton(
+              key: const ValueKey('app-time-access'),
+              text: action,
+              onTap: () =>
+                  _refresh(request: access == AppTimeAccess.notDetermined),
             ),
-            if (details != null) ...[
-              const SizedBox(height: 8),
-              Text(details, style: body, textAlign: TextAlign.center),
-            ],
-            if (offer ||
-                access == AppTimeAccess.denied ||
-                access == AppTimeAccess.failed) ...[
-              const SizedBox(height: 18),
-              JournalButton(
-                key: const ValueKey('app-time-access'),
-                text: offer ? s.appTimeAllow : s.retry,
-                onTap: () => _refresh(request: offer),
-              ),
-            ],
           ],
           const SizedBox(height: 12),
-        ],
+        ] else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 22),
+            child: Center(child: CircularProgressIndicator()),
+          ),
       ],
     );
 
@@ -486,9 +498,29 @@ class _AppTimePageState extends State<AppTimePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(s.appTimeTitle, style: headerStyle),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(s.appTimeTitle, style: headerStyle),
+                ),
+              ),
+              if (showReport)
+                IconButton(
+                  key: const ValueKey('app-time-refresh'),
+                  tooltip: MaterialLocalizations.of(context)
+                      .refreshIndicatorSemanticLabel,
+                  onPressed: access == null ? null : _refresh,
+                  color: p.accent,
+                  icon: access == null
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh_rounded),
+                ),
+            ],
           ),
           const SizedBox(height: 12),
           if (currentUsageSource != null) ...[
@@ -538,9 +570,7 @@ class _AppTimePageState extends State<AppTimePage> {
               to: to,
               today: widget.today,
               nativeReport: ios
-                  ? (access == AppTimeAccess.approved
-                        ? nativeReport(devices: true)
-                        : screenTime())
+                  ? (showReport ? nativeReport(devices: true) : screenTime())
                   : null,
             )
           else if (localReport)

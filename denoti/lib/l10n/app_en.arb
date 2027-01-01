@@ -462,6 +462,8 @@
   "appTimeAndroidTask": "The report includes all time spent in the app. The task timer runs separately.",
   "appTimeAllow": "Allow access",
   "appTimeDenied": "Screen Time access is off. Check your system settings.",
+  "appTimeCheck": "Check access",
+  "appTimeAppleGuide": "In Settings, open Screen Time and turn on App & Website Activity. The system tracks usage even when Denoti is closed.",
   "appTimePrivacy": "Denoti doesn’t read what’s on your screen.",
   "appTimeTracking": "Time tracking",
   "appTimeTrackingHint": "Once enabled, Denoti tracks time in the active app while Denoti is running. Per-app data stays on this device. Daily totals are shared only with your permission.",

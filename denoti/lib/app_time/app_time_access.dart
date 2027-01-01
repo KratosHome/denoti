@@ -17,8 +17,10 @@ enum AppTimeAccess {
 
   static Future<AppTimeAccess> status() =>
       _read('screenTimeStatus')
-          .timeout(const Duration(seconds: 3), onTimeout: () => unavailable);
-  static Future<AppTimeAccess> request() => _read('requestScreenTime');
+          .timeout(const Duration(seconds: 3), onTimeout: () => failed);
+  static Future<AppTimeAccess> request() =>
+      _read('requestScreenTime')
+          .timeout(const Duration(minutes: 1), onTimeout: () => failed);
 
   static Future<AppTimeAccess> _read(String method) async {
     try {

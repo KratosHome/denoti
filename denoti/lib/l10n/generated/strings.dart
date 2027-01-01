@@ -2524,6 +2524,18 @@ abstract class Strings {
   /// **'Screen Time access is off. Check your system settings.'**
   String get appTimeDenied;
 
+  /// No description provided for @appTimeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check access'**
+  String get appTimeCheck;
+
+  /// No description provided for @appTimeAppleGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Settings, open Screen Time and turn on App & Website Activity. The system tracks usage even when Denoti is closed.'**
+  String get appTimeAppleGuide;
+
   /// No description provided for @appTimePrivacy.
   ///
   /// In en, this message translates to:

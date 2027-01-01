@@ -11,6 +11,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+spec = importlib.util.spec_from_file_location('monitor', Path(__file__).with_name('monitor.py'))
+monitor = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(monitor)
 spec = importlib.util.spec_from_file_location('mac', Path(__file__).with_name('monitor_mac.py'))
 mac = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mac)
@@ -133,14 +136,14 @@ class MacTest(unittest.TestCase):
     def test_backup_calendar_and_permissions(self):
         self.today.unlink()
         self.assertTrue(mac._backup(NOW - 1))
-        self.assertFalse(mac._backup(NOW))
+        self.assertEqual(mac._backup(NOW), 'download_failed')
         self.today.symlink_to(self.yesterday)
-        self.assertFalse(mac._backup(NOW - 1))
+        self.assertEqual(mac._backup(NOW - 1), 'verification_failed')
         self.today.unlink()
         self.today.touch(mode=0o600)
-        self.assertFalse(mac._backup(NOW))
+        self.assertEqual(mac._backup(NOW), 'verification_failed')
         save(self.today).chmod(0o644)
-        self.assertFalse(mac._backup(NOW))
+        self.assertEqual(mac._backup(NOW), 'verification_failed')
         save(self.today)
         self.backups.chmod(0o755)
         self.assertFalse(mac._backup(NOW))
@@ -151,9 +154,91 @@ class MacTest(unittest.TestCase):
             self.assertFalse(mac._backup(NOW))
         self.disabled = b'"app.denoti.backup-pull" => enabled'
         self.assertTrue(mac._backup(NOW))
-        for status in [b'', b'last exit code = 1', b'last exit code = 01']:
+        for status in [b'', b'last exit code = 01']:
             self.status = status
             self.assertFalse(mac._backup(NOW))
+        self.status = b'last exit code = 1'
+        self.assertEqual(mac._backup(NOW), 'download_failed')
+
+    def cycle(self, now):
+        self.raw = json.dumps({'at': now, 'checks': dict(CHECKS, telegram=True)}).encode()
+        with patch.object(monitor.time, 'time', return_value=now):
+            monitor.run(mac.BASE, lambda at: mac.collect(TARGET, HOST, at),
+                        mac.notify, retry_backup=mac.retry_backup)
+        return json.loads((mac.BASE / 'status.json').read_bytes())
+
+    def banners(self):
+        return [args[-1] for args in self.called if args[0] == '/usr/bin/osascript']
+
+    def start_pull(self, now):
+        self.status = b'state = running\nlast exit code = 1'
+        lock = self.backups / '.pull.lock'
+        lock.touch(mode=0o600)
+        os.utime(lock, (now, now))
+        return lock
+
+    def test_slow_success_after_wake_never_alerts_or_relaunches(self):
+        self.today.unlink()
+        self.status = b'state = not running\nlast exit code = 0'
+        self.assertFalse(self.cycle(NOW)['checks']['mac_backup'])
+        self.start_pull(NOW + 1)
+        for delay in [300, 600, 900]:
+            status = self.cycle(NOW + delay)
+            self.assertEqual(status['mac_backup_status'], 'waiting')
+            self.assertNotIn('mac_backup', status['checks'])
+        save(self.today)
+        self.status = b'state = not running\nlast exit code = 0'
+        self.assertTrue(self.cycle(NOW + 1200)['checks']['mac_backup'])
+        self.assertEqual(sum(call[1] == 'kickstart' for call in self.called), 1)
+        self.assertEqual(self.banners(), [])
+        self.assertEqual(json.loads((mac.BASE / 'state.json').read_bytes()), {})
+
+    def test_pull_failures_report_reason_once_and_wait_for_real_recovery(self):
+        for code, reason, text in [(1, 'download_failed', 'завантажити'),
+                                   (65, 'verification_failed', 'перевірку'),
+                                   (75, 'timeout', 'час')]:
+            with self.subTest(code=code):
+                self.called.clear()
+                self.status = f'state = not running\nlast exit code = {code}'.encode()
+                for delay in [0, 300, 600]:
+                    status = self.cycle(NOW + delay)
+                    self.assertEqual(status['mac_backup_status'], reason)
+                    self.assertFalse(status['checks']['mac_backup'])
+                self.start_pull(NOW + 899)
+                self.cycle(NOW + 900)
+                self.assertEqual(len(self.banners()), 1)
+                self.assertIn(text, self.banners()[0])
+                self.status = b'state = not running\nlast exit code = 0'
+                for delay in [1200, 1500]:
+                    self.assertNotIn('mac_backup_status', self.cycle(NOW + delay))
+                self.assertEqual(self.banners()[1:], ['Резервну копію сервера на Mac підтверджено.'])
+
+    def test_waiting_has_a_deadline_and_does_not_mask_other_failures(self):
+        self.today.unlink()
+        self.start_pull(NOW)
+        self.body = b'bad'
+        for delay in [0, 300, 899]:
+            self.assertEqual(self.cycle(NOW + delay)['mac_backup_status'], 'waiting')
+        self.assertEqual(self.banners(), ['Збій — доступність API з Mac'])
+        for delay in [900, 1200, 1500]:
+            self.assertEqual(self.cycle(NOW + delay)['mac_backup_status'], 'timeout')
+        self.assertEqual(len(self.banners()), 2)
+        self.assertIn('час', self.banners()[1])
+        self.assertFalse(any(call[1] == 'kickstart' for call in self.called))
+
+    def test_untrusted_lock_or_disabled_agent_cannot_mask_a_failure(self):
+        lock = self.start_pull(NOW)
+        self.disabled = b'"app.denoti.backup-pull" => disabled'
+        self.assertFalse(mac._backup(NOW))
+        self.disabled = b''
+        os.utime(lock, (NOW + 3600, NOW + 3600))
+        self.assertFalse(mac._backup(NOW))
+        os.utime(lock, (NOW, NOW))
+        lock.chmod(0o644)
+        self.assertFalse(mac._backup(NOW))
+        lock.unlink()
+        lock.symlink_to(self.yesterday)
+        self.assertFalse(mac._backup(NOW))
 
     def test_retry_only_for_missing_daily_archive_when_safe(self):
         self.status = b'state = not running\nlast exit code = 0'

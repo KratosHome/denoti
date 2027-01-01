@@ -24,6 +24,11 @@ LABELS = {
     'mac_backup': 'резервна копія сервера на Mac',
 }
 FIRST, PENDING, SENT = 1, 2, 3
+BACKUP_FAILURES = {
+    'download_failed': 'Не вдалося завантажити резервну копію сервера на Mac.',
+    'verification_failed': 'Резервна копія сервера на Mac не пройшла перевірку.',
+    'timeout': 'Вичерпано час на отримання й перевірку резервної копії сервера на Mac.',
+}
 
 
 def write_json(path, data, share=False):
@@ -41,7 +46,7 @@ def write_json(path, data, share=False):
             tmp.unlink(missing_ok=True)
 
 
-def update(state, checks, notify, test=False):
+def update(state, checks, notify, test=False, *, backup_status=None):
     failed, recovered, missed = [], [], []
     # Missing signals are unknown, e.g. when the VPS cannot be reached over SSH.
     for key, ok in checks.items():
@@ -63,7 +68,8 @@ def update(state, checks, notify, test=False):
 
     lines = []
     for prefix, keys, backup_text in [
-        ('Збій', failed, 'Не вдалося підтвердити резервну копію сервера на Mac.'),
+        ('Збій', failed, BACKUP_FAILURES.get(backup_status,
+                                            'Не вдалося підтвердити резервну копію сервера на Mac.')),
         ('Відновлено', recovered, 'Резервну копію сервера на Mac підтверджено.'),
         ('Збій під час недоступності сповіщень, уже відновлено', missed,
          'Була затримка перевірки резервної копії сервера на Mac. Зараз усе гаразд.'),
@@ -111,15 +117,26 @@ def run(directory, probe, notify, server=False, retry_backup=None):
                                               v not in (FIRST, PENDING, SENT) for k, v in state.items()):
             raise ValueError()
         now = int(time.time())
-        checks = probe(now)
+        checks = dict(probe(now))
+        status = {'checks': checks}
         if server:
             import monitor_telegram as tg
             delivered = update(state, checks, notify)
             checks['telegram'] = delivered and tg.healthy()
         else:
-            delivered = update(state, checks, notify)
+            backup = checks.get('mac_backup')
+            if isinstance(backup, str):
+                if backup == 'waiting':
+                    # Neither a failure nor a recovery. Keep the current incident open.
+                    del checks['mac_backup']
+                elif backup in BACKUP_FAILURES:
+                    checks['mac_backup'] = False
+                else:
+                    raise ValueError()
+                status['mac_backup_status'] = backup
+            delivered = update(state, checks, notify, backup_status=status.get('mac_backup_status'))
         write_json(path, state)
-        write_json(directory / 'status.json', {'at': int(time.time()), 'checks': checks}, share=server)
+        write_json(directory / 'status.json', {'at': int(time.time()), **status}, share=server)
         if (retry_backup and checks.get('backup') and checks.get('mac_backup') is False
                 and state.get('mac_backup') == FIRST):
             retry_backup(now)

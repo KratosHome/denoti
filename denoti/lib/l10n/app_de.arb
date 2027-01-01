@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Der Bericht erfasst die gesamte Nutzungszeit der App. Der Timer für die Aufgabe läuft unabhängig davon.",
   "appTimeAllow": "Zugriff erlauben",
   "appTimeDenied": "Der Zugriff auf die Bildschirmzeit ist deaktiviert. Prüfe die Systemeinstellungen.",
+  "appTimeCheck": "Zugriff prüfen",
+  "appTimeAppleGuide": "Öffne „Bildschirmzeit“ in den Einstellungen und aktiviere „App- & Websiteaktivität“. Das System erfasst die Zeit auch bei geschlossener Denoti-App.",
   "appTimePrivacy": "Denoti liest keine Bildschirminhalte.",
   "appTimeTracking": "Zeiterfassung",
   "appTimeTrackingHint": "Wenn du die Zeiterfassung aktivierst, erfasst Denoti die Nutzungsdauer der aktiven App, solange Denoti läuft. Daten zu einzelnen Apps bleiben auf diesem Gerät. Die Tagesdauer wird nur mit deiner Zustimmung geteilt.",

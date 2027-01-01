@@ -1317,6 +1317,13 @@ class StringsVi extends Strings {
       'Quyền truy cập Thời gian sử dụng đang tắt. Hãy kiểm tra cài đặt hệ thống.';
 
   @override
+  String get appTimeCheck => 'Kiểm tra quyền truy cập';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Trong Cài đặt, mở Thời gian sử dụng và bật Hoạt động ứng dụng và web. Hệ thống vẫn ghi nhận thời gian khi bạn đóng Denoti.';
+
+  @override
   String get appTimePrivacy => 'Denoti không đọc nội dung trên màn hình.';
 
   @override

@@ -44,7 +44,13 @@ TextStyle _title(BuildContext context) => TextStyle(
 );
 
 class JournalButton extends StatelessWidget {
-  const JournalButton({super.key, required this.onTap, required this.text});
+  const JournalButton({
+    super.key,
+    required this.onTap,
+    required this.text,
+    this.busy = false,
+  });
+  final bool busy;
   final VoidCallback onTap;
   final String text;
 
@@ -58,7 +64,7 @@ class JournalButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      onPressed: onTap,
+      onPressed: busy ? null : onTap,
       child: Row(
         children: [
           const SizedBox(width: 22),
@@ -73,7 +79,16 @@ class JournalButton extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(Icons.arrow_forward_rounded, size: 22),
+          if (busy)
+            SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: context.palette.accent,
+              ),
+            )
+          else
+            const Icon(Icons.arrow_forward_rounded, size: 22),
         ],
       ),
     );

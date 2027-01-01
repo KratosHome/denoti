@@ -114,6 +114,10 @@ class _BackupPageState extends State<_BackupPage> {
       _verified = true;
     } on Object catch (error) {
       if (!mounted) return;
+      if (error is PlatformException && error.code == 'stale') {
+        _step = _BackupState.stale;
+        return;
+      }
       final s = Strings.of(context);
       _error = switch (error) {
         PlatformException(code: 'tooLarge') => s.backupTooLarge,
@@ -246,11 +250,14 @@ class _BackupPageState extends State<_BackupPage> {
               const LinearProgressIndicator()
             else if (_step == _BackupState.unreadable ||
                 _step == _BackupState.stale) ...[
-              Text(
-                _step == _BackupState.stale
-                    ? s.backupExportStale
-                    : s.backupReadError,
-                style: _body(context).copyWith(color: context.palette.danger),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _step == _BackupState.stale
+                      ? s.backupExportStale
+                      : s.backupReadError,
+                  style: _body(context).copyWith(color: context.palette.danger),
+                ),
               ),
               TextButton(onPressed: _busy ? null : _load, child: Text(s.retry)),
             ] else ...[

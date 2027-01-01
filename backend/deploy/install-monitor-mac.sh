@@ -53,6 +53,9 @@ with open(sys.argv[1]) as source:
 if not 0 <= time.time() - status['at'] < 120:
     sys.exit(1)
 for key in ('monitor', 'public', 'mac_backup', 'telegram'):
+    if key == 'mac_backup' and status.get('mac_backup_status') == 'waiting':
+        print('MAC_BACKUP=waiting')
+        continue
     flag = status['checks'].get(key)
     print('MAC_' + key.removeprefix('mac_').upper() + ('=pass' if flag is True else '=fail'))
 PY

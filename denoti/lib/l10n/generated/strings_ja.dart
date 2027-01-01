@@ -1261,6 +1261,13 @@ class StringsJa extends Strings {
   String get appTimeDenied => 'スクリーンタイムへのアクセスがオフです。システム設定を確認してください。';
 
   @override
+  String get appTimeCheck => 'アクセスを確認';
+
+  @override
+  String get appTimeAppleGuide =>
+      '「設定」で「スクリーンタイム」を開き、「アプリとWebサイトのアクティビティ」をオンにしてください。Denotiを閉じていても使用時間は記録されます。';
+
+  @override
   String get appTimePrivacy => 'Denotiは画面の内容を読み取りません。';
 
   @override

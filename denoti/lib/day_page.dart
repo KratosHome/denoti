@@ -176,9 +176,9 @@ class _DayPageState extends State<DayPage> {
     final now = widget.today;
     _areas = store.listAreas();
     _readNoteCounts();
-    if (!_fullDay.value) {
-      // The next layout mounts offscreen cards. Reuse the reads made here
-      // even if a writer takes the database lock between the two frames.
+    // Health updates can rebuild the day between its first two frames.
+    // Keep one snapshot until the journal, selected day or work data changes.
+    if (_initialWork?.matches(store, _day) != true) {
       _loadTasks(store.workRevision.value);
       _initialWork = DayWorkSnapshot.read(
         store,
@@ -288,7 +288,6 @@ class _DayPageState extends State<DayPage> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           _fullDay.value = true;
-          _initialWork = null;
         });
       }
     } on Object catch (error) {

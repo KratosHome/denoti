@@ -120,6 +120,8 @@ void main() {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
       expect(find.text(s.appTimeDenied), findsOneWidget);
+      expect(find.text(s.appTimeCheck), findsOneWidget);
+      expect(find.text(s.appTimeEmpty), findsNothing);
       expect(_key('app-limit-add'), findsNothing);
       expect(report, findsNothing);
       access = 'approved';
@@ -178,21 +180,127 @@ void main() {
   );
 
   testWidgets(
-    'An unresponsive Screen Time channel leaves manual tracking usable',
+    'A build without Screen Time offers manual use without claiming an empty period',
     (t) async {
-      final pending = Completer<String>();
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
-        (_) => pending.future,
+        (_) async => throw MissingPluginException(),
       );
       await openDiary(t);
       await _tap(t, 'tab-apps');
       expect(find.text(s.appTimeUnavailable), findsOneWidget);
+      expect(find.text(s.appTimeAppleGuide), findsOneWidget);
+      expect(find.text(s.appTimeEmpty), findsNothing);
       expect(_key('app-time-access'), findsNothing);
+      expect(_key('app-time-refresh'), findsNothing);
       await _tap(t, 'app-time-tasks');
-      pending.complete('notDetermined');
-      await t.pumpAndSettle();
       expect(find.text(s.planEmpty), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'An unresponsive Screen Time channel can be checked again without an OS prompt',
+    (t) async {
+      final pending = Completer<String>();
+      final calls = <String>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call.method);
+        if (calls.length == 1) return pending.future;
+        return 'notDetermined';
+      });
+      await openDiary(t);
+      await _tap(t, 'tab-apps');
+      expect(find.text(s.appTimeError), findsOneWidget);
+      expect(find.text(s.appTimeEmpty), findsNothing);
+      expect(find.text(s.appTimeUnavailable), findsNothing);
+      await _tap(t, 'app-time-access');
+      pending.complete('approved');
+      await t.pumpAndSettle();
+      expect(find.text(s.appTimeAllow), findsOneWidget);
+      expect(calls, ['screenTimeStatus', 'screenTimeStatus']);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'A stalled permission request times out and retry only checks status',
+    (t) async {
+      final pending = Completer<String>();
+      final calls = <String>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call.method);
+        if (call.method == 'requestScreenTime') return pending.future;
+        return 'notDetermined';
+      });
+      await openDiary(t);
+      await _tap(t, 'tab-apps');
+      await t.tap(_key('app-time-access'));
+      await t.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await t.pump(const Duration(minutes: 1));
+      await t.pumpAndSettle();
+      expect(find.text(s.appTimeError), findsOneWidget);
+      await _tap(t, 'app-time-access');
+      expect(calls, [
+        'screenTimeStatus',
+        'requestScreenTime',
+        'screenTimeStatus',
+      ]);
+      expect(find.text(s.appTimeAllow), findsOneWidget);
+      pending.complete('denied');
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'A native report stays mounted while resuming and refresh reuses the selected period',
+    (t) async {
+      final messenger = t.binding.defaultBinaryMessenger;
+      final pending = Completer<String>();
+      var checks = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'screenTimeStatus');
+        if (++checks == 2) return pending.future;
+        return 'approved';
+      });
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('app.denoti.journal/app-time-limits'),
+        (_) async => [],
+      );
+      messenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (_) async => null,
+      );
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await openDiary(t);
+      await _tap(t, 'tab-apps');
+      await _tap(t, 'app-time-week');
+      await _tap(t, 'app-time-previous');
+      final report = find.byType(UiKitView);
+      final original = t.element(report);
+      final params = t.widget<UiKitView>(report).creationParams;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump();
+      expect(t.element(report), same(original));
+      expect(t.widget<IconButton>(_key('app-time-refresh')).onPressed, isNull);
+      pending.complete('approved');
+      await t.pumpAndSettle();
+      final resumed = t.element(report);
+      expect(resumed, isNot(same(original)));
+      await _tap(t, 'app-time-refresh');
+      expect(t.element(report), isNot(same(resumed)));
+      expect(t.widget<UiKitView>(report).creationParams, params);
+      expect(checks, 3);
       await t.pumpWidget(const SizedBox.shrink());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),

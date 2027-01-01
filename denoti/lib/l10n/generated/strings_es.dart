@@ -1326,6 +1326,13 @@ class StringsEs extends Strings {
       'El acceso a Tiempo de uso está desactivado. Revisa los ajustes del sistema.';
 
   @override
+  String get appTimeCheck => 'Comprobar acceso';
+
+  @override
+  String get appTimeAppleGuide =>
+      'En Ajustes, abre Tiempo de uso y activa la actividad de apps y sitios web. El sistema registra el tiempo aunque Denoti esté cerrado.';
+
+  @override
   String get appTimePrivacy => 'Denoti no lee el contenido de tu pantalla.';
 
   @override

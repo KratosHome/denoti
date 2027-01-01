@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "Het rapport bevat alle tijd die je in de app doorbrengt. De timer van de taak loopt onafhankelijk daarvan.",
   "appTimeAllow": "Toegang toestaan",
   "appTimeDenied": "Toegang tot Schermtijd staat uit. Controleer de systeeminstellingen.",
+  "appTimeCheck": "Toegang controleren",
+  "appTimeAppleGuide": "Open Schermtijd in Instellingen en schakel app- en websiteactiviteit in. Het systeem houdt de tijd ook bij als Denoti gesloten is.",
   "appTimePrivacy": "Denoti leest de inhoud van je scherm niet.",
   "appTimeTracking": "Tijdregistratie",
   "appTimeTrackingHint": "Als je tijdregistratie inschakelt, houdt Denoti bij hoelang je de actieve app gebruikt zolang Denoti draait. Gegevens per app blijven op dit apparaat. Het dagtotaal wordt alleen met jouw toestemming gedeeld.",

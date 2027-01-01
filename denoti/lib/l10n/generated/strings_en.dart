@@ -1316,6 +1316,13 @@ class StringsEn extends Strings {
       'Screen Time access is off. Check your system settings.';
 
   @override
+  String get appTimeCheck => 'Check access';
+
+  @override
+  String get appTimeAppleGuide =>
+      'In Settings, open Screen Time and turn on App & Website Activity. The system tracks usage even when Denoti is closed.';
+
+  @override
   String get appTimePrivacy => 'Denoti doesn’t read what’s on your screen.';
 
   @override

@@ -7,11 +7,14 @@ from pathlib import Path
 import re
 import stat
 import subprocess as sp
+from typing import Union
 
 BASE = Path(__file__).absolute().parent
 HOME = Path.home()
 REMOTE = {'api', 'postgres', 'cleanup', 'tls', 'disk', 'backup', 'telegram'}
 LABEL = 'app.denoti.backup-pull'
+PULL_GRACE = 15 * 60
+PULL_ERRORS = {1: 'download_failed', os.EX_DATAERR: 'verification_failed', os.EX_TEMPFAIL: 'timeout'}
 DNS = re.compile(r'(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}')
 ERRORS = (ValueError, OSError, sp.SubprocessError, OverflowError, RecursionError)
 
@@ -21,14 +24,17 @@ def _run(args, timeout=5):
                   check=True, timeout=timeout).stdout
 
 
+def _private_file(info):
+    return (info.st_uid == os.getuid() and stat.S_ISREG(info.st_mode)
+            and stat.S_IMODE(info.st_mode) == 0o600 and info.st_nlink == 1)
+
+
 def _private(path, directory=False):
     info = path.lstat()
-    if info.st_uid != os.getuid():
-        return False
     if directory:
-        return stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700
-    return (stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600
-            and info.st_nlink == 1 and info.st_size > 0)
+        return (info.st_uid == os.getuid() and stat.S_ISDIR(info.st_mode)
+                and stat.S_IMODE(info.st_mode) == 0o700)
+    return _private_file(info) and info.st_size > 0
 
 
 def _unique(pairs):
@@ -80,34 +86,46 @@ def _public(host):
     return response == b'{"status":"ok"}200'
 
 
-def _backup(now, *, retry=False):
+def _backup(now, *, retry=False) -> Union[bool, str]:
     base = HOME / 'Library/Application Support/DenotiBackups'
     archives = base / 'archives'
     if not _private(base, True) or not _private(archives, True):
         return False
     domain = f'gui/{os.getuid()}'
     status = _run(['/bin/launchctl', 'print', f'{domain}/{LABEL}'])
-    if not retry and not re.search(rb'(?m)^\s*last exit code = 0$', status):
-        return False
     disabled = _run(['/bin/launchctl', 'print-disabled', domain])
     if re.search(rb'"' + re.escape(LABEL.encode()) + rb'"\s*=>\s*(?:true|disabled|1)\b', disabled):
         return False
+    if re.search(rb'(?m)^\s*state = running$', status):
+        # launchd still reports the previous exit code until this run finishes.
+        lock = (base / '.pull.lock').lstat()
+        if not _private_file(lock) or lock.st_mtime > now + 60:
+            return False
+        return 'waiting' if now - lock.st_mtime < PULL_GRACE else 'timeout'
+    if not retry:
+        result = re.search(rb'(?m)^\s*last exit code = (0|[1-9]\d{0,2})$', status)
+        if not result:
+            return False
+        if result[1] != b'0':
+            return PULL_ERRORS.get(int(result[1]), False)
     utc = dt.datetime.fromtimestamp(now, dt.timezone.utc)
     # The daily 02:00 UTC copy is due on the Mac by 06:00 UTC.
     try:
-        return _private(archives / f'denoti-{utc.date()}.tar.age')
+        return _private(archives / f'denoti-{utc.date()}.tar.age') or 'verification_failed'
     except FileNotFoundError:
         pass
     try:
         previous = _private(archives / f'denoti-{utc.date() - dt.timedelta(days=1)}.tar.age')
     except FileNotFoundError:
-        return False
+        return 'download_failed'
+    if not previous:
+        return 'verification_failed'
     if utc.hour < 6:
-        return previous
+        return True
     # A sleeping Mac may have missed the hourly pull. Never interrupt a running one.
-    if retry and previous and re.search(rb'(?m)^\s*state = not running$', status):
+    if retry and re.search(rb'(?m)^\s*state = not running$', status):
         _run(['/bin/launchctl', 'kickstart', f'{domain}/{LABEL}'])
-    return False
+    return 'download_failed'
 
 
 def retry_backup(now):
@@ -118,7 +136,7 @@ def retry_backup(now):
         pass
 
 
-def collect(target: str, host: str, now: int) -> dict[str, bool]:
+def collect(target: str, host: str, now: int) -> dict[str, Union[bool, str]]:
     try:
         checks = {**_server(target, now), 'monitor': True}
     except ERRORS:

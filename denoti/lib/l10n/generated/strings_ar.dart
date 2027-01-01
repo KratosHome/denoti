@@ -1306,6 +1306,13 @@ class StringsAr extends Strings {
       'الوصول إلى «مدة استخدام الجهاز» معطّل. راجع إعدادات النظام.';
 
   @override
+  String get appTimeCheck => 'تحقق من الوصول';
+
+  @override
+  String get appTimeAppleGuide =>
+      'افتح «مدة استخدام الجهاز» في الإعدادات وفعّل «نشاط التطبيقات والمواقع الإلكترونية». يسجل النظام الوقت حتى عندما يكون Denoti مغلقًا.';
+
+  @override
   String get appTimePrivacy => 'لا يقرأ Denoti محتوى الشاشة.';
 
   @override

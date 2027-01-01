@@ -1321,6 +1321,13 @@ class StringsPl extends Strings {
       'Dostęp do funkcji Czas przed ekranem jest wyłączony. Sprawdź ustawienia systemu.';
 
   @override
+  String get appTimeCheck => 'Sprawdź dostęp';
+
+  @override
+  String get appTimeAppleGuide =>
+      'W Ustawieniach otwórz Czas przed ekranem i włącz aktywność w aplikacjach i witrynach. System mierzy czas także po zamknięciu Denoti.';
+
+  @override
   String get appTimePrivacy => 'Denoti nie odczytuje zawartości ekranu.';
 
   @override

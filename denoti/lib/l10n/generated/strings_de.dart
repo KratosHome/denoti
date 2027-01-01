@@ -1328,6 +1328,13 @@ class StringsDe extends Strings {
       'Der Zugriff auf die Bildschirmzeit ist deaktiviert. Prüfe die Systemeinstellungen.';
 
   @override
+  String get appTimeCheck => 'Zugriff prüfen';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Öffne „Bildschirmzeit“ in den Einstellungen und aktiviere „App- & Websiteaktivität“. Das System erfasst die Zeit auch bei geschlossener Denoti-App.';
+
+  @override
   String get appTimePrivacy => 'Denoti liest keine Bildschirminhalte.';
 
   @override

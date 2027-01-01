@@ -399,6 +399,8 @@
   "appTimeAndroidTask": "报告会统计使用该应用的全部时间。任务计时器独立运行。",
   "appTimeAllow": "允许访问",
   "appTimeDenied": "“屏幕使用时间”的访问权限已关闭。请检查系统设置。",
+  "appTimeCheck": "检查访问权限",
+  "appTimeAppleGuide": "在“设置”中打开“屏幕使用时间”，开启“App 与网站活动”。即使关闭 Denoti，系统也会记录使用时间。",
   "appTimePrivacy": "Denoti 不会读取屏幕内容。",
   "appTimeTracking": "使用时间记录",
   "appTimeTrackingHint": "开启后，Denoti 会在运行期间记录当前活跃 App 的使用时间。各 App 的数据仅保存在此设备上。只有经你同意，才会共享每日总时长。",

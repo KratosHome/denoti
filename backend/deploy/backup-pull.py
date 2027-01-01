@@ -25,13 +25,20 @@ SHA256 = re.compile(r'[a-fA-F0-9]{64}')
 ARCHIVE = re.compile(r'denoti-([0-9]{4}-[0-9]{2}-[0-9]{2})\.tar\.age')
 
 
+class ArchiveError(ValueError):
+    """A local or downloaded archive failed validation."""
+
+
 def require(condition):
     if not condition:
         raise ValueError('Backup check failed')
 
 
 def private(path, directory=False):
-    info = path.lstat()
+    check_private(path.lstat(), directory)
+
+
+def check_private(info, directory=False):
     require(info.st_uid == os.getuid())
     if directory:
         require(stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700)
@@ -179,20 +186,26 @@ def pull(args, today):
     with os.fdopen(os.open(BASE / '.pull.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW,
                            0o600), 'r+b') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        check_private(os.fstat(lock.fileno()))
+        # The monitor times this run from lock acquisition, even after sleep.
+        os.utime(lock.fileno(), None)
         checksums = inventory(ssh, names)
         if verify is not None:
             require(verify in checksums)
         count = 0
         for name in names:
             path = archives / name
-            if name in checksums:
-                retrieve(ssh, path, identity, checksums[name],
-                         args[3].lower() if name == verify else None)
-            elif path.exists():
-                private(path)
-                decrypt(path, identity)
-            else:
-                continue
+            try:
+                if name in checksums:
+                    retrieve(ssh, path, identity, checksums[name],
+                             args[3].lower() if name == verify else None)
+                elif path.exists():
+                    private(path)
+                    decrypt(path, identity)
+                else:
+                    continue
+            except ValueError as error:
+                raise ArchiveError('Backup check failed') from error
             count += 1
         prune(archives, today - dt.timedelta(days=DAYS - 1))
     return count
@@ -202,8 +215,15 @@ def main(args):
     os.umask(0o077)
     try:
         count = pull(args, dt.datetime.now(dt.timezone.utc).date())
-    except (ValueError, OSError, sp.SubprocessError):
+    except (ValueError, OSError, sp.SubprocessError) as error:
         print('MAC_PULL=fail')
+        # Only the scheduled pull exposes detailed exit codes to launchd.
+        if len(args) == 1:
+            if isinstance(error, (TimeoutError, sp.TimeoutExpired)):
+                return os.EX_TEMPFAIL
+            if isinstance(error, ArchiveError) or (
+                    isinstance(error, sp.CalledProcessError) and error.cmd[0] == AGE):
+                return os.EX_DATAERR
         return 1
     print(f'MAC_FILES={count}')
     print('MAC_DECRYPT=pass')

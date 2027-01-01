@@ -1238,6 +1238,13 @@ class StringsZh extends Strings {
   String get appTimeDenied => '“屏幕使用时间”的访问权限已关闭。请检查系统设置。';
 
   @override
+  String get appTimeCheck => '检查访问权限';
+
+  @override
+  String get appTimeAppleGuide =>
+      '在“设置”中打开“屏幕使用时间”，开启“App 与网站活动”。即使关闭 Denoti，系统也会记录使用时间。';
+
+  @override
   String get appTimePrivacy => 'Denoti 不会读取屏幕内容。';
 
   @override

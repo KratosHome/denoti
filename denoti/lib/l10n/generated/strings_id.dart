@@ -1320,6 +1320,13 @@ class StringsId extends Strings {
       'Akses ke Durasi Layar dinonaktifkan. Periksa pengaturan sistem.';
 
   @override
+  String get appTimeCheck => 'Periksa akses';
+
+  @override
+  String get appTimeAppleGuide =>
+      'Di Pengaturan, buka Durasi Layar dan nyalakan Aktivitas App & Situs Web. Sistem mencatat waktu meskipun Denoti ditutup.';
+
+  @override
   String get appTimePrivacy => 'Denoti tidak membaca isi layar.';
 
   @override

@@ -122,7 +122,10 @@ class _Page extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     IconButton(
                       tooltip: Strings.of(context).back,
@@ -136,12 +139,9 @@ class _Page extends StatelessWidget {
                         size: 19,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(title, style: _title(context)),
-                      ),
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: _title(context)),
                     ),
                   ],
                 ),

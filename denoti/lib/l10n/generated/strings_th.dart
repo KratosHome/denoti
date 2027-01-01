@@ -422,6 +422,146 @@ class StringsTh extends Strings {
       'ครบกำหนดเก็บข้อมูลแล้ว Denoti จะส่งการเปลี่ยนแปลงล่าสุดอีกครั้ง';
 
   @override
+  String get supportTitle => 'ฝ่ายช่วยเหลือ';
+
+  @override
+  String get supportWrite => 'ติดต่อเรา';
+
+  @override
+  String get supportIntro =>
+      'ทีม Denoti จะได้รับข้อความของคุณในแชตส่วนตัวบน Telegram';
+
+  @override
+  String get supportTopic => 'หัวข้อ';
+
+  @override
+  String get supportBug => 'ข้อผิดพลาด';
+
+  @override
+  String get supportIdea => 'ไอเดีย';
+
+  @override
+  String get supportQuestion => 'คำถาม';
+
+  @override
+  String get supportMessage => 'ข้อความ';
+
+  @override
+  String get supportHint => 'เกิดอะไรขึ้น หรืออยากให้เราปรับปรุงอะไร';
+
+  @override
+  String get supportContact => 'ช่องทางรับคำตอบ';
+
+  @override
+  String get supportContactHint => 'อีเมลหรือ @username';
+
+  @override
+  String get supportNoContact => 'หากไม่มีข้อมูลติดต่อ เราจะตอบกลับไม่ได้';
+
+  @override
+  String get supportInvalidContact =>
+      'กรอกอีเมลที่ถูกต้องหรือชื่อผู้ใช้ Telegram ในรูปแบบ @username';
+
+  @override
+  String get supportDevice => 'แนบแพลตฟอร์มและเวอร์ชันแอป';
+
+  @override
+  String get supportPrivacyTitle => 'ข้อมูลที่ส่ง';
+
+  @override
+  String get supportPrivacy =>
+      'ไม่แนบบันทึกในไดอารี ภาพหน้าจอ หรือบันทึกข้อผิดพลาด อย่าส่งรหัสผ่านหรือรหัสเข้าใช้';
+
+  @override
+  String get supportSend => 'ส่ง';
+
+  @override
+  String get supportSending => 'กำลังส่ง…';
+
+  @override
+  String get supportSent => 'ข้อความถึงทีมงานแล้ว';
+
+  @override
+  String get supportThanks => 'ขอบคุณที่ช่วยเราปรับปรุง Denoti!';
+
+  @override
+  String get supportNew => 'ข้อความใหม่';
+
+  @override
+  String get supportOffline => 'ไม่มีการเชื่อมต่อ';
+
+  @override
+  String get supportDraftSaved => 'บันทึกฉบับร่างไว้ในอุปกรณ์นี้แล้ว';
+
+  @override
+  String get supportDraftError => 'บันทึกฉบับร่างในอุปกรณ์นี้ไม่ได้';
+
+  @override
+  String get supportUnknown => 'รอการยืนยัน';
+
+  @override
+  String get supportUnknownDetail =>
+      'ยังไม่ทราบว่าข้อความถึงทีมงานหรือไม่ โปรดตรวจสอบสถานะเพื่อป้องกันการส่งซ้ำ';
+
+  @override
+  String get supportCheck => 'ตรวจสอบสถานะ';
+
+  @override
+  String get supportLimited => 'คำขอมากเกินไป โปรดลองใหม่ในอีกหนึ่งนาที';
+
+  @override
+  String get supportUnavailable => 'ส่งไม่ได้ โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get supportInvalid => 'ตรวจสอบข้อความและข้อมูลติดต่อ';
+
+  @override
+  String get supportRetry => 'ส่งอีกครั้ง';
+
+  @override
+  String get supportNumber => 'หมายเลขคำขอ';
+
+  @override
+  String get supportReply => 'เราจะตอบกลับผ่านช่องทางที่คุณระบุ';
+
+  @override
+  String get supportTeam => 'ทีม Denoti';
+
+  @override
+  String get supportExplain =>
+      'เล่าปัญหาหรือเสนอไอเดียได้โดยไม่ต้องสมัครสมาชิก';
+
+  @override
+  String get supportRequired => 'จำเป็น';
+
+  @override
+  String get supportSyncTitle => 'หากไม่เห็นการเปลี่ยนแปลง';
+
+  @override
+  String get supportSyncOnline =>
+      'เชื่อมต่ออินเทอร์เน็ตและเปิด Denoti บนอุปกรณ์ทั้งสองเครื่อง';
+
+  @override
+  String get supportSyncAccount =>
+      'ตรวจสอบว่าเลือกโปรไฟล์ Denoti เดียวกันบนอุปกรณ์ทั้งสองเครื่อง';
+
+  @override
+  String get supportSyncTrust =>
+      'ตรวจสอบว่าอุปกรณ์ทั้งสองเครื่องได้รับความเชื่อถือและเปิดซิงค์ข้อมูลที่ต้องการแล้ว';
+
+  @override
+  String get supportMine => 'คำขอของฉัน';
+
+  @override
+  String get supportNotProvided => 'ไม่ได้ระบุ';
+
+  @override
+  String get supportCheckInfo => 'การตรวจสอบสถานะจะไม่สร้างคำขอใหม่';
+
+  @override
+  String get supportChecking => 'กำลังตรวจสอบ…';
+
+  @override
   String get analyticsTitle => 'การวิเคราะห์ทางเทคนิค';
 
   @override

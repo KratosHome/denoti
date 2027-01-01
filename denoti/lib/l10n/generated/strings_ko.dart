@@ -404,6 +404,142 @@ class StringsKo extends Strings {
   String get syncReconcileHint => '보관 기간이 지났습니다. Denoti가 최신 변경 사항을 다시 전송합니다.';
 
   @override
+  String get supportTitle => '고객 지원';
+
+  @override
+  String get supportWrite => '문의하기';
+
+  @override
+  String get supportIntro => 'Denoti 팀이 비공개 Telegram 채팅으로 문의를 받아요.';
+
+  @override
+  String get supportTopic => '유형';
+
+  @override
+  String get supportBug => '오류';
+
+  @override
+  String get supportIdea => '아이디어';
+
+  @override
+  String get supportQuestion => '질문';
+
+  @override
+  String get supportMessage => '메시지';
+
+  @override
+  String get supportHint => '어떤 문제가 있었나요? 개선할 점도 알려 주세요.';
+
+  @override
+  String get supportContact => '답변받을 연락처';
+
+  @override
+  String get supportContactHint => '이메일 또는 @username';
+
+  @override
+  String get supportNoContact => '연락처가 없으면 답변을 드릴 수 없어요.';
+
+  @override
+  String get supportInvalidContact =>
+      '유효한 이메일 주소나 @username 형식의 Telegram 사용자 이름을 입력하세요.';
+
+  @override
+  String get supportDevice => '플랫폼 및 앱 버전 포함';
+
+  @override
+  String get supportPrivacyTitle => '전송되는 정보';
+
+  @override
+  String get supportPrivacy =>
+      '일기, 스크린샷, 오류 로그는 첨부되지 않아요. 비밀번호나 액세스 코드를 보내지 마세요.';
+
+  @override
+  String get supportSend => '보내기';
+
+  @override
+  String get supportSending => '보내는 중…';
+
+  @override
+  String get supportSent => '문의가 전달됐어요';
+
+  @override
+  String get supportThanks => 'Denoti 개선에 도움을 주셔서 감사합니다!';
+
+  @override
+  String get supportNew => '새 문의';
+
+  @override
+  String get supportOffline => '네트워크 연결 없음';
+
+  @override
+  String get supportDraftSaved => '이 기기에 초안을 저장했어요.';
+
+  @override
+  String get supportDraftError => '이 기기에 초안을 저장하지 못했어요.';
+
+  @override
+  String get supportUnknown => '확인 대기 중';
+
+  @override
+  String get supportUnknownDetail =>
+      '아직 문의가 전달됐는지 확인되지 않았어요. 중복 전송을 방지하려면 상태를 확인하세요.';
+
+  @override
+  String get supportCheck => '상태 확인';
+
+  @override
+  String get supportLimited => '요청이 너무 많아요. 1분 후 다시 시도하세요.';
+
+  @override
+  String get supportUnavailable => '전송하지 못했어요. 나중에 다시 시도하세요.';
+
+  @override
+  String get supportInvalid => '메시지와 연락처를 확인하세요.';
+
+  @override
+  String get supportRetry => '다시 보내기';
+
+  @override
+  String get supportNumber => '문의 번호';
+
+  @override
+  String get supportReply => '알려 주신 연락처로 답변드릴게요.';
+
+  @override
+  String get supportTeam => 'Denoti 팀';
+
+  @override
+  String get supportExplain => '문제나 아이디어를 알려 주세요. 구독 없이도 문의할 수 있어요.';
+
+  @override
+  String get supportRequired => '필수';
+
+  @override
+  String get supportSyncTitle => '변경 사항이 보이지 않는다면';
+
+  @override
+  String get supportSyncOnline => '두 기기를 모두 인터넷에 연결하고 각 기기에서 Denoti를 여세요.';
+
+  @override
+  String get supportSyncAccount => '두 기기에서 같은 Denoti 프로필을 사용 중인지 확인하세요.';
+
+  @override
+  String get supportSyncTrust =>
+      '두 기기가 모두 신뢰하는 기기로 등록되어 있고 필요한 데이터의 동기화가 켜져 있는지 확인하세요.';
+
+  @override
+  String get supportMine => '내 문의';
+
+  @override
+  String get supportNotProvided => '미입력';
+
+  @override
+  String get supportCheckInfo => '상태를 확인해도 새 문의가 생성되지 않아요.';
+
+  @override
+  String get supportChecking => '확인 중…';
+
+  @override
   String get analyticsTitle => '기술 분석';
 
   @override

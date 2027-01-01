@@ -424,6 +424,149 @@ class StringsPt extends Strings {
       'O prazo de retenção expirou. O Denoti enviará novamente as alterações mais recentes.';
 
   @override
+  String get supportTitle => 'Suporte';
+
+  @override
+  String get supportWrite => 'Fale conosco';
+
+  @override
+  String get supportIntro =>
+      'A equipe do Denoti vai receber sua mensagem em uma conversa privada no Telegram.';
+
+  @override
+  String get supportTopic => 'Assunto';
+
+  @override
+  String get supportBug => 'Erro';
+
+  @override
+  String get supportIdea => 'Ideia';
+
+  @override
+  String get supportQuestion => 'Dúvida';
+
+  @override
+  String get supportMessage => 'Mensagem';
+
+  @override
+  String get supportHint => 'O que aconteceu ou o que podemos melhorar?';
+
+  @override
+  String get supportContact => 'Contato para resposta';
+
+  @override
+  String get supportContactHint => 'E-mail ou @username';
+
+  @override
+  String get supportNoContact => 'Sem um contato, não poderemos responder.';
+
+  @override
+  String get supportInvalidContact =>
+      'Informe um e-mail válido ou um usuário do Telegram no formato @username.';
+
+  @override
+  String get supportDevice => 'Incluir plataforma e versão do app';
+
+  @override
+  String get supportPrivacyTitle => 'O que enviamos';
+
+  @override
+  String get supportPrivacy =>
+      'Registros do diário, capturas de tela e logs de erros não são anexados. Não envie senhas nem códigos de acesso.';
+
+  @override
+  String get supportSend => 'Enviar';
+
+  @override
+  String get supportSending => 'Enviando…';
+
+  @override
+  String get supportSent => 'Mensagem entregue';
+
+  @override
+  String get supportThanks => 'Agradecemos sua ajuda para melhorar o Denoti!';
+
+  @override
+  String get supportNew => 'Nova mensagem';
+
+  @override
+  String get supportOffline => 'Sem conexão';
+
+  @override
+  String get supportDraftSaved => 'Rascunho salvo neste dispositivo.';
+
+  @override
+  String get supportDraftError =>
+      'Não foi possível salvar o rascunho neste dispositivo.';
+
+  @override
+  String get supportUnknown => 'Aguardando confirmação';
+
+  @override
+  String get supportUnknownDetail =>
+      'Ainda não sabemos se a mensagem foi entregue. Verifique o status para evitar o envio em duplicidade.';
+
+  @override
+  String get supportCheck => 'Verificar status';
+
+  @override
+  String get supportLimited =>
+      'Muitas solicitações. Tente de novo em um minuto.';
+
+  @override
+  String get supportUnavailable => 'Falha no envio. Tente mais tarde.';
+
+  @override
+  String get supportInvalid => 'Confira a mensagem e os dados de contato.';
+
+  @override
+  String get supportRetry => 'Reenviar';
+
+  @override
+  String get supportNumber => 'Número da solicitação';
+
+  @override
+  String get supportReply => 'Responderemos pelo contato informado.';
+
+  @override
+  String get supportTeam => 'Equipe do Denoti';
+
+  @override
+  String get supportExplain =>
+      'Descreva o problema ou compartilhe uma ideia. Não é preciso ter uma assinatura.';
+
+  @override
+  String get supportRequired => 'Obrigatório';
+
+  @override
+  String get supportSyncTitle => 'Se as alterações não aparecerem';
+
+  @override
+  String get supportSyncOnline =>
+      'Conecte os dois dispositivos à internet e abra o Denoti em ambos.';
+
+  @override
+  String get supportSyncAccount =>
+      'Confira se o mesmo perfil do Denoti está selecionado nos dois.';
+
+  @override
+  String get supportSyncTrust =>
+      'Verifique se os dois dispositivos são confiáveis e se a sincronização dos dados desejados está ativa.';
+
+  @override
+  String get supportMine => 'Minha solicitação';
+
+  @override
+  String get supportNotProvided => 'Não informado';
+
+  @override
+  String get supportCheckInfo =>
+      'Verificar o status não cria uma nova solicitação.';
+
+  @override
+  String get supportChecking => 'Verificando…';
+
+  @override
   String get analyticsTitle => 'Análise técnica';
 
   @override

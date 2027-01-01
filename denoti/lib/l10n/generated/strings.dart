@@ -886,6 +886,270 @@ abstract class Strings {
   /// **'The retention period has ended. Denoti will resend the latest changes.'**
   String get syncReconcileHint;
 
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportTitle;
+
+  /// No description provided for @supportWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get supportWrite;
+
+  /// No description provided for @supportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The Denoti team will receive your message in a private Telegram chat.'**
+  String get supportIntro;
+
+  /// No description provided for @supportTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get supportTopic;
+
+  /// No description provided for @supportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get supportBug;
+
+  /// No description provided for @supportIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get supportIdea;
+
+  /// No description provided for @supportQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get supportQuestion;
+
+  /// No description provided for @supportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get supportMessage;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened or what could we improve?'**
+  String get supportHint;
+
+  /// No description provided for @supportContact.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we reach you?'**
+  String get supportContact;
+
+  /// No description provided for @supportContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or @username'**
+  String get supportContactHint;
+
+  /// No description provided for @supportNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'We can only reply if you include your contact details.'**
+  String get supportNoContact;
+
+  /// No description provided for @supportInvalidContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email or Telegram username in the format @username.'**
+  String get supportInvalidContact;
+
+  /// No description provided for @supportDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Include platform and app version'**
+  String get supportDevice;
+
+  /// No description provided for @supportPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we send'**
+  String get supportPrivacyTitle;
+
+  /// No description provided for @supportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entries, screenshots and error logs aren’t attached. Don’t send passwords or access codes.'**
+  String get supportPrivacy;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get supportSend;
+
+  /// No description provided for @supportSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get supportSending;
+
+  /// No description provided for @supportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message delivered'**
+  String get supportSent;
+
+  /// No description provided for @supportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for helping us improve Denoti!'**
+  String get supportThanks;
+
+  /// No description provided for @supportNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get supportNew;
+
+  /// No description provided for @supportOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get supportOffline;
+
+  /// No description provided for @supportDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this device.'**
+  String get supportDraftSaved;
+
+  /// No description provided for @supportDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the draft on this device.'**
+  String get supportDraftError;
+
+  /// No description provided for @supportUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get supportUnknown;
+
+  /// No description provided for @supportUnknownDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'We don’t know yet if your message arrived. Check its status to avoid sending it twice.'**
+  String get supportUnknownDetail;
+
+  /// No description provided for @supportCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check status'**
+  String get supportCheck;
+
+  /// No description provided for @supportLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again in a minute.'**
+  String get supportLimited;
+
+  /// No description provided for @supportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send. Try again later.'**
+  String get supportUnavailable;
+
+  /// No description provided for @supportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your message and contact details.'**
+  String get supportInvalid;
+
+  /// No description provided for @supportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry sending'**
+  String get supportRetry;
+
+  /// No description provided for @supportNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number'**
+  String get supportNumber;
+
+  /// No description provided for @supportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll reply using the contact details you provided.'**
+  String get supportReply;
+
+  /// No description provided for @supportTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti team'**
+  String get supportTeam;
+
+  /// No description provided for @supportExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a problem or share an idea. No subscription needed.'**
+  String get supportExplain;
+
+  /// No description provided for @supportRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get supportRequired;
+
+  /// No description provided for @supportSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If changes don’t appear'**
+  String get supportSyncTitle;
+
+  /// No description provided for @supportSyncOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect both devices to the internet and open Denoti on each one.'**
+  String get supportSyncOnline;
+
+  /// No description provided for @supportSyncAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure both devices use the same Denoti profile.'**
+  String get supportSyncAccount;
+
+  /// No description provided for @supportSyncTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that both devices are trusted and syncing is on for the data you need.'**
+  String get supportSyncTrust;
+
+  /// No description provided for @supportMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My request'**
+  String get supportMine;
+
+  /// No description provided for @supportNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get supportNotProvided;
+
+  /// No description provided for @supportCheckInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the status won’t create a new request.'**
+  String get supportCheckInfo;
+
+  /// No description provided for @supportChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get supportChecking;
+
   /// No description provided for @analyticsTitle.
   ///
   /// In en, this message translates to:

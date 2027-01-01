@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { buildApp } from './app.js';
 import { configureProviders } from './oidc.js';
+import { PostgresSupportReceipts, telegramSender } from './support.js';
 import { PostgresStore } from './store.js';
 
 async function main() {
@@ -12,18 +13,26 @@ async function main() {
     connectionTimeoutMillis: 5000, statement_timeout: 5000 });
   pool.on('error', () => console.error('Database connection unavailable.'));
   const store = new PostgresStore(pool);
+  const send = telegramSender(process.env);
+  const receipts = new PostgresSupportReceipts(pool);
   const app = await buildApp(store, configureProviders(process.env), {
+    support: send ? { send, receipts } : undefined,
     trustLoopbackProxy: process.env.DENOTI_TRUST_LOOPBACK_PROXY === 'true',
   });
   app.addHook('onClose', async () => pool.end());
   try {
     await pool.query('SELECT 1 FROM denoti.sessions LIMIT 0');
     await store.purgeQueue();
+    // Keep expiring old receipts even after the bot is switched off.
+    const cleanReceipts = !!send || (await pool.query(
+      "SELECT to_regclass('denoti.support_receipts') IS NOT NULL AS present",
+    )).rows[0].present;
     let cleaning: Promise<unknown> | undefined;
     const sweep = setInterval(() => {
-      cleaning ??= store.purgeQueue()
-        .catch(() => console.error('Sync queue cleanup failed.'))
-        .finally(() => { cleaning = undefined; });
+      cleaning ??= Promise.all([
+        store.purgeQueue().catch(() => console.error('Sync queue cleanup failed.')),
+        cleanReceipts && receipts.purge().catch(() => console.error('Support receipt cleanup failed.')),
+      ]).finally(() => { cleaning = undefined; });
     }, 60_000).unref();
     app.addHook('preClose', async () => {
       clearInterval(sweep);

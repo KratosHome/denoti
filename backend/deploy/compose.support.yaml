@@ -1,0 +1,5 @@
+# Install as compose.override.yaml next to compose.yaml on the VPS.
+services:
+  api:
+    env_file:
+      - ./.env.support

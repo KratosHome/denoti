@@ -406,6 +406,141 @@ class StringsJa extends Strings {
   String get syncReconcileHint => '保存期限が切れました。Denoti が最新の変更を再送します。';
 
   @override
+  String get supportTitle => 'サポート';
+
+  @override
+  String get supportWrite => 'お問い合わせ';
+
+  @override
+  String get supportIntro => 'お問い合わせは Telegram の非公開チャットで Denoti チームが受け取ります。';
+
+  @override
+  String get supportTopic => '種類';
+
+  @override
+  String get supportBug => '不具合';
+
+  @override
+  String get supportIdea => 'アイデア';
+
+  @override
+  String get supportQuestion => '質問';
+
+  @override
+  String get supportMessage => 'メッセージ';
+
+  @override
+  String get supportHint => '何が起きましたか？改善のご提案もお聞かせください。';
+
+  @override
+  String get supportContact => '返信先';
+
+  @override
+  String get supportContactHint => 'メールアドレスまたは @username';
+
+  @override
+  String get supportNoContact => '返信が必要な場合は連絡先を入力してください。';
+
+  @override
+  String get supportInvalidContact =>
+      '有効なメールアドレスか、Telegram のユーザー名を @username 形式で入力してください。';
+
+  @override
+  String get supportDevice => 'プラットフォームとアプリのバージョンを含める';
+
+  @override
+  String get supportPrivacyTitle => '送信内容';
+
+  @override
+  String get supportPrivacy =>
+      '日記、スクリーンショット、エラーログは添付されません。パスワードやアクセスコードは送らないでください。';
+
+  @override
+  String get supportSend => '送信';
+
+  @override
+  String get supportSending => '送信中…';
+
+  @override
+  String get supportSent => 'お問い合わせが届きました';
+
+  @override
+  String get supportThanks => 'Denoti の改善にご協力いただきありがとうございます！';
+
+  @override
+  String get supportNew => '新しいお問い合わせ';
+
+  @override
+  String get supportOffline => 'オフライン';
+
+  @override
+  String get supportDraftSaved => '下書きをこの端末に保存しました。';
+
+  @override
+  String get supportDraftError => 'この端末に下書きを保存できませんでした。';
+
+  @override
+  String get supportUnknown => '受信確認待ち';
+
+  @override
+  String get supportUnknownDetail =>
+      'お問い合わせが届いたかまだ確認できていません。二重送信を防ぐため、状況を確認してください。';
+
+  @override
+  String get supportCheck => '状況を確認';
+
+  @override
+  String get supportLimited => '送信回数が多すぎます。1分後にもう一度お試しください。';
+
+  @override
+  String get supportUnavailable => '送信できませんでした。後でもう一度お試しください。';
+
+  @override
+  String get supportInvalid => 'メッセージと返信先を確認してください。';
+
+  @override
+  String get supportRetry => '再送信';
+
+  @override
+  String get supportNumber => 'お問い合わせ番号';
+
+  @override
+  String get supportReply => 'ご指定の連絡先に返信します。';
+
+  @override
+  String get supportTeam => 'Denoti チーム';
+
+  @override
+  String get supportExplain => '問題やアイデアをお聞かせください。サブスクリプションは不要です。';
+
+  @override
+  String get supportRequired => '必須';
+
+  @override
+  String get supportSyncTitle => '変更が反映されない場合';
+
+  @override
+  String get supportSyncOnline => '両方の端末をインターネットに接続し、それぞれで Denoti を開いてください。';
+
+  @override
+  String get supportSyncAccount => '両方の端末で同じ Denoti プロフィールが選択されているか確認してください。';
+
+  @override
+  String get supportSyncTrust => '両方の端末が信頼済みで、必要なデータの同期がオンになっているか確認してください。';
+
+  @override
+  String get supportMine => '自分の問い合わせ';
+
+  @override
+  String get supportNotProvided => '未入力';
+
+  @override
+  String get supportCheckInfo => '状況を確認しても新しい問い合わせは作成されません。';
+
+  @override
+  String get supportChecking => '確認中…';
+
+  @override
   String get analyticsTitle => '技術データの分析';
 
   @override

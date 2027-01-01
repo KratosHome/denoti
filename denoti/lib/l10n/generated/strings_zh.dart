@@ -400,6 +400,139 @@ class StringsZh extends Strings {
   String get syncReconcileHint => '保留期已过。Denoti 将重新发送最新的更改。';
 
   @override
+  String get supportTitle => '帮助与支持';
+
+  @override
+  String get supportWrite => '联系我们';
+
+  @override
+  String get supportIntro => 'Denoti 团队会在 Telegram 私密聊天中收到你的消息。';
+
+  @override
+  String get supportTopic => '主题';
+
+  @override
+  String get supportBug => '错误';
+
+  @override
+  String get supportIdea => '建议';
+
+  @override
+  String get supportQuestion => '提问';
+
+  @override
+  String get supportMessage => '消息';
+
+  @override
+  String get supportHint => '发生了什么？哪些地方可以改进？';
+
+  @override
+  String get supportContact => '回复联系方式';
+
+  @override
+  String get supportContactHint => '电子邮箱或 @username';
+
+  @override
+  String get supportNoContact => '未提供联系方式时，我们无法回复。';
+
+  @override
+  String get supportInvalidContact =>
+      '请输入有效的邮箱地址或 Telegram 用户名（格式为 @username）。';
+
+  @override
+  String get supportDevice => '附上平台和应用版本';
+
+  @override
+  String get supportPrivacyTitle => '发送内容';
+
+  @override
+  String get supportPrivacy => '不会附上日记内容、屏幕截图或错误日志。请勿发送密码或访问码。';
+
+  @override
+  String get supportSend => '发送';
+
+  @override
+  String get supportSending => '正在发送…';
+
+  @override
+  String get supportSent => '消息已送达';
+
+  @override
+  String get supportThanks => '感谢你帮助我们改进 Denoti！';
+
+  @override
+  String get supportNew => '新建反馈';
+
+  @override
+  String get supportOffline => '网络未连接';
+
+  @override
+  String get supportDraftSaved => '草稿已保存在此设备上。';
+
+  @override
+  String get supportDraftError => '无法将草稿保存在此设备上。';
+
+  @override
+  String get supportUnknown => '等待确认';
+
+  @override
+  String get supportUnknownDetail => '暂时无法确认消息是否已送达。请先查看状态，避免重复发送。';
+
+  @override
+  String get supportCheck => '查看状态';
+
+  @override
+  String get supportLimited => '请求过多，请在一分钟后重试。';
+
+  @override
+  String get supportUnavailable => '发送失败，请稍后重试。';
+
+  @override
+  String get supportInvalid => '请检查消息内容和联系方式。';
+
+  @override
+  String get supportRetry => '重新发送';
+
+  @override
+  String get supportNumber => '反馈编号';
+
+  @override
+  String get supportReply => '我们将通过你提供的联系方式回复。';
+
+  @override
+  String get supportTeam => 'Denoti 团队';
+
+  @override
+  String get supportExplain => '描述遇到的问题或分享想法，无需订阅。';
+
+  @override
+  String get supportRequired => '必填';
+
+  @override
+  String get supportSyncTitle => '如果看不到更改';
+
+  @override
+  String get supportSyncOnline => '将两台设备都连上互联网，并分别打开 Denoti。';
+
+  @override
+  String get supportSyncAccount => '确保两台设备选择了同一个 Denoti 个人资料。';
+
+  @override
+  String get supportSyncTrust => '确认两台设备均为受信任设备，并已开启所需数据的同步。';
+
+  @override
+  String get supportMine => '我的反馈';
+
+  @override
+  String get supportNotProvided => '未填写';
+
+  @override
+  String get supportCheckInfo => '查看状态不会创建新的反馈。';
+
+  @override
+  String get supportChecking => '正在查看…';
+
+  @override
   String get analyticsTitle => '技术分析';
 
   @override

@@ -17,6 +17,7 @@ import '../health/sleep_journal.dart';
 import '../health/workout_import.dart';
 import '../health/workout_journal.dart';
 import '../l10n/generated/strings.dart';
+import '../support/support_client.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
 import 'theme_picker.dart';
@@ -32,6 +33,7 @@ import 'protection.dart';
 import 'protection_page.dart';
 import 'sound_settings.dart';
 import 'storage_page.dart';
+import 'support_page.dart';
 import 'sync_status.dart';
 import 'timer_activity.dart';
 import 'tracker_settings.dart';
@@ -406,6 +408,39 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: s.analyticsTitle,
                       detail: Text(reports ? s.settingsOn : s.settingsOff),
                       onTap: _analytics,
+                    ),
+                  ],
+                ),
+                _Group(
+                  title: s.supportTitle,
+                  rows: [
+                    _Row(
+                      key: const ValueKey('settings-support'),
+                      icon: Icons.chat_bubble_outline_rounded,
+                      color: context.palette.mint,
+                      title: s.supportWrite,
+                      detail: Text(
+                        [
+                          s.supportBug,
+                          s.supportIdea,
+                          s.supportQuestion,
+                        ].join(' · '),
+                      ),
+                      onTap: () {
+                        final trust = widget.account.trust;
+                        final profile = trust != null && trust.hasProfile
+                            ? '$origin/${trust.profileId}'
+                            : 'local';
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => SupportPage(
+                              store: store,
+                              profile: profile,
+                              client: SupportClient(origin),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.23.0
+  version: 1.24.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -65,6 +65,61 @@ paths:
         '415': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         default: { $ref: '#/components/responses/Error' }
+  /v1/support/messages:
+    post:
+      operationId: submitSupportMessage
+      summary: Надіслати звернення команді Denoti
+      description: |
+        Без входу, підписки, cookie та токенів. Лише текст і вибрані користувачем
+        додаткові поля передаються у фіксований чат Telegram. Запит до 16 КіБ,
+        до 5 запитів за хвилину з IP та до 20 валідних запитів за хвилину загалом.
+        Кожне нове звернення має власний UUID v4. Для повтору без редагування
+        використовуйте попередній UUID. Протягом 24 годин сервер пам’ятає лише
+        номер, час і стан доставки. За невідомого результату повтор із тим самим
+        номером перевіряє стан без повторного надсилання.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportMessage' }
+      responses:
+        '200': { $ref: '#/components/responses/SupportDelivered' }
+        '202': { $ref: '#/components/responses/SupportPending' }
+        '400': { $ref: '#/components/responses/InvalidSupport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/InvalidSupport' }
+        '415': { $ref: '#/components/responses/InvalidSupport' }
+        '429': { $ref: '#/components/responses/SupportRateLimited' }
+        '503': { $ref: '#/components/responses/SupportDisabled' }
+  /v1/support/messages/status:
+    post:
+      operationId: checkSupportMessage
+      summary: Перевірити підтвердження доставки за номером звернення
+      description: |
+        Лише номер у JSON до 128 байтів. Запит не створює звернення й нічого не надсилає
+        до Telegram. Якщо номер невідомий, минуло 24 години або доставка ще не підтверджена,
+        відповідь однакова. Ліміти спільні з надсиланням звернень.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: { $ref: '#/components/schemas/SupportId' }
+      responses:
+        '200': { $ref: '#/components/responses/SupportDelivered' }
+        '202': { $ref: '#/components/responses/SupportPending' }
+        '400': { $ref: '#/components/responses/InvalidSupport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/InvalidSupport' }
+        '415': { $ref: '#/components/responses/InvalidSupport' }
+        '429': { $ref: '#/components/responses/SupportRateLimited' }
+        '503': { $ref: '#/components/responses/SupportDisabled' }
   /v1/auth/providers:
     get:
       operationId: listLoginProviders
@@ -792,6 +847,31 @@ components:
       scheme: bearer
       description: Непрозорий токен сесії з 43 символів Base64URL без доповнення.
   responses:
+    SupportDelivered:
+      description: Telegram підтвердив доставку, включно з раніше доставленим номером
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupportSent' }
+    SupportPending:
+      description: Підтвердження доставки немає. Без автоматичного повтору.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupportUnknown' }
+    SupportRateLimited:
+      description: Тимчасово перевищено ліміт звернень
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupportLimited' }
+    SupportDisabled:
+      description: Канал підтримки недоступний або Telegram відхилив звернення
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupportUnavailable' }
+    InvalidSupport:
+      description: Неприпустимі поля, формат або розмір запиту
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupportInvalid' }
     BrowserCode:
       description: Сторінка з одноразовим кодом для введення в застосунку протягом 120 секунд
       content:
@@ -846,6 +926,67 @@ components:
     Platform:
       type: string
       enum: [ios, macos, android, windows, linux]
+    SupportId:
+      type: string
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    SupportMessage:
+      type: object
+      additionalProperties: false
+      required: [id, topic, message]
+      properties:
+        id: { $ref: '#/components/schemas/SupportId' }
+        topic: { type: string, enum: [bug, idea, question] }
+        message:
+          type: string
+          description: Текст без пробілів по краях, максимум 2000 кодових одиниць UTF-16.
+          minLength: 1
+          maxLength: 2000
+          pattern: '^(?=[\s\S]*\S)[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]+$'
+        contact:
+          type: string
+          description: Необов’язкова пошта або ім’я Telegram, максимум 160 кодових одиниць UTF-16.
+          maxLength: 160
+          pattern: '^(?:@[a-zA-Z][a-zA-Z0-9_]{3,30}[a-zA-Z0-9]|[^\s@\u0000-\u001f\u007f\ud800-\udfff]+@[^\s@\u0000-\u001f\u007f\ud800-\udfff]+\.[^\s@\u0000-\u001f\u007f\ud800-\udfff]+)$'
+        device:
+          description: Лише за окремою згодою користувача на надсилання платформи та версії.
+          type: object
+          additionalProperties: false
+          required: [platform, version]
+          properties:
+            platform: { type: string, enum: [ios, macos, android, windows, linux, fuchsia] }
+            version:
+              type: string
+              pattern: '^(?:0|[1-9][0-9]{0,3})(?:\.(?:0|[1-9][0-9]{0,3})){2}\+(?:0|[1-9][0-9]{0,9})$'
+    SupportSent:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { const: sent }
+    SupportUnknown:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { const: unknown }
+    SupportInvalid:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { const: invalid }
+    SupportLimited:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { const: limited }
+    SupportUnavailable:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { const: unavailable }
     SyncResult:
       type: object
       additionalProperties: false

@@ -99,9 +99,10 @@ test('PostgreSQL stores account metadata and enforces device ownership', {
     const result = await pool.query('SELECT token_digest FROM denoti.sessions WHERE id = $1',
       [current.sessionId]);
     assert.deepEqual(result.rows[0].token_digest, createHash('sha256').update(phone.token).digest());
+    // The support receipt table is installed separately and tested in support.test.ts.
     const tables = await pool.query(`
       SELECT table_name FROM information_schema.tables
-      WHERE table_schema = 'denoti' ORDER BY table_name
+      WHERE table_schema = 'denoti' AND table_name <> 'support_receipts' ORDER BY table_name
     `);
     assert.deepEqual(tables.rows.map(row => row.table_name),
       ['devices', 'login_methods', 'profiles', 'sessions', 'sync_queue']);

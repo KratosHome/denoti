@@ -421,6 +421,147 @@ class StringsUk extends Strings {
       'Строк зберігання минув. Denoti повторно надішле актуальні зміни.';
 
   @override
+  String get supportTitle => 'Підтримка';
+
+  @override
+  String get supportWrite => 'Написати нам';
+
+  @override
+  String get supportIntro =>
+      'Команда Denoti отримає звернення в приватному чаті Telegram.';
+
+  @override
+  String get supportTopic => 'Тема';
+
+  @override
+  String get supportBug => 'Помилка';
+
+  @override
+  String get supportIdea => 'Ідея';
+
+  @override
+  String get supportQuestion => 'Питання';
+
+  @override
+  String get supportMessage => 'Повідомлення';
+
+  @override
+  String get supportHint => 'Що сталося або що варто покращити?';
+
+  @override
+  String get supportContact => 'Контакт для відповіді';
+
+  @override
+  String get supportContactHint => 'Пошта або @ім’я в Telegram';
+
+  @override
+  String get supportNoContact => 'Без контакту ми не зможемо відповісти.';
+
+  @override
+  String get supportInvalidContact =>
+      'Вкажи дійсну пошту або ім’я в Telegram у форматі @username.';
+
+  @override
+  String get supportDevice => 'Додати версію та платформу';
+
+  @override
+  String get supportPrivacyTitle => 'Що ми отримаємо';
+
+  @override
+  String get supportPrivacy =>
+      'Записи щоденника, скриншоти та журнали помилок не додаються. Не надсилай паролів чи кодів доступу.';
+
+  @override
+  String get supportSend => 'Надіслати';
+
+  @override
+  String get supportSending => 'Надсилаємо…';
+
+  @override
+  String get supportSent => 'Звернення доставлено';
+
+  @override
+  String get supportThanks => 'Дякуємо, що допомагаєш покращувати Denoti!';
+
+  @override
+  String get supportNew => 'Нове звернення';
+
+  @override
+  String get supportOffline => 'Немає мережі';
+
+  @override
+  String get supportDraftSaved => 'Чернетку збережено на цьому пристрої.';
+
+  @override
+  String get supportDraftError =>
+      'Не вдалося зберегти чернетку на цьому пристрої.';
+
+  @override
+  String get supportUnknown => 'Статус невідомий';
+
+  @override
+  String get supportUnknownDetail =>
+      'Поки не знаємо, чи доставлено звернення. Перевір статус, щоб уникнути повтору.';
+
+  @override
+  String get supportCheck => 'Перевірити статус';
+
+  @override
+  String get supportLimited => 'Забагато звернень. Спробуй за хвилину.';
+
+  @override
+  String get supportUnavailable => 'Не вдалося надіслати. Спробуй пізніше.';
+
+  @override
+  String get supportInvalid => 'Перевір текст і контакт для відповіді.';
+
+  @override
+  String get supportRetry => 'Повторити надсилання';
+
+  @override
+  String get supportNumber => 'Номер звернення';
+
+  @override
+  String get supportReply => 'Відповімо за вказаним контактом.';
+
+  @override
+  String get supportTeam => 'Команда Denoti';
+
+  @override
+  String get supportExplain =>
+      'Опиши проблему або поділись ідеєю. Підписка для цього не потрібна.';
+
+  @override
+  String get supportRequired => 'Обов’язково';
+
+  @override
+  String get supportSyncTitle => 'Якщо зміни не з’явилися';
+
+  @override
+  String get supportSyncOnline =>
+      'Відкрий Denoti на обох пристроях з доступом до інтернету.';
+
+  @override
+  String get supportSyncAccount =>
+      'Переконайся, що на них обрано той самий профіль Denoti.';
+
+  @override
+  String get supportSyncTrust =>
+      'Перевір, чи обидва пристрої довірені й чи ввімкнено обмін потрібними даними.';
+
+  @override
+  String get supportMine => 'Моє звернення';
+
+  @override
+  String get supportNotProvided => 'Не вказано';
+
+  @override
+  String get supportCheckInfo => 'Перевірка не створить нового звернення.';
+
+  @override
+  String get supportChecking => 'Перевіряємо…';
+
+  @override
   String get analyticsTitle => 'Технічна аналітика';
 
   @override

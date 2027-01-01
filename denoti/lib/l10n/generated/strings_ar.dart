@@ -419,6 +419,147 @@ class StringsAr extends Strings {
       'انتهت مدة الاحتفاظ. سيعيد Denoti إرسال أحدث التغييرات.';
 
   @override
+  String get supportTitle => 'الدعم';
+
+  @override
+  String get supportWrite => 'راسلنا';
+
+  @override
+  String get supportIntro =>
+      'سيتلقى فريق Denoti رسالتك في محادثة خاصة على Telegram.';
+
+  @override
+  String get supportTopic => 'الموضوع';
+
+  @override
+  String get supportBug => 'خلل';
+
+  @override
+  String get supportIdea => 'فكرة';
+
+  @override
+  String get supportQuestion => 'سؤال';
+
+  @override
+  String get supportMessage => 'الرسالة';
+
+  @override
+  String get supportHint => 'ماذا حدث أو ما الذي يمكننا تحسينه؟';
+
+  @override
+  String get supportContact => 'وسيلة التواصل للرد';
+
+  @override
+  String get supportContactHint => 'البريد الإلكتروني أو Telegram @username';
+
+  @override
+  String get supportNoContact => 'لا يمكننا الرد من دون وسيلة تواصل.';
+
+  @override
+  String get supportInvalidContact =>
+      'أدخل بريدًا إلكترونيًا صالحًا أو اسم مستخدم بصيغة Telegram @username.';
+
+  @override
+  String get supportDevice => 'إرفاق المنصة وإصدار التطبيق';
+
+  @override
+  String get supportPrivacyTitle => 'ما نرسله';
+
+  @override
+  String get supportPrivacy =>
+      'لا نرفق اليوميات أو لقطات الشاشة أو سجلات الأخطاء. لا ترسل كلمات مرور أو رموز دخول.';
+
+  @override
+  String get supportSend => 'إرسال';
+
+  @override
+  String get supportSending => 'جارٍ الإرسال…';
+
+  @override
+  String get supportSent => 'تم تسليم الرسالة';
+
+  @override
+  String get supportThanks => 'شكرًا لمساعدتنا على تحسين Denoti!';
+
+  @override
+  String get supportNew => 'رسالة جديدة';
+
+  @override
+  String get supportOffline => 'لا يوجد اتصال';
+
+  @override
+  String get supportDraftSaved => 'حُفظت المسودة على هذا الجهاز.';
+
+  @override
+  String get supportDraftError => 'تعذّر حفظ المسودة على هذا الجهاز.';
+
+  @override
+  String get supportUnknown => 'بانتظار التأكيد';
+
+  @override
+  String get supportUnknownDetail =>
+      'لم نتأكد بعد من وصول الرسالة. تحقّق من حالتها لتجنّب إرسالها مرتين.';
+
+  @override
+  String get supportCheck => 'تحقّق من الحالة';
+
+  @override
+  String get supportLimited => 'طلبات كثيرة جدًا. حاول مجددًا بعد دقيقة.';
+
+  @override
+  String get supportUnavailable => 'تعذّر الإرسال. حاول لاحقًا.';
+
+  @override
+  String get supportInvalid => 'راجع الرسالة وبيانات التواصل.';
+
+  @override
+  String get supportRetry => 'إعادة الإرسال';
+
+  @override
+  String get supportNumber => 'رقم الطلب';
+
+  @override
+  String get supportReply => 'سنرد عبر وسيلة التواصل التي أدخلتها.';
+
+  @override
+  String get supportTeam => 'فريق Denoti';
+
+  @override
+  String get supportExplain =>
+      'صِف المشكلة أو شاركنا فكرتك. لا تحتاج إلى اشتراك.';
+
+  @override
+  String get supportRequired => 'مطلوب';
+
+  @override
+  String get supportSyncTitle => 'إذا لم تظهر التغييرات';
+
+  @override
+  String get supportSyncOnline =>
+      'وصّل الجهازين بالإنترنت وافتح Denoti على كليهما.';
+
+  @override
+  String get supportSyncAccount =>
+      'تأكد من اختيار ملف Denoti الشخصي نفسه على الجهازين.';
+
+  @override
+  String get supportSyncTrust =>
+      'تحقّق من أن الجهازين موثوقان وأن مزامنة البيانات المطلوبة مفعّلة.';
+
+  @override
+  String get supportMine => 'طلبي';
+
+  @override
+  String get supportNotProvided => 'غير محدد';
+
+  @override
+  String get supportCheckInfo =>
+      'لن يؤدي التحقّق من الحالة إلى إنشاء طلب جديد.';
+
+  @override
+  String get supportChecking => 'جارٍ التحقّق…';
+
+  @override
   String get analyticsTitle => 'التحليلات التقنية';
 
   @override

@@ -6,12 +6,14 @@ import type { Principal, TrustStore } from './store.js';
 import type { Providers } from './oidc.js';
 import { registerRotation, registerTrust } from './trust.js';
 import { registerLogin, callbackRoute } from './login.js';
+import { registerSupport, supportRoute, supportStatusRoute, type Support } from './support.js';
 import { analyticsRoute, registerAnalytics } from './analytics.js';
 
 const syncRoutes = ['/v1/sync', '/v2/sync'];
 
 export async function buildApp(
-  store: TrustStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
+  store: TrustStore, providers: Providers = {},
+  { trustLoopbackProxy = false, support }: { trustLoopbackProxy?: boolean; support?: Support } = {},
 ) {
   const app = Fastify({
     logger: false,
@@ -42,18 +44,21 @@ export async function buildApp(
     if (headers.origin !== undefined || headers['sec-fetch-site'] !== undefined) {
       return reply.code(403).send({ error: 'forbidden' });
     }
-    const acceptsBody = request.method === 'POST' && (route === analyticsRoute || route?.startsWith('/v1/auth/') ||
-      route === '/v1/trust' || route === '/v1/trust/account' || route === '/v1/trust/approve' ||
-      route === '/v1/session/rotate');
+    const isSupport = route === supportRoute || route === supportStatusRoute;
+    const acceptsBody = request.method === 'POST' && (route === analyticsRoute || isSupport ||
+      route?.startsWith('/v1/auth/') || route === '/v1/trust' || route === '/v1/trust/account' ||
+      route === '/v1/trust/approve' || route === '/v1/session/rotate');
     if (request.url.includes('?') ||
         (!acceptsBody && (headers['transfer-encoding'] !== undefined ||
           (headers['content-length'] !== undefined && headers['content-length'] !== '0'))) ||
         (request.ws && !syncRoutes.includes(request.url))) {
+      if (isSupport) return reply.code(400).send({ status: 'invalid' });
       return reply.code(400).send({ error: 'bad_request' });
     }
   });
   app.get('/healthz', async () => ({ status: 'ok' }));
   await registerAnalytics(app);
+  await app.register(routes => registerSupport(routes, support));
   await app.register(routes => registerLogin(routes, store, providers));
   await app.register(routes => registerRotation(routes, store, relay));
 

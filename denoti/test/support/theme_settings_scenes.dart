@@ -11,6 +11,10 @@ import 'theme_navigation.dart';
 
 /// Starts and ends on the settings tab. Dismiss every edit without saving.
 Future<void> captureSettingsScenes(WidgetTester t, CaptureScene capture) async {
+  await t.openScene('settings-support');
+  await capture('support', 'form');
+  await t.openScene('support-back');
+
   await t.openScene('settings-account');
   await capture('account', 'local');
   await t.openScene('sync-categories');

@@ -423,6 +423,150 @@ class StringsFr extends Strings {
       'Le délai de conservation a expiré. Denoti renverra les dernières modifications.';
 
   @override
+  String get supportTitle => 'Assistance';
+
+  @override
+  String get supportWrite => 'Nous écrire';
+
+  @override
+  String get supportIntro =>
+      'L’équipe Denoti recevra ton message dans une discussion privée sur Telegram.';
+
+  @override
+  String get supportTopic => 'Sujet';
+
+  @override
+  String get supportBug => 'Bug';
+
+  @override
+  String get supportIdea => 'Idée';
+
+  @override
+  String get supportQuestion => 'Question';
+
+  @override
+  String get supportMessage => 'Message';
+
+  @override
+  String get supportHint =>
+      'Que s’est-il passé ou que pourrions-nous améliorer ?';
+
+  @override
+  String get supportContact => 'Coordonnées pour la réponse';
+
+  @override
+  String get supportContactHint => 'E-mail ou @username';
+
+  @override
+  String get supportNoContact =>
+      'Sans tes coordonnées, nous ne pourrons pas te répondre.';
+
+  @override
+  String get supportInvalidContact =>
+      'Indique une adresse e-mail valide ou un identifiant Telegram au format @username.';
+
+  @override
+  String get supportDevice => 'Inclure la plateforme et la version de l’appli';
+
+  @override
+  String get supportPrivacyTitle => 'Ce que nous envoyons';
+
+  @override
+  String get supportPrivacy =>
+      'Les entrées du journal, captures d’écran et journaux d’erreurs ne sont pas joints. N’envoie pas de mot de passe ni de code d’accès.';
+
+  @override
+  String get supportSend => 'Envoyer';
+
+  @override
+  String get supportSending => 'Envoi en cours…';
+
+  @override
+  String get supportSent => 'Message remis';
+
+  @override
+  String get supportThanks => 'Merci de nous aider à améliorer Denoti !';
+
+  @override
+  String get supportNew => 'Nouveau message';
+
+  @override
+  String get supportOffline => 'Hors connexion';
+
+  @override
+  String get supportDraftSaved => 'Brouillon enregistré sur cet appareil.';
+
+  @override
+  String get supportDraftError =>
+      'Impossible d’enregistrer le brouillon sur cet appareil.';
+
+  @override
+  String get supportUnknown => 'En attente de confirmation';
+
+  @override
+  String get supportUnknownDetail =>
+      'La réception du message n’est pas encore confirmée. Vérifie son statut pour éviter un double envoi.';
+
+  @override
+  String get supportCheck => 'Vérifier le statut';
+
+  @override
+  String get supportLimited => 'Trop de demandes. Réessaie dans une minute.';
+
+  @override
+  String get supportUnavailable => 'Échec de l’envoi. Réessaie plus tard.';
+
+  @override
+  String get supportInvalid => 'Vérifie ton message et tes coordonnées.';
+
+  @override
+  String get supportRetry => 'Renvoyer';
+
+  @override
+  String get supportNumber => 'Numéro de demande';
+
+  @override
+  String get supportReply => 'Nous te répondrons aux coordonnées indiquées.';
+
+  @override
+  String get supportTeam => 'Équipe Denoti';
+
+  @override
+  String get supportExplain =>
+      'Décris un problème ou partage une idée. Aucun abonnement nécessaire.';
+
+  @override
+  String get supportRequired => 'Obligatoire';
+
+  @override
+  String get supportSyncTitle => 'Si les changements n’apparaissent pas';
+
+  @override
+  String get supportSyncOnline =>
+      'Connecte les deux appareils à Internet et ouvre Denoti sur chacun.';
+
+  @override
+  String get supportSyncAccount =>
+      'Vérifie que les deux utilisent le même profil Denoti.';
+
+  @override
+  String get supportSyncTrust =>
+      'Vérifie que les deux appareils sont de confiance et que la synchronisation des données souhaitées est activée.';
+
+  @override
+  String get supportMine => 'Ma demande';
+
+  @override
+  String get supportNotProvided => 'Non renseigné';
+
+  @override
+  String get supportCheckInfo =>
+      'Vérifier le statut ne créera pas de nouvelle demande.';
+
+  @override
+  String get supportChecking => 'Vérification…';
+
+  @override
   String get analyticsTitle => 'Analyse technique';
 
   @override

@@ -423,6 +423,150 @@ class StringsVi extends Strings {
       'Đã hết thời hạn lưu trữ. Denoti sẽ gửi lại các thay đổi mới nhất.';
 
   @override
+  String get supportTitle => 'Hỗ trợ';
+
+  @override
+  String get supportWrite => 'Liên hệ';
+
+  @override
+  String get supportIntro =>
+      'Nhóm Denoti sẽ nhận tin nhắn của bạn qua cuộc trò chuyện riêng tư trên Telegram.';
+
+  @override
+  String get supportTopic => 'Chủ đề';
+
+  @override
+  String get supportBug => 'Lỗi';
+
+  @override
+  String get supportIdea => 'Ý tưởng';
+
+  @override
+  String get supportQuestion => 'Câu hỏi';
+
+  @override
+  String get supportMessage => 'Tin nhắn';
+
+  @override
+  String get supportHint =>
+      'Điều gì đã xảy ra hoặc chúng tôi có thể cải thiện điều gì?';
+
+  @override
+  String get supportContact => 'Thông tin liên hệ';
+
+  @override
+  String get supportContactHint => 'Email hoặc @username';
+
+  @override
+  String get supportNoContact =>
+      'Chúng tôi không thể trả lời nếu thiếu thông tin liên hệ.';
+
+  @override
+  String get supportInvalidContact =>
+      'Nhập email hợp lệ hoặc tên người dùng Telegram theo dạng @username.';
+
+  @override
+  String get supportDevice => 'Gửi kèm nền tảng và phiên bản ứng dụng';
+
+  @override
+  String get supportPrivacyTitle => 'Nội dung gửi đi';
+
+  @override
+  String get supportPrivacy =>
+      'Không đính kèm mục nhật ký, ảnh chụp màn hình hay nhật ký lỗi. Đừng gửi mật khẩu hoặc mã truy cập.';
+
+  @override
+  String get supportSend => 'Gửi';
+
+  @override
+  String get supportSending => 'Đang gửi…';
+
+  @override
+  String get supportSent => 'Tin nhắn đã đến nơi';
+
+  @override
+  String get supportThanks => 'Cảm ơn bạn đã giúp cải thiện Denoti!';
+
+  @override
+  String get supportNew => 'Tin nhắn mới';
+
+  @override
+  String get supportOffline => 'Mất kết nối';
+
+  @override
+  String get supportDraftSaved => 'Đã lưu bản nháp trên thiết bị này.';
+
+  @override
+  String get supportDraftError => 'Không thể lưu bản nháp trên thiết bị này.';
+
+  @override
+  String get supportUnknown => 'Đang chờ xác nhận';
+
+  @override
+  String get supportUnknownDetail =>
+      'Chưa rõ tin nhắn đã đến nơi chưa. Hãy kiểm tra trạng thái để tránh gửi trùng.';
+
+  @override
+  String get supportCheck => 'Kiểm tra trạng thái';
+
+  @override
+  String get supportLimited => 'Quá nhiều yêu cầu. Hãy thử lại sau một phút.';
+
+  @override
+  String get supportUnavailable => 'Không thể gửi. Hãy thử lại sau.';
+
+  @override
+  String get supportInvalid => 'Kiểm tra tin nhắn và thông tin liên hệ.';
+
+  @override
+  String get supportRetry => 'Gửi lại';
+
+  @override
+  String get supportNumber => 'Mã yêu cầu';
+
+  @override
+  String get supportReply =>
+      'Chúng tôi sẽ phản hồi qua thông tin liên hệ bạn đã cung cấp.';
+
+  @override
+  String get supportTeam => 'Nhóm Denoti';
+
+  @override
+  String get supportExplain =>
+      'Mô tả vấn đề hoặc chia sẻ ý tưởng. Bạn không cần đăng ký gói dịch vụ.';
+
+  @override
+  String get supportRequired => 'Bắt buộc';
+
+  @override
+  String get supportSyncTitle => 'Nếu không thấy thay đổi';
+
+  @override
+  String get supportSyncOnline =>
+      'Kết nối cả hai thiết bị với Internet và mở Denoti trên mỗi thiết bị.';
+
+  @override
+  String get supportSyncAccount =>
+      'Đảm bảo cả hai thiết bị dùng cùng một hồ sơ Denoti.';
+
+  @override
+  String get supportSyncTrust =>
+      'Kiểm tra xem cả hai thiết bị có được tin cậy và đã bật đồng bộ cho dữ liệu bạn cần chưa.';
+
+  @override
+  String get supportMine => 'Yêu cầu của tôi';
+
+  @override
+  String get supportNotProvided => 'Chưa cung cấp';
+
+  @override
+  String get supportCheckInfo =>
+      'Kiểm tra trạng thái sẽ không tạo yêu cầu mới.';
+
+  @override
+  String get supportChecking => 'Đang kiểm tra…';
+
+  @override
   String get analyticsTitle => 'Phân tích kỹ thuật';
 
   @override

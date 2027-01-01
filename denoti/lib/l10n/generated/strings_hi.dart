@@ -421,6 +421,148 @@ class StringsHi extends Strings {
       'बदलाव रखने की अवधि पूरी हो गई है। Denoti नए बदलाव दोबारा भेजेगा।';
 
   @override
+  String get supportTitle => 'सहायता';
+
+  @override
+  String get supportWrite => 'हमें लिखें';
+
+  @override
+  String get supportIntro =>
+      'Denoti की टीम को आपका संदेश Telegram की निजी चैट में मिलेगा।';
+
+  @override
+  String get supportTopic => 'विषय';
+
+  @override
+  String get supportBug => 'गड़बड़ी';
+
+  @override
+  String get supportIdea => 'सुझाव';
+
+  @override
+  String get supportQuestion => 'सवाल';
+
+  @override
+  String get supportMessage => 'संदेश';
+
+  @override
+  String get supportHint => 'क्या हुआ या हम क्या बेहतर कर सकते हैं?';
+
+  @override
+  String get supportContact => 'जवाब के लिए संपर्क';
+
+  @override
+  String get supportContactHint => 'ईमेल या @username';
+
+  @override
+  String get supportNoContact =>
+      'संपर्क जानकारी के बिना हम जवाब नहीं दे पाएँगे।';
+
+  @override
+  String get supportInvalidContact =>
+      'सही ईमेल पता या @username के रूप में Telegram का उपयोगकर्ता नाम डालें।';
+
+  @override
+  String get supportDevice => 'प्लैटफ़ॉर्म और ऐप का वर्शन जोड़ें';
+
+  @override
+  String get supportPrivacyTitle => 'क्या भेजा जाएगा';
+
+  @override
+  String get supportPrivacy =>
+      'डायरी की प्रविष्टियाँ, स्क्रीनशॉट और गड़बड़ी के लॉग अटैच नहीं होते। पासवर्ड या ऐक्सेस कोड न भेजें।';
+
+  @override
+  String get supportSend => 'भेजें';
+
+  @override
+  String get supportSending => 'भेज रहे हैं…';
+
+  @override
+  String get supportSent => 'संदेश पहुँच गया';
+
+  @override
+  String get supportThanks => 'Denoti को बेहतर बनाने में मदद के लिए धन्यवाद!';
+
+  @override
+  String get supportNew => 'नया संदेश';
+
+  @override
+  String get supportOffline => 'इंटरनेट कनेक्शन नहीं है';
+
+  @override
+  String get supportDraftSaved => 'ड्राफ़्ट इस डिवाइस पर सहेजा गया।';
+
+  @override
+  String get supportDraftError => 'इस डिवाइस पर ड्राफ़्ट नहीं सहेज पाए।';
+
+  @override
+  String get supportUnknown => 'पुष्टि का इंतज़ार है';
+
+  @override
+  String get supportUnknownDetail =>
+      'अभी पता नहीं है कि संदेश पहुँचा या नहीं। दोबारा भेजने से बचने के लिए स्थिति जाँचें।';
+
+  @override
+  String get supportCheck => 'स्थिति जाँचें';
+
+  @override
+  String get supportLimited =>
+      'बहुत ज़्यादा अनुरोध हैं। एक मिनट बाद फिर कोशिश करें।';
+
+  @override
+  String get supportUnavailable => 'भेज नहीं पाए। बाद में फिर कोशिश करें।';
+
+  @override
+  String get supportInvalid => 'संदेश और संपर्क जानकारी जाँचें।';
+
+  @override
+  String get supportRetry => 'दोबारा भेजें';
+
+  @override
+  String get supportNumber => 'अनुरोध संख्या';
+
+  @override
+  String get supportReply => 'हम आपकी दी हुई संपर्क जानकारी पर जवाब भेजेंगे।';
+
+  @override
+  String get supportTeam => 'Denoti टीम';
+
+  @override
+  String get supportExplain =>
+      'अपनी समस्या बताएँ या कोई सुझाव दें। इसके लिए सदस्यता की ज़रूरत नहीं है।';
+
+  @override
+  String get supportRequired => 'ज़रूरी';
+
+  @override
+  String get supportSyncTitle => 'अगर बदलाव न दिखें';
+
+  @override
+  String get supportSyncOnline =>
+      'दोनों डिवाइस को इंटरनेट से जोड़ें और दोनों पर Denoti खोलें।';
+
+  @override
+  String get supportSyncAccount =>
+      'पक्का करें कि दोनों पर एक ही Denoti प्रोफ़ाइल चुनी गई है।';
+
+  @override
+  String get supportSyncTrust =>
+      'जाँचें कि दोनों डिवाइस भरोसेमंद हैं और ज़रूरी डेटा के लिए सिंक चालू है।';
+
+  @override
+  String get supportMine => 'मेरा अनुरोध';
+
+  @override
+  String get supportNotProvided => 'नहीं दिया गया';
+
+  @override
+  String get supportCheckInfo => 'स्थिति जाँचने से नया अनुरोध नहीं बनेगा।';
+
+  @override
+  String get supportChecking => 'जाँच रहे हैं…';
+
+  @override
   String get analyticsTitle => 'तकनीकी विश्लेषण';
 
   @override

@@ -424,6 +424,152 @@ class StringsNl extends Strings {
       'De bewaartermijn is verstreken. Denoti verstuurt de laatste wijzigingen opnieuw.';
 
   @override
+  String get supportTitle => 'Ondersteuning';
+
+  @override
+  String get supportWrite => 'Neem contact op';
+
+  @override
+  String get supportIntro =>
+      'Het Denoti-team ontvangt je bericht in een privéchat op Telegram.';
+
+  @override
+  String get supportTopic => 'Onderwerp';
+
+  @override
+  String get supportBug => 'Fout';
+
+  @override
+  String get supportIdea => 'Idee';
+
+  @override
+  String get supportQuestion => 'Vraag';
+
+  @override
+  String get supportMessage => 'Bericht';
+
+  @override
+  String get supportHint => 'Wat is er gebeurd of wat kunnen we verbeteren?';
+
+  @override
+  String get supportContact => 'Contactgegevens';
+
+  @override
+  String get supportContactHint => 'E-mailadres of @username';
+
+  @override
+  String get supportNoContact =>
+      'Zonder contactgegevens kunnen we je niet antwoorden.';
+
+  @override
+  String get supportInvalidContact =>
+      'Vul een geldig e-mailadres in of een Telegram-naam in de vorm @username.';
+
+  @override
+  String get supportDevice => 'Platform en appversie meesturen';
+
+  @override
+  String get supportPrivacyTitle => 'Wat we versturen';
+
+  @override
+  String get supportPrivacy =>
+      'Dagboeknotities, schermafbeeldingen en foutlogboeken worden niet meegestuurd. Stuur geen wachtwoorden of toegangscodes.';
+
+  @override
+  String get supportSend => 'Versturen';
+
+  @override
+  String get supportSending => 'Versturen…';
+
+  @override
+  String get supportSent => 'Bericht afgeleverd';
+
+  @override
+  String get supportThanks => 'Bedankt dat je ons helpt Denoti te verbeteren!';
+
+  @override
+  String get supportNew => 'Nieuw bericht';
+
+  @override
+  String get supportOffline => 'Geen verbinding';
+
+  @override
+  String get supportDraftSaved => 'Concept opgeslagen op dit apparaat.';
+
+  @override
+  String get supportDraftError =>
+      'Het concept kon niet op dit apparaat worden opgeslagen.';
+
+  @override
+  String get supportUnknown => 'Wachten op bevestiging';
+
+  @override
+  String get supportUnknownDetail =>
+      'We weten nog niet of je bericht is aangekomen. Controleer de status om te voorkomen dat je het twee keer verstuurt.';
+
+  @override
+  String get supportCheck => 'Status controleren';
+
+  @override
+  String get supportLimited =>
+      'Te veel verzoeken. Probeer het over een minuut opnieuw.';
+
+  @override
+  String get supportUnavailable =>
+      'Versturen mislukt. Probeer het later opnieuw.';
+
+  @override
+  String get supportInvalid => 'Controleer je bericht en contactgegevens.';
+
+  @override
+  String get supportRetry => 'Opnieuw versturen';
+
+  @override
+  String get supportNumber => 'Meldingsnummer';
+
+  @override
+  String get supportReply =>
+      'We gebruiken je contactgegevens om te antwoorden.';
+
+  @override
+  String get supportTeam => 'Denoti-team';
+
+  @override
+  String get supportExplain =>
+      'Beschrijf je probleem of deel een idee. Je hebt geen abonnement nodig.';
+
+  @override
+  String get supportRequired => 'Verplicht';
+
+  @override
+  String get supportSyncTitle => 'Als je geen wijzigingen ziet';
+
+  @override
+  String get supportSyncOnline =>
+      'Verbind beide apparaten met internet en open Denoti op beide.';
+
+  @override
+  String get supportSyncAccount =>
+      'Controleer of je op beide apparaten hetzelfde Denoti-profiel gebruikt.';
+
+  @override
+  String get supportSyncTrust =>
+      'Controleer of beide apparaten vertrouwd zijn en of synchronisatie aanstaat voor de gewenste gegevens.';
+
+  @override
+  String get supportMine => 'Mijn verzoek';
+
+  @override
+  String get supportNotProvided => 'Niet opgegeven';
+
+  @override
+  String get supportCheckInfo =>
+      'De status controleren maakt geen nieuw verzoek aan.';
+
+  @override
+  String get supportChecking => 'Controleren…';
+
+  @override
   String get analyticsTitle => 'Technische analyse';
 
   @override

@@ -422,6 +422,152 @@ class StringsId extends Strings {
       'Masa penyimpanan telah berakhir. Denoti akan mengirim ulang perubahan terbaru.';
 
   @override
+  String get supportTitle => 'Bantuan';
+
+  @override
+  String get supportWrite => 'Hubungi kami';
+
+  @override
+  String get supportIntro =>
+      'Tim Denoti akan menerima pesanmu melalui obrolan pribadi di Telegram.';
+
+  @override
+  String get supportTopic => 'Topik';
+
+  @override
+  String get supportBug => 'Bug';
+
+  @override
+  String get supportIdea => 'Ide';
+
+  @override
+  String get supportQuestion => 'Pertanyaan';
+
+  @override
+  String get supportMessage => 'Pesan';
+
+  @override
+  String get supportHint =>
+      'Apa yang terjadi atau apa yang bisa kami perbaiki?';
+
+  @override
+  String get supportContact => 'Kontak untuk balasan';
+
+  @override
+  String get supportContactHint => 'Email atau @username';
+
+  @override
+  String get supportNoContact =>
+      'Tanpa kontak, kami tidak bisa membalas pesanmu.';
+
+  @override
+  String get supportInvalidContact =>
+      'Masukkan email yang valid atau nama pengguna Telegram dengan format @username.';
+
+  @override
+  String get supportDevice => 'Sertakan platform dan versi aplikasi';
+
+  @override
+  String get supportPrivacyTitle => 'Apa yang dikirim';
+
+  @override
+  String get supportPrivacy =>
+      'Entri jurnal, tangkapan layar, dan log kesalahan tidak dilampirkan. Jangan kirim kata sandi atau kode akses.';
+
+  @override
+  String get supportSend => 'Kirim';
+
+  @override
+  String get supportSending => 'Mengirim…';
+
+  @override
+  String get supportSent => 'Pesan diterima';
+
+  @override
+  String get supportThanks =>
+      'Terima kasih sudah membantu kami menyempurnakan Denoti!';
+
+  @override
+  String get supportNew => 'Pesan baru';
+
+  @override
+  String get supportOffline => 'Tidak ada koneksi';
+
+  @override
+  String get supportDraftSaved => 'Draf disimpan di perangkat ini.';
+
+  @override
+  String get supportDraftError => 'Draf tidak dapat disimpan di perangkat ini.';
+
+  @override
+  String get supportUnknown => 'Menunggu konfirmasi';
+
+  @override
+  String get supportUnknownDetail =>
+      'Kami belum tahu apakah pesanmu sudah sampai. Periksa statusnya agar tidak terkirim dua kali.';
+
+  @override
+  String get supportCheck => 'Periksa status';
+
+  @override
+  String get supportLimited =>
+      'Terlalu banyak permintaan. Coba lagi dalam satu menit.';
+
+  @override
+  String get supportUnavailable => 'Gagal mengirim. Coba lagi nanti.';
+
+  @override
+  String get supportInvalid => 'Periksa pesan dan kontakmu.';
+
+  @override
+  String get supportRetry => 'Kirim ulang';
+
+  @override
+  String get supportNumber => 'Nomor permintaan';
+
+  @override
+  String get supportReply =>
+      'Kami akan membalas melalui kontak yang kamu berikan.';
+
+  @override
+  String get supportTeam => 'Tim Denoti';
+
+  @override
+  String get supportExplain =>
+      'Jelaskan masalah atau bagikan idemu. Tidak perlu berlangganan.';
+
+  @override
+  String get supportRequired => 'Wajib';
+
+  @override
+  String get supportSyncTitle => 'Jika perubahan belum muncul';
+
+  @override
+  String get supportSyncOnline =>
+      'Hubungkan kedua perangkat ke internet dan buka Denoti di keduanya.';
+
+  @override
+  String get supportSyncAccount =>
+      'Pastikan kedua perangkat menggunakan profil Denoti yang sama.';
+
+  @override
+  String get supportSyncTrust =>
+      'Periksa apakah kedua perangkat tepercaya dan sinkronisasi aktif untuk data yang kamu perlukan.';
+
+  @override
+  String get supportMine => 'Permintaan saya';
+
+  @override
+  String get supportNotProvided => 'Tidak diisi';
+
+  @override
+  String get supportCheckInfo =>
+      'Memeriksa status tidak akan membuat permintaan baru.';
+
+  @override
+  String get supportChecking => 'Memeriksa…';
+
+  @override
   String get analyticsTitle => 'Analitik teknis';
 
   @override

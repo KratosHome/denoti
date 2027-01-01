@@ -13,14 +13,15 @@ function schema(name: string) {
   return ajv.compile(definition);
 }
 
-test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
+test('OpenAPI limits the surface to status, login, device trust, account metadata, relay, support and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.23.0');
+  assert.equal(api.info.version, '1.24.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
     '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
-    '/v1/session/refresh-token', '/v1/session/rotate', '/v1/sync', '/v1/trust',
+    '/v1/session/refresh-token', '/v1/session/rotate', '/v1/support/messages', '/v1/support/messages/status',
+    '/v1/sync', '/v1/trust',
     '/v1/trust/account', '/v1/trust/approve', '/v1/trust/{deviceId}', '/v2/sync',
   ]);
   assert.deepEqual(api.paths?.['/healthz']?.get?.security, []);
@@ -36,7 +37,8 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
     for (const method of ['get', 'post', 'delete'] as const) {
       const operation = methods[method];
       if (!operation) continue;
-      if (path === '/v1/session/rotate' || path === '/v1/analytics/sync') assert.deepEqual(operation.security, []);
+      const anonymous = path.startsWith('/v1/support/') || path === '/v1/analytics/sync';
+      if (path === '/v1/session/rotate' || anonymous) assert.deepEqual(operation.security, []);
       else assert.equal(operation.security, undefined);
       if (method !== 'post' || path === '/v1/session/refresh-token') {
         assert.equal(operation.requestBody, undefined);
@@ -46,7 +48,7 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
         assert.deepEqual(Object.keys(body.content), ['application/json']);
         for (const status of ['400', '413', '415']) assert.ok(operation.responses?.[status]);
       }
-      if (path !== '/v1/analytics/sync') assert.ok(operation.responses?.['401']);
+      if (!anonymous) assert.ok(operation.responses?.['401']);
       assert.ok(operation.responses?.['403']);
       assert.ok(operation.responses?.['429']);
     }
@@ -189,6 +191,42 @@ test('only the v2 server can report durable enqueue, independently of the recipi
   ]) {
     assert.ok(live(frame));
     assert.ok(queued(frame));
+  }
+});
+
+test('public support accepts only the composed text, selected topic and optional details', () => {
+  const route = api.paths?.['/v1/support/messages'];
+  assert.deepEqual(Object.keys(route ?? {}), ['post']);
+  const body = route?.post?.requestBody;
+  assert.ok(body && 'content' in body);
+  const validate = ajv.compile(body.content['application/json']?.schema as SchemaObject);
+  const sample = { id: 'abbcedef-4567-4a89-96ae-0123456789ab', topic: 'question', message: 'Як справи? 🗓️' };
+  const device = { platform: 'ios', version: '0.1.0+116' };
+  assert.ok(validate(sample));
+  const statusRoute = api.paths?.['/v1/support/messages/status'];
+  assert.deepEqual(Object.keys(statusRoute ?? {}), ['post']);
+  const checkBody = statusRoute?.post?.requestBody;
+  assert.ok(checkBody && 'content' in checkBody);
+  const checkId = ajv.compile(checkBody.content['application/json']?.schema as SchemaObject);
+  assert.ok(checkId({ id: sample.id }));
+  assert.ok(!checkId(sample));
+  assert.ok(!checkId({ id: 'invalid' }));
+  assert.deepEqual(statusRoute?.post?.responses, route?.post?.responses);
+  assert.ok(validate({ ...sample, topic: 'bug', contact: '@example', device }));
+  assert.ok(validate({ ...sample, topic: 'idea', contact: 'test@example.org' }));
+  for (const patch of [{ id: 'test' }, { topic: 'x' }, { message: '  ' }, { message: 'x'.repeat(2001) },
+    { contact: '@bad' }, { device: { ...device, log: 'text' } }, { chat_id: '1' }, { attachment: 'photo' }]) {
+    assert.ok(!validate({ ...sample, ...patch }));
+  }
+  for (const [code, status] of Object.entries({
+    200: 'sent', 202: 'unknown', 400: 'invalid', 413: 'invalid', 415: 'invalid', 429: 'limited', 503: 'unavailable',
+  })) {
+    const response = route?.post?.responses?.[code];
+    assert.ok(response && 'content' in response);
+    const check = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
+    assert.ok(check({ status }));
+    assert.ok(!check({ status: 'fake' }));
+    assert.ok(!check({ status, text: 'private' }));
   }
 });
 

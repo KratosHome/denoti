@@ -420,6 +420,150 @@ class StringsTr extends Strings {
       'Saklama süresi doldu. Denoti en son değişiklikleri yeniden gönderecek.';
 
   @override
+  String get supportTitle => 'Destek';
+
+  @override
+  String get supportWrite => 'Bize yaz';
+
+  @override
+  String get supportIntro =>
+      'Denoti ekibi mesajını özel bir Telegram sohbetinde alacak.';
+
+  @override
+  String get supportTopic => 'Konu';
+
+  @override
+  String get supportBug => 'Hata';
+
+  @override
+  String get supportIdea => 'Fikir';
+
+  @override
+  String get supportQuestion => 'Soru';
+
+  @override
+  String get supportMessage => 'Mesaj';
+
+  @override
+  String get supportHint => 'Ne oldu veya neyi iyileştirebiliriz?';
+
+  @override
+  String get supportContact => 'İletişim bilgileri';
+
+  @override
+  String get supportContactHint => 'E-posta veya @username';
+
+  @override
+  String get supportNoContact => 'İletişim bilgilerin olmadan yanıt veremeyiz.';
+
+  @override
+  String get supportInvalidContact =>
+      'Geçerli bir e-posta adresi veya @username biçiminde Telegram kullanıcı adı gir.';
+
+  @override
+  String get supportDevice => 'Platform ve uygulama sürümünü ekle';
+
+  @override
+  String get supportPrivacyTitle => 'Gönderilen bilgiler';
+
+  @override
+  String get supportPrivacy =>
+      'Günlük kayıtları, ekran görüntüleri ve hata günlükleri eklenmez. Şifre veya erişim kodu gönderme.';
+
+  @override
+  String get supportSend => 'Gönder';
+
+  @override
+  String get supportSending => 'Gönderiliyor…';
+
+  @override
+  String get supportSent => 'Mesaj iletildi';
+
+  @override
+  String get supportThanks =>
+      'Denoti’yi geliştirmemize yardımcı olduğun için teşekkürler!';
+
+  @override
+  String get supportNew => 'Yeni mesaj';
+
+  @override
+  String get supportOffline => 'Bağlantı yok';
+
+  @override
+  String get supportDraftSaved => 'Taslak bu cihaza kaydedildi.';
+
+  @override
+  String get supportDraftError => 'Taslak bu cihaza kaydedilemedi.';
+
+  @override
+  String get supportUnknown => 'Onay bekleniyor';
+
+  @override
+  String get supportUnknownDetail =>
+      'Mesajın ulaşıp ulaşmadığını henüz bilmiyoruz. İki kez göndermemek için durumu kontrol et.';
+
+  @override
+  String get supportCheck => 'Durumu kontrol et';
+
+  @override
+  String get supportLimited =>
+      'Çok fazla istek gönderildi. Bir dakika sonra tekrar dene.';
+
+  @override
+  String get supportUnavailable => 'Gönderilemedi. Daha sonra tekrar dene.';
+
+  @override
+  String get supportInvalid => 'Mesajını ve iletişim bilgilerini kontrol et.';
+
+  @override
+  String get supportRetry => 'Tekrar gönder';
+
+  @override
+  String get supportNumber => 'Talep numarası';
+
+  @override
+  String get supportReply =>
+      'Verdiğin iletişim bilgilerini kullanarak yanıt vereceğiz.';
+
+  @override
+  String get supportTeam => 'Denoti ekibi';
+
+  @override
+  String get supportExplain =>
+      'Sorununu anlat veya fikrini paylaş. Abonelik gerekmez.';
+
+  @override
+  String get supportRequired => 'Zorunlu';
+
+  @override
+  String get supportSyncTitle => 'Değişiklikleri göremiyorsan';
+
+  @override
+  String get supportSyncOnline =>
+      'Her iki cihazı da internete bağla ve ikisinde de Denoti’yi aç.';
+
+  @override
+  String get supportSyncAccount =>
+      'İki cihazda da aynı Denoti profilinin seçili olduğundan emin ol.';
+
+  @override
+  String get supportSyncTrust =>
+      'Her iki cihazın da güvenilir olduğunu ve istediğin veriler için eşzamanlamanın açık olduğunu kontrol et.';
+
+  @override
+  String get supportMine => 'Talebim';
+
+  @override
+  String get supportNotProvided => 'Belirtilmedi';
+
+  @override
+  String get supportCheckInfo =>
+      'Durumu kontrol etmek yeni bir talep oluşturmaz.';
+
+  @override
+  String get supportChecking => 'Kontrol ediliyor…';
+
+  @override
   String get analyticsTitle => 'Teknik analiz';
 
   @override

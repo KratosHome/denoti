@@ -425,6 +425,152 @@ class StringsDe extends Strings {
       'Die Aufbewahrungsfrist ist abgelaufen. Denoti sendet die aktuellen Änderungen erneut.';
 
   @override
+  String get supportTitle => 'Support';
+
+  @override
+  String get supportWrite => 'Schreib uns';
+
+  @override
+  String get supportIntro =>
+      'Das Denoti-Team erhält deine Nachricht in einem privaten Telegram-Chat.';
+
+  @override
+  String get supportTopic => 'Thema';
+
+  @override
+  String get supportBug => 'Fehler';
+
+  @override
+  String get supportIdea => 'Idee';
+
+  @override
+  String get supportQuestion => 'Frage';
+
+  @override
+  String get supportMessage => 'Nachricht';
+
+  @override
+  String get supportHint => 'Was ist passiert oder was können wir verbessern?';
+
+  @override
+  String get supportContact => 'Kontakt für die Antwort';
+
+  @override
+  String get supportContactHint => 'E-Mail oder @username';
+
+  @override
+  String get supportNoContact =>
+      'Ohne Kontaktdaten können wir dir nicht antworten.';
+
+  @override
+  String get supportInvalidContact =>
+      'Gib eine gültige E-Mail-Adresse oder einen Telegram-Namen im Format @username ein.';
+
+  @override
+  String get supportDevice => 'Plattform und App-Version mitsenden';
+
+  @override
+  String get supportPrivacyTitle => 'Was wir senden';
+
+  @override
+  String get supportPrivacy =>
+      'Tagebucheinträge, Screenshots und Fehlerprotokolle werden nicht angehängt. Sende keine Passwörter oder Zugangscodes.';
+
+  @override
+  String get supportSend => 'Senden';
+
+  @override
+  String get supportSending => 'Wird gesendet…';
+
+  @override
+  String get supportSent => 'Nachricht zugestellt';
+
+  @override
+  String get supportThanks =>
+      'Danke, dass du uns hilfst, Denoti zu verbessern!';
+
+  @override
+  String get supportNew => 'Neue Anfrage';
+
+  @override
+  String get supportOffline => 'Keine Verbindung';
+
+  @override
+  String get supportDraftSaved => 'Entwurf auf diesem Gerät gespeichert.';
+
+  @override
+  String get supportDraftError =>
+      'Der Entwurf konnte auf diesem Gerät nicht gespeichert werden.';
+
+  @override
+  String get supportUnknown => 'Bestätigung ausstehend';
+
+  @override
+  String get supportUnknownDetail =>
+      'Wir wissen noch nicht, ob deine Nachricht angekommen ist. Prüfe den Status, damit du sie nicht doppelt sendest.';
+
+  @override
+  String get supportCheck => 'Status prüfen';
+
+  @override
+  String get supportLimited =>
+      'Zu viele Anfragen. Versuche es in einer Minute erneut.';
+
+  @override
+  String get supportUnavailable =>
+      'Senden fehlgeschlagen. Versuche es später erneut.';
+
+  @override
+  String get supportInvalid => 'Prüfe deine Nachricht und deine Kontaktdaten.';
+
+  @override
+  String get supportRetry => 'Erneut senden';
+
+  @override
+  String get supportNumber => 'Anfragenummer';
+
+  @override
+  String get supportReply => 'Wir antworten über die angegebenen Kontaktdaten.';
+
+  @override
+  String get supportTeam => 'Denoti-Team';
+
+  @override
+  String get supportExplain =>
+      'Beschreibe ein Problem oder teile deine Idee. Du brauchst dafür kein Abo.';
+
+  @override
+  String get supportRequired => 'Pflichtfeld';
+
+  @override
+  String get supportSyncTitle => 'Wenn Änderungen fehlen';
+
+  @override
+  String get supportSyncOnline =>
+      'Verbinde beide Geräte mit dem Internet und öffne Denoti auf beiden.';
+
+  @override
+  String get supportSyncAccount =>
+      'Prüfe, ob auf beiden dasselbe Denoti-Profil ausgewählt ist.';
+
+  @override
+  String get supportSyncTrust =>
+      'Stelle sicher, dass beide Geräte als vertrauenswürdig gelten und die gewünschten Daten synchronisiert werden.';
+
+  @override
+  String get supportMine => 'Meine Anfrage';
+
+  @override
+  String get supportNotProvided => 'Nicht angegeben';
+
+  @override
+  String get supportCheckInfo =>
+      'Die Statusprüfung erstellt keine neue Anfrage.';
+
+  @override
+  String get supportChecking => 'Wird geprüft…';
+
+  @override
   String get analyticsTitle => 'Technische Analyse';
 
   @override

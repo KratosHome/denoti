@@ -1,0 +1,133 @@
+name: Denoti uptime
+
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+concurrency:
+  group: denoti-uptime-main
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: Check API availability
+    if: github.repository == 'KratosHome/denoti' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check HTTPS and notify
+        id: probe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DENOTI_ALERTS_TOKEN: ${{ secrets.DENOTI_ALERTS_TOKEN }}
+          DENOTI_ALERTS_CHAT_ID: ${{ secrets.DENOTI_ALERTS_CHAT_ID }}
+          DENOTI_HEALTH_HOST: ${{ secrets.DENOTI_HEALTH_HOST }}
+        run: |
+          python3 -IB - <<'PY'
+          import http.client, json, os, re, time
+
+          REPO = 'KratosHome/denoti'
+          WORKFLOW = '.github/workflows/denoti-uptime.yml'
+
+          def request(host, path, headers=None, data=None, limit=262144):
+              conn = http.client.HTTPSConnection(host, timeout=8)
+              try:
+                  conn.request('POST' if data else 'GET', path, data, headers or {})
+                  response = conn.getresponse()
+                  if response.status != 200:
+                      raise ValueError()
+                  size = response.length
+                  raw = response.read(limit + 1)
+                  if len(raw) > limit or (size is not None and len(raw) != size):
+                      raise ValueError()
+                  return raw
+              finally:
+                  conn.close()
+
+          def github(path):
+              headers = {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
+                         'Accept': 'application/vnd.github+json', 'User-Agent': 'Denoti-uptime',
+                         'Cache-Control': 'no-cache', 'X-GitHub-Api-Version': '2026-03-10'}
+              return json.loads(request('api.github.com', f'/repos/{REPO}/actions/{path}', headers))
+
+          def previous_outage():
+              # A failed Telegram send must leave the last acknowledged state unchanged.
+              data = github('workflows/denoti-uptime.yml/runs?branch=main&status=success&per_page=1')
+              if type(data['total_count']) is not int or data['total_count'] < 0:
+                  raise ValueError()
+              if data['total_count'] == 0 and data['workflow_runs'] == []:
+                  return None
+              run, = data['workflow_runs']
+              if (not data['total_count'] or run['head_branch'] != 'main'
+                      or run['event'] not in ('schedule', 'workflow_dispatch')
+                      or run['path'] not in (WORKFLOW, WORKFLOW + '@main', WORKFLOW + '@refs/heads/main')
+                      or run['status'] != 'completed' or run['conclusion'] != 'success'
+                      or any(type(run[k]) is not int or run[k] <= 0 for k in ('id', 'run_attempt'))
+                      or run['repository']['full_name'] != REPO or run['repository']['id'] != 1498979586):
+                  raise ValueError()
+              details = github(f"runs/{run['id']}/attempts/{run['run_attempt']}/jobs")
+              job, = details['jobs']
+              if (details['total_count'] != 1 or job['run_id'] != run['id']
+                      or job.get('run_attempt', run['run_attempt']) != run['run_attempt']
+                      or job['name'] != 'Check API availability'
+                      or job['status'] != 'completed' or job['conclusion'] != 'success'):
+                  raise ValueError()
+              marker, = [step for step in job['steps'] if step['name'] == 'Confirmed outage']
+              if marker['status'] != 'completed' or marker['conclusion'] not in ('skipped', 'success'):
+                  raise ValueError()
+              return marker['conclusion'] == 'success'
+
+          def healthy(host):
+              try:
+                  return request(host, '/healthz', limit=64) == b'{"status":"ok"}'
+              except (OSError, http.client.HTTPException, ValueError):
+                  return False
+
+          def send(token, chat, message):
+              payload = json.dumps(dict(chat_id=chat, protect_content=True,
+                                        text='Denoti · Зовнішня перевірка\n' + message)).encode()
+              data = json.loads(request('api.telegram.org', f'/bot{token}/sendMessage',
+                                        {'Content-Type': 'application/json'}, payload))
+              result = data['result']
+              if (data['ok'] is not True or result['chat']['type'] != 'private'
+                      or type(result['chat']['id']) is not int or result['chat']['id'] != chat
+                      or type(result['message_id']) is not int
+                      or result['message_id'] <= 0):
+                  raise ValueError()
+
+          def main():
+              host = os.environ['DENOTI_HEALTH_HOST']
+              token = os.environ['DENOTI_ALERTS_TOKEN']
+              chat = os.environ['DENOTI_ALERTS_CHAT_ID']
+              if (len(host) > 253 or not re.fullmatch(r'([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}', host)
+                      or not re.fullmatch(r'[1-9][0-9]{4,19}:[a-zA-Z0-9_-]{30,128}', token)
+                      or not re.fullmatch(r'[1-9][0-9]{0,19}', chat) or not os.environ['GITHUB_TOKEN'].strip()):
+                  raise ValueError()
+              previous = previous_outage()
+              down = not healthy(host)
+              if down:
+                  time.sleep(15)
+                  down = not healthy(host)
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print('down=' + str(down).lower(), file=output)
+              if previous != down:
+                  if down:
+                      message = 'API недоступний із GitHub Actions. Дві перевірки HTTPS поспіль не пройшли.'
+                  elif previous is None:
+                      message = 'Моніторинг увімкнено. API доступний із GitHub Actions.'
+                  else:
+                      message = 'Доступ до API з GitHub Actions відновлено.'
+                  send(token, int(chat), message)
+
+          try:
+              main()
+          except Exception:
+              raise SystemExit('Uptime check or Telegram delivery failed.') from None
+          PY
+      - name: Confirmed outage
+        if: steps.probe.outputs.down == 'true'
+        run: echo 'Both HTTPS checks failed.'

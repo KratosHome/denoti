@@ -1,0 +1,17 @@
+[Unit]
+Description=Denoti release alerts and daily server report
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/denoti/backend
+ExecStart=/usr/bin/python3 -IB /opt/denoti/alerts/alerts.py
+TimeoutStartSec=150
+StateDirectory=denoti-alerts
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitCORE=0

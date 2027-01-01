@@ -153,15 +153,24 @@ export function configureProviders(env: NodeJS.ProcessEnv): Providers {
       androidClientId: env.GOOGLE_ANDROID_CLIENT_ID?.trim() || undefined,
     });
   }
-  if (env.APPLE_CLIENT_ID || env.APPLE_TEAM_ID || env.APPLE_KEY_ID || env.APPLE_PRIVATE_KEY) {
-    const clientId = required('APPLE_CLIENT_ID');
-    result.apple = providerFor(origin(), {
-      provider: 'apple', clientId,
-      clientSecret: appleSigner(clientId, required('APPLE_TEAM_ID'), required('APPLE_KEY_ID'),
-        required('APPLE_PRIVATE_KEY')),
-      issuer: apple, authorize: apple + '/auth/authorize', token: apple + '/auth/token',
-      jwks: apple + '/auth/keys',
-    });
+  if (env.APPLE_NATIVE_CLIENT_ID || env.APPLE_CLIENT_ID || env.APPLE_TEAM_ID ||
+      env.APPLE_KEY_ID || env.APPLE_PRIVATE_KEY) {
+    const nativeId = env.APPLE_NATIVE_CLIENT_ID ? required('APPLE_NATIVE_CLIENT_ID') : undefined;
+    const webId = env.APPLE_CLIENT_ID ? required('APPLE_CLIENT_ID') : undefined;
+    if (nativeId && nativeId !== 'app.denoti.journal') throw new Error('Invalid APPLE_NATIVE_CLIENT_ID');
+    if (webId === 'app.denoti.journal') throw new Error('Invalid APPLE_CLIENT_ID');
+    const clientId = webId ?? nativeId;
+    if (!clientId) throw new Error('Missing APPLE_CLIENT_ID or APPLE_NATIVE_CLIENT_ID');
+    // Validate the signing key at startup. Only a Services ID enables web sign-in.
+    const clientSecret = appleSigner(clientId, required('APPLE_TEAM_ID'),
+      required('APPLE_KEY_ID'), required('APPLE_PRIVATE_KEY'));
+    if (webId) {
+      result.apple = providerFor(origin(), {
+        provider: 'apple', clientId: webId, clientSecret,
+        issuer: apple, authorize: apple + '/auth/authorize', token: apple + '/auth/token',
+        jwks: apple + '/auth/keys',
+      });
+    }
   }
   if (env.MICROSOFT_CLIENT_ID || env.MICROSOFT_CLIENT_SECRET) {
     const secret = required('MICROSOFT_CLIENT_SECRET');

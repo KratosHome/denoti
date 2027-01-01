@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.22.0
+  version: 1.23.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -331,6 +331,11 @@ paths:
         Без цього заголовка або з іншим значенням сервер скидає оголошення
         поточного пристрою й пропускає поле preferences. Самі налаштування
         передаються між пристроями лише в зашифрованих повідомленнях.
+        X-Denoti-Health-Days разом із X-Denoti-Area-Entries зі значенням v1
+        додає healthDays. Це лише сумісність із добовими підсумками сну
+        й тренувань. Перелік пристроїв не містить дозволів чи вимірів.
+        Без обох заголовків v1 сервер відкликає оголошення поточного
+        пристрою й пропускає поле у відповіді.
         X-Denoti-Stats-Preferences разом із X-Denoti-Preferences зі значенням
         v1 додає statsPreferences. Це підтримка вибору й порядку карток.
         Без обох заголовків v1 сервер відкликає цю ознаку поточного
@@ -443,6 +448,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Screen-Time
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Health-Days
           required: false
           schema: { type: string }
           example: v1
@@ -1085,6 +1095,15 @@ components:
                 then:
                   properties: { trusted: { const: true } }
               - if:
+                  required: [healthDays]
+                then:
+                  required: [areaEntries]
+              - if:
+                  properties: { healthDays: { const: true } }
+                  required: [healthDays]
+                then:
+                  properties: { areaEntries: { const: true }, trusted: { const: true } }
+              - if:
                   required: [statsPreferences]
                 then:
                   required: [preferences]
@@ -1157,6 +1176,9 @@ components:
               screenTime:
                 type: boolean
                 description: Довірений пристрій підтримує формат добових підсумків екранного часу для поточного ключа.
+              healthDays:
+                type: boolean
+                description: Довірений пристрій підтримує добові підсумки сну й тренувань для поточного ключа.
               holidayPreferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку базових і святкових налаштувань для поточного ключа. Значення перемикача й регіон у списку пристроїв не передаються.

@@ -1106,6 +1106,41 @@ test('screen time advertises only format support for the trusted key and wakes p
   assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
 });
 
+test('health summaries require area entries, compatible headers and a trusted current key', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app, queued } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const watcher = await queued(1, 'v1');
+  const url = '/v1/trust';
+  const area = { 'x-denoti-area-entries': 'v1' };
+  const health = { 'x-denoti-health-days': 'v1' };
+  const roster = async (n: number, headers: Record<string, string> = { ...area, ...health }) => {
+    const response = await app.inject({ url, headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    await setImmediate();
+    return response.json().devices;
+  };
+  assert.equal((await app.inject({ url, headers: { ...area, ...health } })).statusCode, 401);
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: false, healthDays: false }]);
+  assert.deepEqual(await roster(2, area), [{ ...peer, areaEntries: true }]);
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: true, healthDays: false }]);
+  assert.deepEqual(await roster(2), [{ ...peer, areaEntries: true, healthDays: true }]);
+  await roster(2);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+  assert.deepEqual(await roster(1, area), [{ ...peer, areaEntries: true }]);
+  assert.deepEqual(await roster(1, health), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: true, healthDays: true }]);
+  await roster(2, { ...area, 'x-denoti-health-days': 'v2' });
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: true, healthDays: false }]);
+  await roster(2);
+  peer.publicKey = opaque(8);
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: false, healthDays: false }]);
+  await roster(2);
+  peer.trusted = false;
+  assert.deepEqual(await roster(2), [{ ...peer, areaEntries: false, healthDays: false }]);
+  peer.trusted = true;
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: false, healthDays: false }]);
+});
+
 test('statistics layout requires base preferences, peer support and an explicit header', async t => {
   const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
   const { app } = await suite(t, async () => [{ ...peer, appRules: false }]);

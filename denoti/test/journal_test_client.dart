@@ -5,10 +5,12 @@ import 'dart:typed_data';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
+import 'package:denoti/sync/sync_exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 class JournalTestClient {
-  JournalTestClient(this.id, String peer, {Directory? directory})
+  JournalTestClient(this.id, String peer, {this.directory})
     : store = directory == null
           ? JournalStore.memory()
           : JournalStore.open(directory) {
@@ -41,6 +43,7 @@ class JournalTestClient {
 
   static final profile = SyncChange.uuid();
   final String id;
+  final Directory? directory;
   bool areas = true, goals = true, reminders = false, alarms = false;
   bool counter = false, relationships = false, preferences = false;
   bool holidayPreferences = false;
@@ -63,7 +66,7 @@ class JournalTestClient {
   final packets = <(String, JournalRecord)>[];
   Iterable<JournalRecord> get records => packets.map((p) => p.$2);
 
-  Future<void> send(JournalTestClient other) async {
+  Future<void> send(JournalTestClient other, {bool confirm = false}) async {
     await sync.prepare();
     for (final (op, record) in packets) {
       for (var i = 0; i < 2; i++) {
@@ -74,6 +77,29 @@ class JournalTestClient {
         );
       }
     }
+    if (confirm) _confirmDelivery(other.id);
     packets.clear();
+  }
+
+  // Disk-backed clients can settle receipts after both copies were accepted.
+  void _confirmDelivery(String peer) {
+    if (packets.isNotEmpty) {
+      final db = sqlite3.open('${directory!.path}/denoti.sqlite');
+      SyncOutbox? outbox;
+      try {
+        db.execute('PRAGMA foreign_keys=ON');
+        outbox = SyncOutbox.attached(db, profileId: profile, localDeviceId: id);
+        final route = QueuedDelivery(outbox, peer, null);
+        for (final (op, _) in packets) {
+          expect(route.confirm(op, inFlight: true), isTrue);
+          expect(outbox.clearSettlement(peer, op), isTrue);
+        }
+      } finally {
+        outbox?.close();
+        db.close();
+      }
+    }
+    expect(sync.pendingFor(peer), 0);
+    expect(sync.needsSettlement(peer), isFalse);
   }
 }

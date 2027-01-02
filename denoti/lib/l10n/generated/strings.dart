@@ -4366,6 +4366,30 @@ abstract class Strings {
   /// **'International Women’s Day'**
   String get holidayWomensDay;
 
+  /// No description provided for @holidaySaintPatrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Patrick’s Day'**
+  String get holidaySaintPatrick;
+
+  /// No description provided for @holidayAprilFools.
+  ///
+  /// In en, this message translates to:
+  /// **'April Fools’ Day'**
+  String get holidayAprilFools;
+
+  /// No description provided for @holidayInternationalCatDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Cat Day'**
+  String get holidayInternationalCatDay;
+
+  /// No description provided for @holidayInternationalDogDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Dog Day'**
+  String get holidayInternationalDogDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

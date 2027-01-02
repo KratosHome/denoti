@@ -77,6 +77,10 @@ extension HolidayLabel on Holiday {
     Holiday.saintGeorge => s.holidaySaintGeorge,
     Holiday.womensDay => s.holidayWomensDay,
     Holiday.labourDay => s.holidayLabourDay,
+    Holiday.saintPatrick => s.holidaySaintPatrick,
+    Holiday.aprilFools => s.holidayAprilFools,
+    Holiday.internationalCatDay => s.holidayInternationalCatDay,
+    Holiday.internationalDogDay => s.holidayInternationalDogDay,
   };
 }
 

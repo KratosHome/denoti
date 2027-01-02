@@ -2312,6 +2312,18 @@ class StringsVi extends Strings {
   String get holidayWomensDay => 'Ngày Quốc tế Phụ nữ';
 
   @override
+  String get holidaySaintPatrick => 'Ngày Thánh Patrick';
+
+  @override
+  String get holidayAprilFools => 'Ngày Cá tháng Tư';
+
+  @override
+  String get holidayInternationalCatDay => 'Ngày Quốc tế Mèo';
+
+  @override
+  String get holidayInternationalDogDay => 'Ngày Quốc tế Chó';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

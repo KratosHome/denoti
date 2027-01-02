@@ -2309,6 +2309,18 @@ class StringsEn extends Strings {
   String get holidayWomensDay => 'International Women’s Day';
 
   @override
+  String get holidaySaintPatrick => 'Saint Patrick’s Day';
+
+  @override
+  String get holidayAprilFools => 'April Fools’ Day';
+
+  @override
+  String get holidayInternationalCatDay => 'International Cat Day';
+
+  @override
+  String get holidayInternationalDogDay => 'International Dog Day';
+
+  @override
   String get language => 'Language';
 
   @override

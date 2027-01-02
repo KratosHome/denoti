@@ -2333,6 +2333,18 @@ class StringsDe extends Strings {
   String get holidayWomensDay => 'Internationaler Frauentag';
 
   @override
+  String get holidaySaintPatrick => 'St. Patrick’s Day';
+
+  @override
+  String get holidayAprilFools => '1. April';
+
+  @override
+  String get holidayInternationalCatDay => 'Internationaler Katzentag';
+
+  @override
+  String get holidayInternationalDogDay => 'Internationaler Hundetag';
+
+  @override
   String get language => 'Sprache';
 
   @override

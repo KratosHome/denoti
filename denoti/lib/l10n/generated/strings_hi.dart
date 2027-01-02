@@ -2311,6 +2311,18 @@ class StringsHi extends Strings {
   String get holidayWomensDay => 'अंतरराष्ट्रीय महिला दिवस';
 
   @override
+  String get holidaySaintPatrick => 'संत पैट्रिक दिवस';
+
+  @override
+  String get holidayAprilFools => 'अप्रैल फूल दिवस';
+
+  @override
+  String get holidayInternationalCatDay => 'अंतरराष्ट्रीय बिल्ली दिवस';
+
+  @override
+  String get holidayInternationalDogDay => 'अंतरराष्ट्रीय श्वान दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

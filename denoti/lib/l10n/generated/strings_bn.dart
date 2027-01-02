@@ -2308,6 +2308,18 @@ class StringsBn extends Strings {
   String get holidayWomensDay => 'আন্তর্জাতিক নারী দিবস';
 
   @override
+  String get holidaySaintPatrick => 'সেন্ট প্যাট্রিক দিবস';
+
+  @override
+  String get holidayAprilFools => 'এপ্রিল ফুল দিবস';
+
+  @override
+  String get holidayInternationalCatDay => 'আন্তর্জাতিক বিড়াল দিবস';
+
+  @override
+  String get holidayInternationalDogDay => 'আন্তর্জাতিক কুকুর দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

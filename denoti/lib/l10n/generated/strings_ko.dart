@@ -2224,6 +2224,18 @@ class StringsKo extends Strings {
   String get holidayWomensDay => '세계 여성의 날';
 
   @override
+  String get holidaySaintPatrick => '성 패트릭의 날';
+
+  @override
+  String get holidayAprilFools => '만우절';
+
+  @override
+  String get holidayInternationalCatDay => '세계 고양이의 날';
+
+  @override
+  String get holidayInternationalDogDay => '세계 개의 날';
+
+  @override
   String get language => '언어';
 
   @override

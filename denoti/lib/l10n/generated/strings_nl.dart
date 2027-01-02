@@ -2330,6 +2330,18 @@ class StringsNl extends Strings {
   String get holidayWomensDay => 'Internationale Vrouwendag';
 
   @override
+  String get holidaySaintPatrick => 'Sint-Patricksdag';
+
+  @override
+  String get holidayAprilFools => '1 april';
+
+  @override
+  String get holidayInternationalCatDay => 'Internationale Kattendag';
+
+  @override
+  String get holidayInternationalDogDay => 'Internationale Hondendag';
+
+  @override
   String get language => 'Taal';
 
   @override

@@ -67,4 +67,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.womensDay: (region: 'UA', date: DateTime(2027, 3, 8)),
   Holiday.labourDay: (region: 'UA', date: DateTime(2027, 5, 1)),
   Holiday.newYear: (region: 'UA', date: DateTime(2027, 1, 1)),
+  Holiday.saintPatrick: (region: 'UA', date: DateTime(2027, 3, 17)),
+  Holiday.aprilFools: (region: 'UA', date: DateTime(2027, 4, 1)),
+  Holiday.internationalCatDay: (region: 'UA', date: DateTime(2027, 8, 8)),
+  Holiday.internationalDogDay: (region: 'UA', date: DateTime(2027, 8, 26)),
 };

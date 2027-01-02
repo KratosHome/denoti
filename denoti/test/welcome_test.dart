@@ -177,6 +177,10 @@ void main() {
   for (final (language, size, holiday) in [
     ('ar', const Size(780, 520), Holiday.canadaDay),
     ('en', const Size(900, 510), Holiday.usIndependence),
+    ('uk', const Size(390, 844), Holiday.saintPatrick),
+    ('uk', const Size(940, 650), Holiday.aprilFools),
+    ('ar', const Size(780, 520), Holiday.internationalCatDay),
+    ('uk', const Size(320, 568), Holiday.internationalDogDay),
   ]) {
     testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,

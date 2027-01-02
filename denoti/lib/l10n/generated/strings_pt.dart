@@ -2322,6 +2322,18 @@ class StringsPt extends Strings {
   String get holidayWomensDay => 'Dia Internacional da Mulher';
 
   @override
+  String get holidaySaintPatrick => 'Dia de São Patrício';
+
+  @override
+  String get holidayAprilFools => 'Dia da Mentira';
+
+  @override
+  String get holidayInternationalCatDay => 'Dia Internacional do Gato';
+
+  @override
+  String get holidayInternationalDogDay => 'Dia Internacional do Cão';
+
+  @override
   String get language => 'Idioma';
 
   @override

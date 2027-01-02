@@ -2330,6 +2330,18 @@ class StringsIt extends Strings {
   String get holidayWomensDay => 'Giornata internazionale della donna';
 
   @override
+  String get holidaySaintPatrick => 'Festa di San Patrizio';
+
+  @override
+  String get holidayAprilFools => 'Pesce d’aprile';
+
+  @override
+  String get holidayInternationalCatDay => 'Giornata internazionale del gatto';
+
+  @override
+  String get holidayInternationalDogDay => 'Giornata internazionale del cane';
+
+  @override
   String get language => 'Lingua';
 
   @override

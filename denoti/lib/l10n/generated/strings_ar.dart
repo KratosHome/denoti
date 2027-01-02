@@ -2290,6 +2290,18 @@ class StringsAr extends Strings {
   String get holidayWomensDay => 'اليوم العالمي للمرأة';
 
   @override
+  String get holidaySaintPatrick => 'عيد القديس باتريك';
+
+  @override
+  String get holidayAprilFools => 'كذبة أبريل';
+
+  @override
+  String get holidayInternationalCatDay => 'اليوم العالمي للقطط';
+
+  @override
+  String get holidayInternationalDogDay => 'اليوم العالمي للكلاب';
+
+  @override
   String get language => 'اللغة';
 
   @override

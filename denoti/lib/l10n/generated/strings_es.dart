@@ -2328,6 +2328,18 @@ class StringsEs extends Strings {
   String get holidayWomensDay => 'Día Internacional de la Mujer';
 
   @override
+  String get holidaySaintPatrick => 'Día de San Patricio';
+
+  @override
+  String get holidayAprilFools => 'Día de las Bromas de Abril';
+
+  @override
+  String get holidayInternationalCatDay => 'Día Internacional del Gato';
+
+  @override
+  String get holidayInternationalDogDay => 'Día Internacional del Perro';
+
+  @override
   String get language => 'Idioma';
 
   @override

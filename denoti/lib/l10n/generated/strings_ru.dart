@@ -2313,6 +2313,18 @@ class StringsRu extends Strings {
   String get holidayWomensDay => 'Международный женский день';
 
   @override
+  String get holidaySaintPatrick => 'День святого Патрика';
+
+  @override
+  String get holidayAprilFools => 'День смеха';
+
+  @override
+  String get holidayInternationalCatDay => 'Международный день кошек';
+
+  @override
+  String get holidayInternationalDogDay => 'Международный день собак';
+
+  @override
   String get language => 'Язык';
 
   @override

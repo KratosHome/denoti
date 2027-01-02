@@ -2306,6 +2306,18 @@ class StringsTr extends Strings {
   String get holidayWomensDay => 'Dünya Kadınlar Günü';
 
   @override
+  String get holidaySaintPatrick => 'Aziz Patrick Günü';
+
+  @override
+  String get holidayAprilFools => '1 Nisan Şaka Günü';
+
+  @override
+  String get holidayInternationalCatDay => 'Dünya Kediler Günü';
+
+  @override
+  String get holidayInternationalDogDay => 'Dünya Köpekler Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

@@ -2221,6 +2221,18 @@ class StringsJa extends Strings {
   String get holidayWomensDay => '国際女性デー';
 
   @override
+  String get holidaySaintPatrick => '聖パトリックの日';
+
+  @override
+  String get holidayAprilFools => 'エイプリルフール';
+
+  @override
+  String get holidayInternationalCatDay => '世界猫の日';
+
+  @override
+  String get holidayInternationalDogDay => '世界犬の日';
+
+  @override
   String get language => '言語';
 
   @override

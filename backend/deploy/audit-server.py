@@ -12,6 +12,11 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 COMPOSE = ['docker', 'compose']
+WG_INTERFACE = 'wg-denoti'
+WG_SERVER = '10.173.66.1'
+WG_CLIENTS = {'10.173.66.2', '10.173.66.3'}
+WG_PORT = '51820'
+PUBLIC_PORTS = {'80/tcp', '443/tcp', '443/udp', f'{WG_PORT}/udp'}
 issues = []
 section = 'initialization'
 
@@ -61,6 +66,57 @@ def logs_bounded(driver, options):
                 and re.fullmatch(r'[1-9][0-9]*', str(options.get('max-file', '1'))))
 
 
+def firewall_restricted(status):
+    lines = [' '.join(line.partition('#')[0].split()) for line in status.splitlines()]
+    expected = {f'{port}{suffix} ALLOW IN Anywhere{suffix}'
+                for port in PUBLIC_PORTS for suffix in ('', ' (v6)')}
+    expected.update(f'{WG_SERVER} 22/tcp on {WG_INTERFACE} ALLOW IN {ip}' for ip in WG_CLIENTS)
+    # LIMIT permits connections too. Duplicates must not mask missing rules.
+    permits = [line for line in lines if re.search(r'\b(?:ALLOW|LIMIT)\b', line)]
+    return ('Status: active' in lines and any(line.startswith('Default: deny (incoming)') for line in lines)
+            and len(permits) == len(expected) and set(permits) == expected)
+
+
+def network_checks():
+    global section
+    section = 'firewall'
+    check('UFW', firewall_restricted(run('ufw', 'status', 'verbose')))
+    # sshd may listen on all addresses. UFW restricts access to the two tunnel peers.
+    allowed = PUBLIC_PORTS | {'22/tcp'}
+    listeners = []
+    for line in run('ss', '-H', '-lntu').splitlines():
+        fields = line.split()
+        addr, number = fields[4].rsplit(':', 1)
+        addr = addr.strip('[]').split('%')[0]
+        if addr != '*' and ipaddress.ip_address(addr).is_loopback:
+            continue
+        listeners.append(f'{number}/{fields[0]}')
+    unexpected = sum(port not in allowed for port in listeners)
+    report('UNEXPECTED_LISTENERS', unexpected)
+    check('HOST_PORTS', unexpected == 0)
+
+    section = 'wireguard'
+    unit = f'wg-quick@{WG_INTERFACE}.service'
+    # systemctl returns nonzero for an absent, stopped or disabled unit.
+    try:
+        ready = (run('systemctl', 'is-active', unit) == 'active' and
+                 run('systemctl', 'is-enabled', unit) == 'enabled')
+    except sp.CalledProcessError:
+        ready = False
+    check('WIREGUARD_SERVICE', ready)
+    if not ready:
+        return
+    check('WIREGUARD_PORT', run('wg', 'show', WG_INTERFACE, 'listen-port') == WG_PORT and
+          f'{WG_PORT}/udp' in listeners)
+    links = json.loads(run('ip', '-j', '-4', 'address', 'show', 'dev', WG_INTERFACE))
+    check('WIREGUARD_ADDRESS', len(links) == 1 and 'UP' in links[0]['flags'] and
+          [(a['local'], a['prefixlen']) for a in links[0]['addr_info']] == [(WG_SERVER, 32)])
+    peers = [row.split() for row in run('wg', 'show', WG_INTERFACE, 'allowed-ips').splitlines()]
+    check('WIREGUARD_PEERS', len(peers) == len(WG_CLIENTS) and all(len(row) == 2 for row in peers)
+          and len({key for key, _ in peers}) == len(peers)
+          and {ip for _, ip in peers} == {f'{ip}/32' for ip in WG_CLIENTS})
+
+
 def host_checks(user):
     global section
     section = 'ssh'
@@ -97,24 +153,7 @@ def host_checks(user):
     settings = Path('.env')
     check('ENV_PERMISSIONS', not settings.is_symlink() and settings.is_file() and
           settings.stat().st_uid == 0 and stat.S_IMODE(settings.stat().st_mode) == 0o600)
-    section = 'firewall'
-    rules = run('ufw', 'status', 'verbose')
-    allowed = {('22', 'tcp'), ('80', 'tcp'), ('443', 'tcp'), ('443', 'udp')}
-    lines = [line for line in rules.splitlines() if 'ALLOW IN' in line]
-    check('UFW', 'Status: active' in rules and 'deny (incoming)' in rules and len(lines) == 8 and
-          all(any(line.split('ALLOW IN')[0].strip() == f'{p}/{proto}{suffix}' for line in lines)
-              for p, proto in allowed for suffix in ('', ' (v6)')))
-    unexpected = 0
-    for line in run('ss', '-H', '-lntu').splitlines():
-        fields = line.split()
-        addr, number = fields[4].rsplit(':', 1)
-        addr = addr.strip('[]').split('%')[0]
-        if addr != '*' and ipaddress.ip_address(addr).is_loopback:
-            continue
-        if (number, fields[0]) not in allowed:
-            unexpected += 1
-    report('UNEXPECTED_LISTENERS', unexpected)
-    check('HOST_PORTS', unexpected == 0)
+    network_checks()
 
 
 def container_checks():

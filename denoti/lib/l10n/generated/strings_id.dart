@@ -2367,6 +2367,18 @@ class StringsId extends Strings {
   String get holidayWorldBookDay => 'Hari Buku Sedunia';
 
   @override
+  String get holidayMothersDay => 'Hari Ibu';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Hari Keluarga Internasional';
+
+  @override
+  String get holidayWorldOceansDay => 'Hari Laut Sedunia';
+
+  @override
+  String get holidayFathersDay => 'Hari Ayah';
+
+  @override
   String get holidayBirthday => 'Ulang tahun';
 
   @override

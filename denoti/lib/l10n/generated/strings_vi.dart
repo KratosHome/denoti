@@ -2357,6 +2357,18 @@ class StringsVi extends Strings {
   String get holidayWorldBookDay => 'Ngày Sách Thế giới';
 
   @override
+  String get holidayMothersDay => 'Ngày của Mẹ';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Ngày Quốc tế Gia đình';
+
+  @override
+  String get holidayWorldOceansDay => 'Ngày Đại dương Thế giới';
+
+  @override
+  String get holidayFathersDay => 'Ngày của Cha';
+
+  @override
   String get holidayBirthday => 'Sinh nhật';
 
   @override

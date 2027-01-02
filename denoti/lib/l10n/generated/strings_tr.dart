@@ -2351,6 +2351,18 @@ class StringsTr extends Strings {
   String get holidayWorldBookDay => 'Dünya Kitap Günü';
 
   @override
+  String get holidayMothersDay => 'Anneler Günü';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Uluslararası Aile Günü';
+
+  @override
+  String get holidayWorldOceansDay => 'Dünya Okyanuslar Günü';
+
+  @override
+  String get holidayFathersDay => 'Babalar Günü';
+
+  @override
   String get holidayBirthday => 'Doğum günü';
 
   @override

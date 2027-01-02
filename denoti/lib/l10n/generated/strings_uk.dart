@@ -2350,6 +2350,18 @@ class StringsUk extends Strings {
   String get holidayWorldBookDay => 'Всесвітній день книги';
 
   @override
+  String get holidayMothersDay => 'День матері';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Міжнародний день сім’ї';
+
+  @override
+  String get holidayWorldOceansDay => 'Всесвітній день океанів';
+
+  @override
+  String get holidayFathersDay => 'День батька';
+
+  @override
   String get holidayBirthday => 'День народження';
 
   @override

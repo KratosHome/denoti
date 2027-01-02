@@ -85,6 +85,10 @@ enum Holiday {
   worldHealthDay,
   earthDay,
   worldBookDay,
+  mothersDay,
+  internationalFamilyDay,
+  worldOceansDay,
+  fathersDay,
 }
 
 /// Civil dates use UTC midnight as a storage convention, never as an instant.
@@ -314,4 +318,17 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
   _fixed(Holiday.worldHealthDay, null, 4, 7),
   _fixed(Holiday.earthDay, null, 4, 22),
   _fixed(Holiday.worldBookDay, null, 4, 23),
+
+  HolidayRule(
+    Holiday.mothersDay,
+    null,
+    (y, _) => _weekday(y, 5, DateTime.sunday, 2),
+  ),
+  _fixed(Holiday.internationalFamilyDay, null, 5, 15),
+  _fixed(Holiday.worldOceansDay, null, 6, 8),
+  HolidayRule(
+    Holiday.fathersDay,
+    null,
+    (y, _) => _weekday(y, 6, DateTime.sunday, 3),
+  ),
 ]);

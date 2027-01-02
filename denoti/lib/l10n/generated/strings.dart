@@ -4456,6 +4456,30 @@ abstract class Strings {
   /// **'World Book Day'**
   String get holidayWorldBookDay;
 
+  /// No description provided for @holidayMothersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother’s Day'**
+  String get holidayMothersDay;
+
+  /// No description provided for @holidayInternationalFamilyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Families'**
+  String get holidayInternationalFamilyDay;
+
+  /// No description provided for @holidayWorldOceansDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Oceans Day'**
+  String get holidayWorldOceansDay;
+
+  /// No description provided for @holidayFathersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Father’s Day'**
+  String get holidayFathersDay;
+
   /// No description provided for @holidayBirthday.
   ///
   /// In en, this message translates to:

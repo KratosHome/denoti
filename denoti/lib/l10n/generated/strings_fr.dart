@@ -2378,6 +2378,19 @@ class StringsFr extends Strings {
   String get holidayWorldBookDay => 'Journée mondiale du livre';
 
   @override
+  String get holidayMothersDay => 'Fête des Mères';
+
+  @override
+  String get holidayInternationalFamilyDay =>
+      'Journée internationale des familles';
+
+  @override
+  String get holidayWorldOceansDay => 'Journée mondiale de l’océan';
+
+  @override
+  String get holidayFathersDay => 'Fête des Pères';
+
+  @override
   String get holidayBirthday => 'Anniversaire';
 
   @override

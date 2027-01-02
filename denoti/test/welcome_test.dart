@@ -213,6 +213,10 @@ void main() {
     ('ar', const Size(780, 520), Holiday.worldHealthDay),
     ('uk', const Size(390, 844), Holiday.earthDay),
     ('uk', const Size(940, 650), Holiday.worldBookDay),
+    ('uk', const Size(390, 844), Holiday.mothersDay),
+    ('uk', const Size(320, 568), Holiday.internationalFamilyDay),
+    ('ar', const Size(780, 520), Holiday.worldOceansDay),
+    ('uk', const Size(940, 650), Holiday.fathersDay),
   ]) {
     testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,

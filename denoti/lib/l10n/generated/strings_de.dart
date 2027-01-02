@@ -2379,6 +2379,18 @@ class StringsDe extends Strings {
   String get holidayWorldBookDay => 'Welttag des Buches';
 
   @override
+  String get holidayMothersDay => 'Muttertag';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Internationaler Tag der Familie';
+
+  @override
+  String get holidayWorldOceansDay => 'Welttag der Ozeane';
+
+  @override
+  String get holidayFathersDay => 'Vatertag';
+
+  @override
   String get holidayBirthday => 'Geburtstag';
 
   @override

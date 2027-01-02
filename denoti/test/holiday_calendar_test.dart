@@ -58,13 +58,17 @@ void main() {
       final schedule = local.resolve(moment);
       expect(schedule, (
         active: Holiday.birthday,
-        next: null,
+        next: Holiday.worldOceansDay,
         nextChange: tomorrow,
       ));
-      expect(local.baseReturnDate(schedule), tomorrow);
+      expect(local.baseReturnDate(schedule), DateTime.utc(2027, 7, 6));
       expect(local.celebration(Holiday.birthday, moment), day);
     }
-    expect(local.resolve(tomorrow).active, isNull);
+    expect(local.resolve(tomorrow), (
+      active: Holiday.worldOceansDay,
+      next: Holiday.fathersDay,
+      nextChange: DateTime.utc(2027, 6, 14),
+    ));
     expect(
       local.celebration(Holiday.birthday, tomorrow),
       DateTime.utc(2028, 6, 1),
@@ -130,7 +134,14 @@ void main() {
         DateTime.utc(2027, 4, 22),
         Holiday.earthDay,
         Holiday.worldBookDay,
-        DateTime.utc(2027, 5, 10),
+        DateTime.utc(2027, 5, 28),
+      ),
+      (
+        'UA',
+        DateTime.utc(2025, 5, 15),
+        Holiday.vyshyvanka,
+        Holiday.vyshyvanka,
+        DateTime.utc(2025, 5, 23),
       ),
       (
         'UA',
@@ -172,7 +183,7 @@ void main() {
     );
     final march = ua.resolve(DateTime(2027, 3, 8));
     expect(march.next, Holiday.saintPatrick);
-    expect(ua.baseReturnDate(march), DateTime.utc(2027, 5, 10));
+    expect(ua.baseReturnDate(march), DateTime.utc(2027, 5, 28));
     expect(ua.resolve(DateTime(2027, 3, 25)), (
       active: Holiday.internationalHappinessDay,
       next: Holiday.birthday,
@@ -432,6 +443,8 @@ void main() {
       (Holiday.worldHealthDay, 4, 7),
       (Holiday.earthDay, 4, 22),
       (Holiday.worldBookDay, 4, 23),
+      (Holiday.internationalFamilyDay, 5, 15),
+      (Holiday.worldOceansDay, 6, 8),
       (Holiday.internationalCatDay, 8, 8),
       (Holiday.internationalDogDay, 8, 26),
     ]) {
@@ -463,12 +476,32 @@ void main() {
     }
   });
 
+  test('Mother’s and Father’s Days follow their Sundays in every region', () {
+    for (final (year, may, june) in const [
+      (2025, 11, 15),
+      (2026, 10, 21),
+      (2027, 9, 20),
+      (2028, 14, 18),
+    ]) {
+      for (final (holiday, date) in [
+        (Holiday.mothersDay, DateTime.utc(year, 5, may)),
+        (Holiday.fathersDay, DateTime.utc(year, 6, june)),
+      ]) {
+        for (final region in [null, 'UA', 'PL', 'CA-QC']) {
+          final local = calendar(region);
+          expect(local.celebration(holiday, DateTime(year)), date);
+          expect(local.resolve(date).active, holiday);
+        }
+      }
+    }
+  });
+
   test(
     'Western Easter fits between Happiness Day and April Fools’ Day in 2027',
     () {
       for (final (region, next, day, back) in const [
-        ('UA', Holiday.aprilFools, 26, 10),
-        ('PL', Holiday.easter, 24, 11),
+        ('UA', Holiday.aprilFools, 26, 28),
+        ('PL', Holiday.easter, 24, 23),
       ]) {
         final local = calendar(region);
         expect(local.resolve(DateTime(2027, 3, 12, 23, 59)), (
@@ -542,6 +575,12 @@ void main() {
         Holiday.turkeyChildren,
         Holiday.worldBookDay,
         DateTime.utc(2027, 4, 23),
+      ),
+      (
+        'UA',
+        Holiday.vyshyvanka,
+        Holiday.internationalFamilyDay,
+        DateTime.utc(2025, 5, 15),
       ),
     ]) {
       final local = calendar(region);
@@ -633,7 +672,7 @@ void main() {
     },
   );
 
-  test('Ukraine switches from Labour Day to Easter without a gap in 2027', () {
+  test('Ukraine switches from Labour Day through Vyshyvanka in May 2027', () {
     final ua = calendar('UA');
     expect(ua.resolve(DateTime(2027, 4, 23)), (
       active: Holiday.worldBookDay,
@@ -646,11 +685,21 @@ void main() {
       nextChange: DateTime.utc(2027, 5, 2),
     ));
     expect(ua.resolve(DateTime(2027, 5, 1, 23, 59)).active, Holiday.labourDay);
-    expect(ua.resolve(DateTime(2027, 5, 2)), (
-      active: Holiday.easter,
-      next: null,
-      nextChange: DateTime.utc(2027, 5, 10),
-    ));
+    for (final (first, active, change, next) in const [
+      (2, Holiday.easter, 6, Holiday.mothersDay),
+      (6, Holiday.mothersDay, 12, Holiday.internationalFamilyDay),
+      (12, Holiday.internationalFamilyDay, 18, Holiday.vyshyvanka),
+      (18, Holiday.vyshyvanka, 28, null),
+    ]) {
+      final schedule = ua.resolve(DateTime(2027, 5, first));
+      expect(schedule, (
+        active: active,
+        next: next,
+        nextChange: DateTime.utc(2027, 5, change),
+      ));
+      expect(ua.baseReturnDate(schedule), DateTime.utc(2027, 5, 28));
+    }
+    expect(ua.resolve(DateTime(2027, 5, 28)).active, isNull);
   });
 
   test(
@@ -664,7 +713,11 @@ void main() {
           DateTime.utc(2026, 4, 18),
           Holiday.earthDay,
         ),
-        (DateTime.utc(2027, 5, 3), DateTime.utc(2027, 5, 11), null),
+        (
+          DateTime.utc(2027, 5, 3),
+          DateTime.utc(2027, 5, 6),
+          Holiday.mothersDay,
+        ),
         (
           DateTime.utc(2028, 4, 17),
           DateTime.utc(2028, 4, 20),
@@ -1230,16 +1283,25 @@ void main() {
     final canada = calendar('CA', installed);
     final us = calendar('US', installed);
     expect(quebec.resolve(DateTime(2027, 6, 17)), (
+      active: Holiday.fathersDay,
+      next: Holiday.quebecNationalDay,
+      nextChange: DateTime.utc(2027, 6, 22),
+    ));
+    expect(quebec.resolve(DateTime(2027, 6, 22)), (
       active: Holiday.quebecNationalDay,
       next: Holiday.canadaDay,
       nextChange: DateTime.utc(2027, 6, 28),
     ));
-    expect(canada.resolve(DateTime(2027, 6, 17)).active, isNull);
+    expect(canada.resolve(DateTime(2027, 6, 24)), (
+      active: Holiday.fathersDay,
+      next: Holiday.canadaDay,
+      nextChange: DateTime.utc(2027, 6, 26),
+    ));
     expect(
       canada.celebration(Holiday.quebecNationalDay, DateTime(2027)),
       isNull,
     );
-    expect(canada.resolve(DateTime(2027, 6, 24)).active, Holiday.canadaDay);
+    expect(canada.resolve(DateTime(2027, 6, 26)).active, Holiday.canadaDay);
     final fourth = DateTime(2027, 7, 4);
     expect(quebec.resolve(fourth), canada.resolve(fourth));
     expect(quebec.resolve(fourth).active, Holiday.canadaDay);
@@ -1251,9 +1313,9 @@ void main() {
     final emirates = calendar('AE', installed);
     final india = calendar('IN', installed);
     final turkey = calendar('TR', installed);
-    for (final (holiday, month, first, after, inEmirates) in const [
+    for (final (holiday, month, first, after, other) in const [
       (Holiday.eidAlFitr, 3, 9, 14, Holiday.womensDay),
-      (Holiday.eidAlAdha, 5, 9, 27, null),
+      (Holiday.eidAlAdha, 5, 16, 27, Holiday.internationalFamilyDay),
     ]) {
       final date = holidayExamples[holiday]!.date;
       expect(emirates.resolve(date).active, holiday);
@@ -1265,14 +1327,14 @@ void main() {
       final start = DateTime(2027, month, first);
       expect(
         turkey.resolve(start.subtract(const Duration(days: 1))).active,
-        month == 3 ? Holiday.womensDay : Holiday.labourDay,
+        other,
       );
       expect(turkey.resolve(start).active, holiday);
       expect(
         turkey.resolve(start).nextChange,
         DateTime.utc(2027, month, after),
       );
-      expect(emirates.resolve(start).active, inEmirates);
+      expect(emirates.resolve(start).active, other);
     }
   });
 
@@ -1353,6 +1415,7 @@ void main() {
       expect(ua.resolve(day).active, holiday);
       for (final region in ['PL', 'US', null]) {
         final overlap = switch (holiday) {
+          Holiday.vyshyvanka => Holiday.internationalFamilyDay,
           Holiday.ukraineIndependence => Holiday.internationalDogDay,
           Holiday.ukraineConstitution when region == 'US' =>
             Holiday.usIndependence,
@@ -1405,8 +1468,8 @@ void main() {
     );
   });
 
-  test('All 81 IDs have rules, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 81);
+  test('All 85 IDs have rules, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 85);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -1441,7 +1504,10 @@ void main() {
     for (final language in ['en', 'ar', 'fr', 'es', 'pt', 'bn', 'ru']) {
       expect(holidayRegion(language: language), isNull);
     }
-    expect(calendar('RU').resolve(DateTime(2026, 6, 12)).active, isNull);
+    expect(
+      calendar('RU').resolve(DateTime(2026, 6, 12)).active,
+      Holiday.worldOceansDay,
+    );
     expect(
       calendar(null).resolve(DateTime(2026, 12, 25)).active,
       Holiday.christmas,
@@ -1472,35 +1538,29 @@ void main() {
 
   test('The next switch uses the winning theme, not the nominal end', () {
     final pl = calendar('PL');
-    final labour = DateTime.utc(2026, 4, 27);
-    final constitution = DateTime.utc(2026, 5, 2);
-    final back = DateTime.utc(2026, 5, 11);
-    for (
-      var day = DateTime.utc(2026, 4, 23);
-      day.isBefore(back);
-      day = day.add(const Duration(days: 1))
-    ) {
-      final schedule = pl.resolve(day);
-      if (day.isBefore(labour)) {
-        expect(schedule, (
-          active: Holiday.worldBookDay,
-          nextChange: labour,
-          next: Holiday.labourDay,
-        ));
-      } else if (day.isBefore(constitution)) {
-        expect(schedule, (
-          active: Holiday.labourDay,
-          nextChange: constitution,
-          next: Holiday.polandConstitution,
-        ));
-      } else {
-        expect(schedule, (
-          active: Holiday.polandConstitution,
-          nextChange: back,
-          next: null,
-        ));
+    final back = DateTime.utc(2026, 5, 23);
+    var day = DateTime.utc(2026, 4, 23);
+    for (final (active, next, change) in [
+      (Holiday.worldBookDay, Holiday.labourDay, DateTime.utc(2026, 4, 27)),
+      (Holiday.labourDay, Holiday.polandConstitution, DateTime.utc(2026, 5, 2)),
+      (
+        Holiday.polandConstitution,
+        Holiday.mothersDay,
+        DateTime.utc(2026, 5, 7),
+      ),
+      (
+        Holiday.mothersDay,
+        Holiday.internationalFamilyDay,
+        DateTime.utc(2026, 5, 13),
+      ),
+      (Holiday.internationalFamilyDay, null, back),
+    ]) {
+      while (day.isBefore(change)) {
+        final schedule = pl.resolve(day);
+        expect(schedule, (active: active, nextChange: change, next: next));
+        expect(pl.baseReturnDate(schedule), back);
+        day = day.add(const Duration(days: 1));
       }
-      expect(pl.baseReturnDate(schedule), back);
     }
     expect(pl.resolve(back).active, isNull);
     // An installed international palette is never hidden by an unfinished one.
@@ -1625,7 +1685,7 @@ void main() {
     expect(calendar('TR').resolve(april).active, Holiday.turkeyChildren);
     final june = DateTime(2027, 6, 24);
     expect(calendar('CA-QC').resolve(june).active, Holiday.quebecNationalDay);
-    expect(calendar('CA').resolve(june).active, Holiday.canadaDay);
+    expect(calendar('CA').resolve(june).active, Holiday.fathersDay);
     expect(
       calendar('CA-QC').resolve(DateTime(2027, 7, 1)).active,
       Holiday.canadaDay,

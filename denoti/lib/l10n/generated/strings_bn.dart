@@ -2353,6 +2353,18 @@ class StringsBn extends Strings {
   String get holidayWorldBookDay => 'বিশ্ব বই দিবস';
 
   @override
+  String get holidayMothersDay => 'মা দিবস';
+
+  @override
+  String get holidayInternationalFamilyDay => 'আন্তর্জাতিক পরিবার দিবস';
+
+  @override
+  String get holidayWorldOceansDay => 'বিশ্ব মহাসাগর দিবস';
+
+  @override
+  String get holidayFathersDay => 'বাবা দিবস';
+
+  @override
   String get holidayBirthday => 'জন্মদিন';
 
   @override

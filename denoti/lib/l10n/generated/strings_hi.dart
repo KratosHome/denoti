@@ -2356,6 +2356,18 @@ class StringsHi extends Strings {
   String get holidayWorldBookDay => 'विश्व पुस्तक दिवस';
 
   @override
+  String get holidayMothersDay => 'मातृ दिवस';
+
+  @override
+  String get holidayInternationalFamilyDay => 'अंतरराष्ट्रीय परिवार दिवस';
+
+  @override
+  String get holidayWorldOceansDay => 'विश्व महासागर दिवस';
+
+  @override
+  String get holidayFathersDay => 'पितृ दिवस';
+
+  @override
   String get holidayBirthday => 'जन्मदिन';
 
   @override

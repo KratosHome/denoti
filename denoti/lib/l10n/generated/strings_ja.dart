@@ -2266,6 +2266,18 @@ class StringsJa extends Strings {
   String get holidayWorldBookDay => '世界図書デー';
 
   @override
+  String get holidayMothersDay => '母の日';
+
+  @override
+  String get holidayInternationalFamilyDay => '国際家族デー';
+
+  @override
+  String get holidayWorldOceansDay => '世界海洋デー';
+
+  @override
+  String get holidayFathersDay => '父の日';
+
+  @override
   String get holidayBirthday => '誕生日';
 
   @override

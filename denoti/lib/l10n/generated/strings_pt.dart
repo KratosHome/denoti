@@ -2368,6 +2368,18 @@ class StringsPt extends Strings {
   String get holidayWorldBookDay => 'Dia Mundial do Livro';
 
   @override
+  String get holidayMothersDay => 'Dia das Mães';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Dia Internacional da Família';
+
+  @override
+  String get holidayWorldOceansDay => 'Dia Mundial dos Oceanos';
+
+  @override
+  String get holidayFathersDay => 'Dia dos Pais';
+
+  @override
   String get holidayBirthday => 'Aniversário';
 
   @override

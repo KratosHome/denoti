@@ -1288,6 +1288,138 @@ abstract class Strings {
   /// **'Encrypted backup'**
   String get backupTitle;
 
+  /// No description provided for @backupAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get backupAutomatic;
+
+  /// No description provided for @backupAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device, Denoti saves a separate backup 5 minutes after the last change.'**
+  String get backupAutomaticHint;
+
+  /// No description provided for @backupAutomaticUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or verify a manual backup so Denoti can save the key in this device’s Keychain.'**
+  String get backupAutomaticUnlock;
+
+  /// No description provided for @backupAutomaticActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups resume automatically when you unlock or restart the app.'**
+  String get backupAutomaticActive;
+
+  /// No description provided for @backupAutomaticKeyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t access the backup key in Keychain. Verify the manual backup again.'**
+  String get backupAutomaticKeyError;
+
+  /// No description provided for @backupAutomaticKeyRemovalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups are off. Unlock Keychain to remove the saved key.'**
+  String get backupAutomaticKeyRemovalError;
+
+  /// No description provided for @backupAutomaticKeyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Keychain…'**
+  String get backupAutomaticKeyPending;
+
+  /// No description provided for @backupAutomaticFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the automatic backup.'**
+  String get backupAutomaticFailed;
+
+  /// No description provided for @backupAutomaticExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Save automatic backup…'**
+  String get backupAutomaticExport;
+
+  /// No description provided for @backupAutomaticLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup on this device'**
+  String get backupAutomaticLatest;
+
+  /// No description provided for @backupFolderLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved to folder'**
+  String get backupFolderLatest;
+
+  /// No description provided for @backupTimeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get backupTimeUnknown;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional backup folder'**
+  String get backupFolder;
+
+  /// No description provided for @backupFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti keeps this device’s last 7 encrypted backups in the folder you choose, locally or in iCloud Drive.'**
+  String get backupFolderHint;
+
+  /// No description provided for @backupFolderChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder…'**
+  String get backupFolderChoose;
+
+  /// No description provided for @backupFolderChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder…'**
+  String get backupFolderChange;
+
+  /// No description provided for @backupFolderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using this folder'**
+  String get backupFolderRemove;
+
+  /// No description provided for @backupFolderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t use this folder. Check access or choose another folder.'**
+  String get backupFolderError;
+
+  /// No description provided for @backupFolderWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'The local copy is safe. Couldn’t save the additional copy.'**
+  String get backupFolderWriteError;
+
+  /// No description provided for @backupFolderLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device'**
+  String get backupFolderLocal;
+
+  /// No description provided for @backupAutomaticReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this preference.'**
+  String get backupAutomaticReadError;
+
+  /// No description provided for @backupAutomaticError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your preference. Try again.'**
+  String get backupAutomaticError;
+
   /// No description provided for @backupIntro.
   ///
   /// In en, this message translates to:

@@ -645,6 +645,83 @@ class StringsIt extends Strings {
   String get backupTitle => 'Backup crittografato';
 
   @override
+  String get backupAutomatic => 'Backup automatici';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti salva un backup separato su questo dispositivo 5 minuti dopo l’ultima modifica.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crea o verifica un backup manuale per consentire a Denoti di salvare la chiave nel portachiavi di questo dispositivo.';
+
+  @override
+  String get backupAutomaticActive =>
+      'I backup riprendono automaticamente quando sblocchi o riavvii l’app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Impossibile accedere alla chiave del backup nel portachiavi. Verifica di nuovo il backup manuale.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'I backup automatici sono disattivati. Sblocca il portachiavi per rimuovere la chiave salvata.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Verifica del portachiavi…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Impossibile aggiornare il backup automatico.';
+
+  @override
+  String get backupAutomaticExport => 'Salva backup automatico…';
+
+  @override
+  String get backupAutomaticLatest => 'Ultimo backup su questo dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Ultimo salvataggio nella cartella';
+
+  @override
+  String get backupTimeUnknown => 'Ancora nessun dato';
+
+  @override
+  String get backupFolder => 'Cartella per il backup aggiuntivo';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti conserva gli ultimi 7 backup cifrati di questo dispositivo nella cartella che scegli in locale o su iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Scegli cartella…';
+
+  @override
+  String get backupFolderChange => 'Cambia cartella…';
+
+  @override
+  String get backupFolderRemove => 'Smetti di usare la cartella';
+
+  @override
+  String get backupFolderError =>
+      'Cartella non disponibile. Verifica i permessi o scegline un’altra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copia locale è al sicuro. Non è stato possibile salvare la copia aggiuntiva.';
+
+  @override
+  String get backupFolderLocal => 'Solo su questo dispositivo';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Impossibile caricare questa preferenza.';
+
+  @override
+  String get backupAutomaticError =>
+      'Impossibile salvare la preferenza. Riprova.';
+
+  @override
   String get backupIntro =>
       'Il backup include le annotazioni del diario, le note vocali e i disegni. Puoi crearlo e verificarlo senza accedere al tuo account.';
 

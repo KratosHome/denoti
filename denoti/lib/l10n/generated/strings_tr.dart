@@ -642,6 +642,80 @@ class StringsTr extends Strings {
   String get backupTitle => 'Şifreli yedek';
 
   @override
+  String get backupAutomatic => 'Otomatik yedekleme';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti, son değişiklikten 5 dakika sonra bu cihaza ayrı bir yedek kaydeder.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Denoti’nin anahtarı bu cihazın Anahtar Zinciri’ne kaydetmesi için manuel bir yedek oluştur veya mevcut yedeği doğrula.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Uygulamanın kilidini açtığında veya uygulamayı yeniden başlattığında yedekleme otomatik olarak devam eder.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Anahtar Zinciri’ndeki yedekleme anahtarına erişilemiyor. Manuel yedeği tekrar doğrula.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Otomatik yedekleme kapalı. Kayıtlı anahtarı silmek için Anahtar Zinciri’nin kilidini aç.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Anahtar Zinciri kontrol ediliyor…';
+
+  @override
+  String get backupAutomaticFailed => 'Otomatik yedek güncellenemedi.';
+
+  @override
+  String get backupAutomaticExport => 'Otomatik yedeği kaydet…';
+
+  @override
+  String get backupAutomaticLatest => 'Bu aygıttaki son yedek';
+
+  @override
+  String get backupFolderLatest => 'Klasöre son kayıt';
+
+  @override
+  String get backupTimeUnknown => 'Henüz veri yok';
+
+  @override
+  String get backupFolder => 'Ek yedekleme klasörü';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti, bu aygıttaki son 7 şifreli yedeği aygıtta veya iCloud Drive’da seçtiğin klasörde saklar.';
+
+  @override
+  String get backupFolderChoose => 'Klasör seç…';
+
+  @override
+  String get backupFolderChange => 'Klasörü değiştir…';
+
+  @override
+  String get backupFolderRemove => 'Bu klasörü kullanmayı bırak';
+
+  @override
+  String get backupFolderError =>
+      'Klasör kullanılamıyor. Erişim izinlerini kontrol et veya başka bir klasör seç.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Yerel kopya güvende. Ek kopya kaydedilemedi.';
+
+  @override
+  String get backupFolderLocal => 'Yalnızca bu aygıtta';
+
+  @override
+  String get backupAutomaticReadError => 'Bu tercih yüklenemedi.';
+
+  @override
+  String get backupAutomaticError => 'Tercihin kaydedilemedi. Tekrar dene.';
+
+  @override
   String get backupIntro =>
       'Yedek, günlük kayıtlarını, sesli notları ve çizimleri içerir. Oturum açmadan yedek oluşturabilir ve doğrulayabilirsin.';
 

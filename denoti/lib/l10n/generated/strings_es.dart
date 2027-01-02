@@ -646,6 +646,82 @@ class StringsEs extends Strings {
   String get backupTitle => 'Copia de seguridad cifrada';
 
   @override
+  String get backupAutomatic => 'Copias automáticas';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti guarda una copia aparte en este dispositivo 5 minutos después del último cambio.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crea o verifica una copia manual para que Denoti guarde la clave en el llavero de este dispositivo.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Las copias se reanudan automáticamente al desbloquear o reiniciar la app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'No se puede acceder a la clave de la copia en el llavero. Vuelve a verificar la copia manual.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Las copias automáticas están desactivadas. Desbloquea el llavero para eliminar la clave guardada.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Comprobando el llavero…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'No se pudo actualizar la copia automática.';
+
+  @override
+  String get backupAutomaticExport => 'Guardar copia automática…';
+
+  @override
+  String get backupAutomaticLatest => 'Última copia en este dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Último guardado en la carpeta';
+
+  @override
+  String get backupTimeUnknown => 'Aún no hay datos';
+
+  @override
+  String get backupFolder => 'Carpeta de copia adicional';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti conserva las últimas 7 copias de seguridad cifradas de este dispositivo en la carpeta que elijas, ya sea local o de iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Elegir carpeta…';
+
+  @override
+  String get backupFolderChange => 'Cambiar carpeta…';
+
+  @override
+  String get backupFolderRemove => 'Dejar de usar esta carpeta';
+
+  @override
+  String get backupFolderError =>
+      'No se puede usar esta carpeta. Revisa los permisos o elige otra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copia local está a salvo. No se pudo guardar la copia adicional.';
+
+  @override
+  String get backupFolderLocal => 'Solo en este dispositivo';
+
+  @override
+  String get backupAutomaticReadError => 'No se pudo cargar esta preferencia.';
+
+  @override
+  String get backupAutomaticError =>
+      'No se pudo guardar tu preferencia. Vuelve a intentarlo.';
+
+  @override
   String get backupIntro =>
       'La copia de seguridad incluye las entradas del diario, las notas de voz y los dibujos. Puedes crearla y verificarla sin iniciar sesión.';
 

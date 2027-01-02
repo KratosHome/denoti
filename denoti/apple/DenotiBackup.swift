@@ -9,20 +9,41 @@ enum DenotiBackupError: Error {
   case invalidPassword, tooLarge, invalidBackup, incompatible, unavailable, stale
 }
 
-/// A single device-local recovery point. Call on the backup channel's serial queue.
+/// Device-local recovery points. Call on the backup channel's serial queue.
 struct DenotiBackup {
   let directory: URL
 
   private var folder: URL { directory.appendingPathComponent("Backups", isDirectory: true) }
   private var archive: URL { folder.appendingPathComponent("Journal.denoti") }
+  private var automatic: URL { folder.appendingPathComponent("Automatic.denoti") }
+
+  // Only a verified manual copy can authorize an automatic backup.
+  struct Session: Sendable {
+    fileprivate let header: Data
+    fileprivate let secret: SymmetricKey
+    fileprivate let fingerprint: SHA256.Digest
+
+    // Keychain record v1. Recover the salt from the matching manual file.
+    fileprivate static let version: UInt8 = 1
+    fileprivate static let keySize = SymmetricKeySize.bits256.bitCount / 8
+    var keychainData: Data {
+      var data = Data([Self.version])
+      data.append(contentsOf: fingerprint)
+      secret.withUnsafeBytes { data.append(contentsOf: $0) }
+      return data
+    }
+  }
 
   // V1: authenticated magic + version + 16-byte salt, then CryptoKit nonce, ciphertext and tag.
   private static let signature = Data("Denoti\u{1}".utf8)
   private static let headerSize = signature.count + 16
 
-  func lastModified() throws -> Date? {
+  func lastModified() throws -> Date? { try lastModified(archive) }
+  func lastAutomaticModified() throws -> Date? { try lastModified(automatic) }
+
+  private func lastModified(_ file: URL) throws -> Date? {
     do {
-      return try modificationDate(of: archive)
+      return try modificationDate(of: file)
     } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
       return nil
     } catch {
@@ -31,7 +52,40 @@ struct DenotiBackup {
   }
 
   func create(password: String) throws -> Date {
+    try createSession(password: password).date
+  }
+
+  func createSession(password: String) throws -> (date: Date, session: Session) {
     try Self.validate(password)
+    return try replace(archive) { pending in
+      var salt = Data(count: 16)
+      let status = salt.withUnsafeMutableBytes {
+        SecRandomCopyBytes(kSecRandomDefault, $0.count, $0.baseAddress!)
+      }
+      guard status == errSecSuccess else { throw DenotiBackupError.unavailable }
+      let expected = try seal(
+        header: Self.signature + salt, secret: Self.key(password, salt: salt), to: pending)
+      return try verify(pending, password: password, expected: expected)
+    }
+  }
+
+  func createAutomatic(session: Session, canCommit: () -> Bool) throws -> Date {
+    try replace(automatic, canCommit: canCommit) { pending in
+      let expected = try seal(header: session.header, secret: session.secret, to: pending)
+      let (bytes, date) = try encrypted(pending)
+      guard bytes.starts(with: session.header) else { throw DenotiBackupError.invalidBackup }
+      _ = try Self.inspect(bytes, secret: session.secret, expected: expected)
+      // Check the actual encrypted file, even if a replacement kept the same timestamp.
+      guard try lastModified() != nil,
+        try SHA256.hash(data: encrypted(archive).0) == session.fingerprint
+      else { throw DenotiBackupError.stale }
+      return date
+    }
+  }
+
+  private func replace<T>(_ target: URL, canCommit: () -> Bool = { true }, stage: (URL) throws -> T)
+    throws -> T
+  {
     do {
       var destination = folder
       try FileManager.default.createDirectory(
@@ -43,15 +97,16 @@ struct DenotiBackup {
       options.isExcludedFromBackup = true
       try destination.setResourceValues(options)
 
-      // Reclaim the one reserved staging file after a crash, never the verified copy.
-      let pending = folder.appendingPathComponent(".Journal.denoti.pending")
+      // Reclaim only this destination's staging file after a crash.
+      let pending = folder.appendingPathComponent(".\(target.lastPathComponent).pending")
       guard unlink(pending.path) == 0 || errno == ENOENT else { throw DenotiBackupError.unavailable }
       defer { _ = unlink(pending.path) }
-      let expected = try seal(password: password, to: pending)
-      let date = try verify(pending, password: password, expected: expected)
-      // The old archive remains in place until the staged file has passed a full test restore.
-      guard rename(pending.path, archive.path) == 0 else { throw DenotiBackupError.unavailable }
-      return date
+      let verified = try stage(pending)
+      guard canCommit() else { throw DenotiBackupError.stale }
+      guard rename(pending.path, target.path) == 0 else { throw DenotiBackupError.unavailable }
+      return verified
+    } catch DenotiBackupError.stale {
+      throw DenotiBackupError.stale
     } catch DenotiBackupError.tooLarge {
       throw DenotiBackupError.tooLarge
     } catch {
@@ -60,17 +115,47 @@ struct DenotiBackup {
   }
 
   func verify(password: String) throws -> Date {
+    try verifySession(password: password).date
+  }
+
+  func verifySession(password: String) throws -> (date: Date, session: Session) {
     try Self.validate(password)
     return try verify(archive, password: password, expected: nil)
   }
 
+  func resumeSession(from data: Data) throws -> Session {
+    guard data.count == 1 + SHA256.byteCount + Session.keySize, data.first == Session.version,
+      try lastModified() != nil
+    else { throw DenotiBackupError.stale }
+    do {
+      let (bytes, _) = try encrypted(archive)
+      let fingerprint = SHA256.hash(data: bytes)
+      guard data.dropFirst().starts(with: fingerprint) else { throw DenotiBackupError.stale }
+      let secret = SymmetricKey(data: data.suffix(Session.keySize))
+      _ = try Self.inspect(bytes, secret: secret, expected: nil)
+      return Session(header: bytes.prefix(Self.headerSize), secret: secret, fingerprint: fingerprint)
+    } catch DenotiBackupError.unavailable {
+      throw DenotiBackupError.unavailable
+    } catch {
+      throw DenotiBackupError.stale
+    }
+  }
+
+  func export(expected: Int64) throws -> DenotiBackupExport {
+    try export(archive, expected: expected)
+  }
+
+  func exportAutomatic(expected: Int64) throws -> DenotiBackupExport {
+    try export(automatic, expected: expected)
+  }
+
   // Freeze the encrypted bytes before the picker opens. A replacement in
   // another window must not change the contents of a pending export.
-  func export(expected: Int64) throws -> DenotiBackupExport {
-    guard let date = try lastModified(), Int64(date.timeIntervalSince1970 * 1000) == expected
+  private func export(_ file: URL, expected: Int64) throws -> DenotiBackupExport {
+    guard let date = try lastModified(file), Int64(date.timeIntervalSince1970 * 1000) == expected
     else { throw DenotiBackupError.stale }
-    let (data, modified) = try encrypted(archive)
-    guard modified == date, try lastModified() == date else { throw DenotiBackupError.stale }
+    let (data, modified) = try encrypted(file)
+    guard modified == date, try lastModified(file) == date else { throw DenotiBackupError.stale }
 
     let format = DateFormatter()
     format.locale = Locale(identifier: "en_US_POSIX")
@@ -115,15 +200,10 @@ struct DenotiBackup {
     return SymmetricKey(data: derived)
   }
 
-  private func seal(password: String, to file: URL) throws -> SHA256.Digest {
+  private func seal(header: Data, secret: SymmetricKey, to file: URL) throws -> SHA256.Digest {
     let image = try JournalImage.snapshot(directory.appendingPathComponent("denoti.sqlite"))
-    var salt = Data(count: 16)
-    let status = salt.withUnsafeMutableBytes {
-      SecRandomCopyBytes(kSecRandomDefault, $0.count, $0.baseAddress!)
-    }
-    guard status == errSecSuccess else { throw DenotiBackupError.unavailable }
-    let header = Self.signature + salt
-    let box = try AES.GCM.seal(image, using: Self.key(password, salt: salt), authenticating: header)
+    // CryptoKit generates a fresh random nonce for every snapshot, including within one session.
+    let box = try AES.GCM.seal(image, using: secret, authenticating: header)
     guard let combined = box.combined else { throw DenotiBackupError.unavailable }
     var options: Data.WritingOptions = [.withoutOverwriting]
     #if os(iOS)
@@ -184,19 +264,27 @@ struct DenotiBackup {
     return (bytes, modified)
   }
 
-  private func verify(_ file: URL, password: String, expected: SHA256.Digest?) throws -> Date {
+  private func verify(_ file: URL, password: String, expected: SHA256.Digest?) throws
+    -> (date: Date, session: Session)
+  {
     let (bytes, date) = try encrypted(file)
-    _ = try Self.inspect(bytes, password: password, expected: expected)
-    return date
+    let header = bytes.subdata(in: 0..<Self.headerSize)
+    let secret = try Self.key(password, salt: header.suffix(16))
+    _ = try Self.inspect(bytes, secret: secret, expected: expected)
+    return (date, Session(header: header, secret: secret, fingerprint: SHA256.hash(data: bytes)))
   }
 
-  fileprivate static func inspect(
-    _ bytes: Data, password: String, expected: SHA256.Digest? = nil, restoringTo destination: URL? = nil
-  )
+  fileprivate static func inspect(_ bytes: Data, password: String, restoringTo destination: URL? = nil)
     throws -> (entries: Int, attachments: Int)
   {
+    let secret = try key(password, salt: bytes.prefix(headerSize).suffix(16))
+    return try inspect(bytes, secret: secret, expected: nil, restoringTo: destination)
+  }
+
+  private static func inspect(
+    _ bytes: Data, secret: SymmetricKey, expected: SHA256.Digest?, restoringTo destination: URL? = nil
+  ) throws -> (entries: Int, attachments: Int) {
     let header = bytes.prefix(headerSize)
-    let secret = try key(password, salt: header.suffix(16))
     var image: Data
     do {
       let box = try AES.GCM.SealedBox(combined: bytes.dropFirst(header.count))
@@ -313,6 +401,158 @@ struct DenotiBackupExport {
     try data.write(to: url, options: .atomic)
   }
   #endif
+}
+
+/// Local permission for a directory selected in the system picker.
+/// Each selection owns an independent history, even in a shared folder.
+struct DenotiBackupDestination: Codable, Sendable {
+  let id: UUID
+  private(set) var name: String
+  private var bookmark: Data
+  private var fingerprint: Data?  // Single-file selections saved by 29.5.4.
+  private var history: History?
+
+  // Stable names let us replace the oldest file atomically, without scanning
+  // the user's folder or relying on timestamps changed by a cloud provider.
+  private struct History: Codable, Sendable {
+    private static let limit = 7
+    private var fingerprints: [Data]
+    private var next: Int
+
+    init(legacy: Data?) {
+      fingerprints = legacy.map { [$0] } ?? []
+      next = fingerprints.count
+    }
+
+    mutating func reserve(_ digest: Data) throws -> (index: Int, previous: Data?) {
+      guard fingerprints.count <= Self.limit, (0..<Self.limit).contains(next),
+            fingerprints.count == Self.limit || next == fingerprints.count
+      else { throw DenotiBackupError.unavailable }
+      if let index = fingerprints.firstIndex(of: digest) { return (index, digest) }
+      let index = next
+      next = (index + 1) % Self.limit
+      if index == fingerprints.count {
+        fingerprints.append(digest)
+        return (index, nil)
+      }
+      let previous = fingerprints[index]
+      fingerprints[index] = digest
+      return (index, previous)
+    }
+  }
+
+  #if os(macOS) && !DENOTI_TEST_LOCAL_BOOKMARKS
+  private static let creation: URL.BookmarkCreationOptions = .withSecurityScope
+  private static let resolution: URL.BookmarkResolutionOptions = [.withSecurityScope, .withoutUI, .withoutMounting]
+  #else
+  private static let creation: URL.BookmarkCreationOptions = .minimalBookmark
+  private static let resolution: URL.BookmarkResolutionOptions = [.withoutUI]
+  #endif
+
+  init(selecting url: URL) throws {
+    id = UUID()
+    (name, bookmark) = try Self.access(url) {
+      (try Self.displayName(url), try url.bookmarkData(options: Self.creation))
+    }
+  }
+
+  private static func access<T>(_ url: URL, _ work: () throws -> T) throws -> T {
+    guard url.isFileURL else { throw DenotiBackupError.unavailable }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    #if os(iOS)
+    guard scoped else { throw DenotiBackupError.unavailable }
+    #endif
+    return try work()
+  }
+
+  private static func displayName(_ url: URL) throws -> String {
+    let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isWritableKey])
+    let label = url.lastPathComponent
+    guard values.isDirectory == true, values.isSymbolicLink != true, values.isWritable == true,
+          !label.isEmpty, !label.unicodeScalars.contains(where: {
+            $0.properties.isBidiControl || $0.properties.generalCategory == .control || $0 == "/"
+          }) else { throw DenotiBackupError.unavailable }
+    return label
+  }
+
+  mutating func save(_ file: DenotiBackupExport, canCommit: () -> Bool) throws {
+    let digest = Data(SHA256.hash(data: file.data))
+    var updated = history ?? History(legacy: fingerprint)
+    let slot = try updated.reserve(digest)
+    let suffix = slot.index == 0 ? "" : "-\(slot.index + 1)"
+    let target = "Denoti-Automatic-\(id.uuidString)\(suffix).denoti"
+    var stale = false
+    let folder = try URL(resolvingBookmarkData: bookmark, options: Self.resolution,
+                         relativeTo: nil, bookmarkDataIsStale: &stale)
+    try Self.access(folder) {
+      name = try Self.displayName(folder)
+      if stale { bookmark = try folder.bookmarkData(options: Self.creation) }
+      func write(to url: URL) throws {
+        try Self.publish(file, in: url, name: target, digest: digest,
+                         previous: slot.previous, canCommit: canCommit)
+      }
+      #if os(macOS) && DENOTI_TEST_LOCAL_BOOKMARKS
+      try write(to: folder)
+      #else
+      var error: NSError?
+      var result: Result<Void, Error>?
+      // Coordinate the directory because publishing uses a temporary sibling.
+      NSFileCoordinator().coordinate(writingItemAt: folder, options: .forMerging, error: &error) { url in
+        result = Result { try write(to: url) }
+      }
+      guard error == nil, let result else { throw DenotiBackupError.unavailable }
+      try result.get()
+      #endif
+    }
+    history = updated
+    fingerprint = nil
+  }
+
+  private static func publish(_ file: DenotiBackupExport, in folder: URL, name: String,
+                              digest: Data, previous: Data?, canCommit: () -> Bool) throws {
+    guard canCommit(), folder.isFileURL,
+          folder.resolvingSymlinksInPath() != file.folder.resolvingSymlinksInPath()
+    else { throw DenotiBackupError.unavailable }
+    let target = folder.appendingPathComponent(name, isDirectory: false)
+    func checkedDigest(_ url: URL) throws -> Data {
+      let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+      return try Data(SHA256.hash(data: DenotiBackup.readEncrypted(fd).bytes))
+    }
+
+    // Retrying after a successful rename needs no additional space.
+    var info = stat()
+    let replacing = lstat(target.path, &info) == 0
+    if replacing {
+      guard info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1 else {
+        throw DenotiBackupError.unavailable
+      }
+      let existing = try checkedDigest(target)
+      if existing == digest { return }
+      guard existing == previous else { throw DenotiBackupError.unavailable }
+    } else if errno != ENOENT {
+      throw DenotiBackupError.unavailable
+    }
+
+    let staged = folder.appendingPathComponent(".Denoti-\(UUID().uuidString).pending")
+    try file.data.write(to: staged, options: .withoutOverwriting)
+    defer { _ = unlink(staged.path) }
+    guard try checkedDigest(staged) == digest else { throw DenotiBackupError.invalidBackup }
+    guard canCommit() else { throw DenotiBackupError.unavailable }
+    if replacing {
+      // The provider may have changed the destination while we were staging.
+      var current = stat()
+      guard lstat(target.path, &current) == 0, current.st_nlink == 1,
+            current.st_dev == info.st_dev, current.st_ino == info.st_ino,
+            current.st_ctimespec.tv_sec == info.st_ctimespec.tv_sec,
+            current.st_ctimespec.tv_nsec == info.st_ctimespec.tv_nsec,
+            rename(staged.path, target.path) == 0
+      else { throw DenotiBackupError.unavailable }
+    } else {
+      guard renamex_np(staged.path, target.path, UInt32(RENAME_EXCL)) == 0
+      else { throw DenotiBackupError.unavailable }
+    }
+  }
 }
 
 private enum JournalImage {

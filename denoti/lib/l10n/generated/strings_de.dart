@@ -649,6 +649,83 @@ class StringsDe extends Strings {
   String get backupTitle => 'Verschlüsseltes Backup';
 
   @override
+  String get backupAutomatic => 'Automatische Backups';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti speichert auf diesem Gerät 5 Minuten nach der letzten Änderung ein separates Backup.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Erstelle oder prüfe ein manuelles Backup, damit Denoti den Schlüssel im Schlüsselbund dieses Geräts speichern kann.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Nach dem Entsperren oder Neustart der App werden Backups automatisch fortgesetzt.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Kein Zugriff auf den Backup-Schlüssel im Schlüsselbund. Prüfe das manuelle Backup erneut.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatische Backups sind aus. Entsperre den Schlüsselbund, um den gespeicherten Schlüssel zu entfernen.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Schlüsselbund wird geprüft…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Das automatische Backup konnte nicht aktualisiert werden.';
+
+  @override
+  String get backupAutomaticExport => 'Automatisches Backup speichern…';
+
+  @override
+  String get backupAutomaticLatest => 'Letztes Backup auf diesem Gerät';
+
+  @override
+  String get backupFolderLatest => 'Zuletzt im Ordner gespeichert';
+
+  @override
+  String get backupTimeUnknown => 'Noch keine Daten';
+
+  @override
+  String get backupFolder => 'Zusätzlicher Backup-Ordner';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti behält die letzten 7 verschlüsselten Backups dieses Geräts im gewählten Ordner auf dem Gerät oder in iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Ordner auswählen…';
+
+  @override
+  String get backupFolderChange => 'Ordner ändern…';
+
+  @override
+  String get backupFolderRemove => 'Ordner nicht mehr verwenden';
+
+  @override
+  String get backupFolderError =>
+      'Prüfe die Zugriffsrechte oder wähle einen anderen Ordner.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Das lokale Backup ist sicher. Die zusätzliche Kopie konnte nicht gespeichert werden.';
+
+  @override
+  String get backupFolderLocal => 'Nur auf diesem Gerät';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Diese Einstellung konnte nicht geladen werden.';
+
+  @override
+  String get backupAutomaticError =>
+      'Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
   String get backupIntro =>
       'Das Backup enthält deine Tagebucheinträge, Sprachnotizen und Zeichnungen. Du kannst es ohne Anmeldung erstellen und prüfen.';
 

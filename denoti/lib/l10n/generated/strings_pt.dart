@@ -645,6 +645,83 @@ class StringsPt extends Strings {
   String get backupTitle => 'Backup criptografado';
 
   @override
+  String get backupAutomatic => 'Backups automáticos';
+
+  @override
+  String get backupAutomaticHint =>
+      'O Denoti salva um backup separado neste dispositivo 5 minutos após a última alteração.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crie ou verifique um backup manual para que o Denoti salve a chave nas Chaves deste dispositivo.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Os backups são retomados automaticamente ao desbloquear ou reiniciar o app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Não foi possível acessar a chave do backup nas Chaves. Verifique o backup manual novamente.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Os backups automáticos estão desativados. Desbloqueie as Chaves para remover a chave salva.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Verificando as Chaves…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Não foi possível atualizar o backup automático.';
+
+  @override
+  String get backupAutomaticExport => 'Salvar backup automático…';
+
+  @override
+  String get backupAutomaticLatest => 'Último backup neste dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Último salvamento na pasta';
+
+  @override
+  String get backupTimeUnknown => 'Ainda não há dados';
+
+  @override
+  String get backupFolder => 'Pasta de backup adicional';
+
+  @override
+  String get backupFolderHint =>
+      'O Denoti mantém os 7 backups criptografados mais recentes deste dispositivo na pasta que você escolher no aparelho ou no iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Escolher pasta…';
+
+  @override
+  String get backupFolderChange => 'Alterar pasta…';
+
+  @override
+  String get backupFolderRemove => 'Parar de usar esta pasta';
+
+  @override
+  String get backupFolderError =>
+      'Não foi possível usar esta pasta. Verifique as permissões ou escolha outra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'A cópia local está segura. Não foi possível salvar a cópia adicional.';
+
+  @override
+  String get backupFolderLocal => 'Apenas neste dispositivo';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Não foi possível carregar essa preferência.';
+
+  @override
+  String get backupAutomaticError =>
+      'Não foi possível salvar sua preferência. Tente de novo.';
+
+  @override
   String get backupIntro =>
       'O backup inclui as entradas do diário, as notas de voz e os desenhos. Você pode criar e verificar o backup sem entrar na conta.';
 

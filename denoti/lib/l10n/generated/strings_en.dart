@@ -642,6 +642,81 @@ class StringsEn extends Strings {
   String get backupTitle => 'Encrypted backup';
 
   @override
+  String get backupAutomatic => 'Automatic backups';
+
+  @override
+  String get backupAutomaticHint =>
+      'On this device, Denoti saves a separate backup 5 minutes after the last change.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Create or verify a manual backup so Denoti can save the key in this device’s Keychain.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Backups resume automatically when you unlock or restart the app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Can’t access the backup key in Keychain. Verify the manual backup again.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatic backups are off. Unlock Keychain to remove the saved key.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Checking Keychain…';
+
+  @override
+  String get backupAutomaticFailed => 'Couldn’t update the automatic backup.';
+
+  @override
+  String get backupAutomaticExport => 'Save automatic backup…';
+
+  @override
+  String get backupAutomaticLatest => 'Last backup on this device';
+
+  @override
+  String get backupFolderLatest => 'Last saved to folder';
+
+  @override
+  String get backupTimeUnknown => 'No data yet';
+
+  @override
+  String get backupFolder => 'Additional backup folder';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti keeps this device’s last 7 encrypted backups in the folder you choose, locally or in iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Choose folder…';
+
+  @override
+  String get backupFolderChange => 'Change folder…';
+
+  @override
+  String get backupFolderRemove => 'Stop using this folder';
+
+  @override
+  String get backupFolderError =>
+      'Can’t use this folder. Check access or choose another folder.';
+
+  @override
+  String get backupFolderWriteError =>
+      'The local copy is safe. Couldn’t save the additional copy.';
+
+  @override
+  String get backupFolderLocal => 'Only on this device';
+
+  @override
+  String get backupAutomaticReadError => 'Couldn’t load this preference.';
+
+  @override
+  String get backupAutomaticError =>
+      'Couldn’t save your preference. Try again.';
+
+  @override
   String get backupIntro =>
       'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.';
 

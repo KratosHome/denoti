@@ -30,6 +30,7 @@ part 'alarms.dart';
 part 'analytics_consent.dart';
 part 'area_closures.dart';
 part 'attachments.dart';
+part 'backup_changes.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
 part 'journal_reminder.dart';
@@ -120,6 +121,7 @@ class JournalStore {
     Area(id: 'sleep', scale: AreaScale.faces, visible: false),
   ];
   final Database _db;
+  StreamController<void>? _backupEvents;
   bool _areaClosuresReady = false;
   int _alarmRevision = 0;
   final _noteSourcesRevision = ValueNotifier<int>(0);
@@ -152,10 +154,14 @@ class JournalStore {
   // never from the selected archive. The native writer uses this same file.
   void prepareForRestore() => _transaction(() {
     _db.execute(_alarmCancellationSchema);
+    _ensureOptionalTables();
+  });
+
+  void _ensureOptionalTables() {
     _ensurePlanColors();
     _db.execute(_areaClosuresSchema);
     _db.execute(_noteFolderSchema);
-  });
+  }
 
   // Set by the native transaction. Even a subsequent device enrollment must
   // wait for the user to turn on exchange explicitly on a restored journal.
@@ -359,6 +365,9 @@ class JournalStore {
   }
 
   void close() {
+    final events = _backupEvents;
+    _backupEvents = null;
+    unawaited(events?.close());
     _analytics.dispose();
     _noteSourcesRevision.dispose();
     _noteDaysRevision.dispose();

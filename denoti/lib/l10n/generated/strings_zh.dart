@@ -605,6 +605,73 @@ class StringsZh extends Strings {
   String get backupTitle => '加密备份';
 
   @override
+  String get backupAutomatic => '自动备份';
+
+  @override
+  String get backupAutomaticHint => '上次更改 5 分钟后，Denoti 会在此设备上单独保存一份备份。';
+
+  @override
+  String get backupAutomaticUnlock => '创建或验证手动备份，以便 Denoti 将密钥存入此设备的钥匙串。';
+
+  @override
+  String get backupAutomaticActive => '解锁或重启应用后，备份会自动恢复。';
+
+  @override
+  String get backupAutomaticKeyError => '无法访问钥匙串中的备份密钥。请重新验证手动备份。';
+
+  @override
+  String get backupAutomaticKeyRemovalError => '自动备份已关闭。请解锁钥匙串以移除已保存的密钥。';
+
+  @override
+  String get backupAutomaticKeyPending => '正在检查钥匙串…';
+
+  @override
+  String get backupAutomaticFailed => '无法更新自动备份。';
+
+  @override
+  String get backupAutomaticExport => '保存自动备份…';
+
+  @override
+  String get backupAutomaticLatest => '此设备上次备份时间';
+
+  @override
+  String get backupFolderLatest => '上次保存到文件夹的时间';
+
+  @override
+  String get backupTimeUnknown => '暂无数据';
+
+  @override
+  String get backupFolder => '额外备份文件夹';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti 会在你选择的本地或 iCloud 云盘文件夹中保留此设备最近的 7 份加密备份。';
+
+  @override
+  String get backupFolderChoose => '选择文件夹…';
+
+  @override
+  String get backupFolderChange => '更改文件夹…';
+
+  @override
+  String get backupFolderRemove => '停止使用此文件夹';
+
+  @override
+  String get backupFolderError => '无法使用此文件夹。请检查访问权限或选择其他文件夹。';
+
+  @override
+  String get backupFolderWriteError => '本地副本已安全保存。无法保存额外副本。';
+
+  @override
+  String get backupFolderLocal => '仅在此设备上';
+
+  @override
+  String get backupAutomaticReadError => '无法加载此设置。';
+
+  @override
+  String get backupAutomaticError => '无法保存设置。请重试。';
+
+  @override
   String get backupIntro => '备份包含日记内容、语音笔记和绘画。无需登录即可创建和验证备份。';
 
   @override

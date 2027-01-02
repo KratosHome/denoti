@@ -645,6 +645,83 @@ class StringsFr extends Strings {
   String get backupTitle => 'Sauvegarde chiffrée';
 
   @override
+  String get backupAutomatic => 'Sauvegardes automatiques';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti enregistre une sauvegarde distincte sur cet appareil 5 minutes après la dernière modification.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crée ou vérifie une sauvegarde manuelle pour que Denoti enregistre la clé dans le trousseau de cet appareil.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Les sauvegardes reprennent automatiquement au déverrouillage ou au redémarrage de l’app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Impossible d’accéder à la clé de sauvegarde dans le trousseau. Vérifie à nouveau la sauvegarde manuelle.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Les sauvegardes automatiques sont désactivées. Déverrouille le trousseau pour supprimer la clé enregistrée.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Vérification du trousseau…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Impossible de mettre à jour la sauvegarde automatique.';
+
+  @override
+  String get backupAutomaticExport => 'Enregistrer la sauvegarde automatique…';
+
+  @override
+  String get backupAutomaticLatest => 'Dernière sauvegarde sur cet appareil';
+
+  @override
+  String get backupFolderLatest => 'Dernier enregistrement dans le dossier';
+
+  @override
+  String get backupTimeUnknown => 'Pas encore de données';
+
+  @override
+  String get backupFolder => 'Dossier de sauvegarde supplémentaire';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti conserve les 7 dernières sauvegardes chiffrées de cet appareil dans le dossier de ton choix, en local ou sur iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Choisir un dossier…';
+
+  @override
+  String get backupFolderChange => 'Changer de dossier…';
+
+  @override
+  String get backupFolderRemove => 'Ne plus utiliser ce dossier';
+
+  @override
+  String get backupFolderError =>
+      'Dossier inaccessible. Vérifie les autorisations ou choisis un autre dossier.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copie locale est en sécurité. Impossible d’enregistrer la copie supplémentaire.';
+
+  @override
+  String get backupFolderLocal => 'Uniquement sur cet appareil';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Impossible de charger cette préférence.';
+
+  @override
+  String get backupAutomaticError =>
+      'Impossible d’enregistrer ton choix. Réessaie.';
+
+  @override
   String get backupIntro =>
       'La sauvegarde comprend les entrées de ton journal, tes notes vocales et tes dessins. Tu peux la créer et la vérifier sans te connecter.';
 

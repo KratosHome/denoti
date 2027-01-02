@@ -636,6 +636,81 @@ class StringsAr extends Strings {
   String get backupTitle => 'نسخة احتياطية مشفّرة';
 
   @override
+  String get backupAutomatic => 'النسخ الاحتياطي التلقائي';
+
+  @override
+  String get backupAutomaticHint =>
+      'يحفظ Denoti نسخة احتياطية منفصلة على هذا الجهاز بعد ٥ دقائق من آخر تغيير.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'أنشئ نسخة احتياطية يدوية أو تحقّق منها ليحفظ Denoti المفتاح في سلسلة مفاتيح هذا الجهاز.';
+
+  @override
+  String get backupAutomaticActive =>
+      'يُستأنف النسخ الاحتياطي تلقائيًا بعد فتح قفل التطبيق أو إعادة تشغيله.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'تعذّر الوصول إلى مفتاح النسخة الاحتياطية في سلسلة المفاتيح. تحقّق من النسخة اليدوية مجددًا.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'أُوقف النسخ الاحتياطي التلقائي. افتح قفل سلسلة المفاتيح لإزالة المفتاح المحفوظ.';
+
+  @override
+  String get backupAutomaticKeyPending => 'جارٍ التحقّق من سلسلة المفاتيح…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'تعذّر تحديث النسخة الاحتياطية التلقائية.';
+
+  @override
+  String get backupAutomaticExport => 'حفظ النسخة الاحتياطية التلقائية…';
+
+  @override
+  String get backupAutomaticLatest => 'آخر نسخة احتياطية على هذا الجهاز';
+
+  @override
+  String get backupFolderLatest => 'آخر حفظ في المجلد';
+
+  @override
+  String get backupTimeUnknown => 'لا توجد بيانات بعد';
+
+  @override
+  String get backupFolder => 'مجلد النسخة الاحتياطية الإضافية';
+
+  @override
+  String get backupFolderHint =>
+      'يحتفظ Denoti بآخر 7 نسخ احتياطية مشفّرة من هذا الجهاز في المجلد الذي تختاره على الجهاز أو في iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'اختيار مجلد…';
+
+  @override
+  String get backupFolderChange => 'تغيير المجلد…';
+
+  @override
+  String get backupFolderRemove => 'إيقاف استخدام المجلد';
+
+  @override
+  String get backupFolderError =>
+      'تعذر استخدام المجلد. تحقق من الأذونات أو اختر مجلدًا آخر.';
+
+  @override
+  String get backupFolderWriteError =>
+      'النسخة المحلية آمنة. تعذر حفظ النسخة الإضافية.';
+
+  @override
+  String get backupFolderLocal => 'على هذا الجهاز فقط';
+
+  @override
+  String get backupAutomaticReadError => 'تعذّر تحميل هذا الإعداد.';
+
+  @override
+  String get backupAutomaticError => 'تعذّر حفظ اختيارك. حاول مرة أخرى.';
+
+  @override
   String get backupIntro =>
       'تشمل النسخة الاحتياطية تدويناتك وملاحظاتك الصوتية ورسوماتك. يمكنك إنشاؤها والتحقق منها دون تسجيل الدخول.';
 

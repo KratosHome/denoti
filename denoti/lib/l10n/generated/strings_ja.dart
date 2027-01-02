@@ -615,6 +615,77 @@ class StringsJa extends Strings {
   String get backupTitle => '暗号化されたバックアップ';
 
   @override
+  String get backupAutomatic => '自動バックアップ';
+
+  @override
+  String get backupAutomaticHint =>
+      '最後の変更から5分後に、Denoti がこのデバイスに別のバックアップを保存します。';
+
+  @override
+  String get backupAutomaticUnlock =>
+      '手動バックアップを作成または検証すると、Denoti がこのデバイスのキーチェーンに鍵を保存します。';
+
+  @override
+  String get backupAutomaticActive => 'アプリのロックを解除するか再起動すると、バックアップが自動的に再開します。';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'キーチェーンのバックアップ用の鍵にアクセスできません。手動バックアップをもう一度検証してください。';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      '自動バックアップはオフです。保存したキーを削除するには、キーチェーンのロックを解除してください。';
+
+  @override
+  String get backupAutomaticKeyPending => 'キーチェーンを確認中…';
+
+  @override
+  String get backupAutomaticFailed => '自動バックアップを更新できませんでした。';
+
+  @override
+  String get backupAutomaticExport => '自動バックアップを保存…';
+
+  @override
+  String get backupAutomaticLatest => 'このデバイスの前回のバックアップ';
+
+  @override
+  String get backupFolderLatest => 'フォルダへの最終保存';
+
+  @override
+  String get backupTimeUnknown => 'まだデータがありません';
+
+  @override
+  String get backupFolder => '追加のバックアップフォルダ';
+
+  @override
+  String get backupFolderHint =>
+      'このデバイスまたはiCloud Driveで選んだフォルダに、このデバイスの暗号化されたバックアップを最新の7件まで保存します。';
+
+  @override
+  String get backupFolderChoose => 'フォルダを選択…';
+
+  @override
+  String get backupFolderChange => 'フォルダを変更…';
+
+  @override
+  String get backupFolderRemove => 'このフォルダの使用を停止';
+
+  @override
+  String get backupFolderError => 'このフォルダは使えません。アクセス権を確認するか、別のフォルダを選んでください。';
+
+  @override
+  String get backupFolderWriteError => 'ローカルコピーは保存済みです。追加のコピーを保存できませんでした。';
+
+  @override
+  String get backupFolderLocal => 'このデバイスのみ';
+
+  @override
+  String get backupAutomaticReadError => '設定を読み込めませんでした。';
+
+  @override
+  String get backupAutomaticError => '設定を保存できませんでした。もう一度お試しください。';
+
+  @override
   String get backupIntro => 'バックアップには日記の記録、音声メモ、手描きの絵が含まれます。ログインせずに作成・検証できます。';
 
   @override

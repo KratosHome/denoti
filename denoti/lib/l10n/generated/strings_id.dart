@@ -646,6 +646,80 @@ class StringsId extends Strings {
   String get backupTitle => 'Cadangan terenkripsi';
 
   @override
+  String get backupAutomatic => 'Pencadangan otomatis';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti menyimpan cadangan terpisah di perangkat ini 5 menit setelah perubahan terakhir.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Buat atau verifikasi cadangan manual agar Denoti dapat menyimpan kunci di Rantai Kunci perangkat ini.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Pencadangan otomatis dilanjutkan saat aplikasi dibuka kuncinya atau dimulai ulang.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Kunci cadangan di Rantai Kunci tidak dapat diakses. Verifikasi ulang cadangan manual.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Pencadangan otomatis nonaktif. Buka kunci Rantai Kunci untuk menghapus kunci yang tersimpan.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Memeriksa Rantai Kunci…';
+
+  @override
+  String get backupAutomaticFailed => 'Cadangan otomatis gagal diperbarui.';
+
+  @override
+  String get backupAutomaticExport => 'Simpan cadangan otomatis…';
+
+  @override
+  String get backupAutomaticLatest => 'Cadangan terakhir di perangkat ini';
+
+  @override
+  String get backupFolderLatest => 'Terakhir disimpan ke folder';
+
+  @override
+  String get backupTimeUnknown => 'Belum ada data';
+
+  @override
+  String get backupFolder => 'Folder cadangan tambahan';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti menyimpan 7 cadangan terenkripsi terbaru dari perangkat ini di folder pilihanmu pada perangkat atau di iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Pilih folder…';
+
+  @override
+  String get backupFolderChange => 'Ganti folder…';
+
+  @override
+  String get backupFolderRemove => 'Berhenti memakai folder ini';
+
+  @override
+  String get backupFolderError =>
+      'Folder ini tidak dapat digunakan. Periksa izin atau pilih folder lain.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Salinan lokal aman. Salinan tambahan gagal disimpan.';
+
+  @override
+  String get backupFolderLocal => 'Hanya di perangkat ini';
+
+  @override
+  String get backupAutomaticReadError => 'Gagal memuat pengaturan ini.';
+
+  @override
+  String get backupAutomaticError => 'Pilihanmu gagal disimpan. Coba lagi.';
+
+  @override
   String get backupIntro =>
       'Cadangan berisi entri jurnal, catatan suara, dan gambar. Kamu bisa membuat dan memeriksanya tanpa masuk ke akun.';
 

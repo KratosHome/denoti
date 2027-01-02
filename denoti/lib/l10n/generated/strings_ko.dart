@@ -614,6 +614,77 @@ class StringsKo extends Strings {
   String get backupTitle => '암호화된 백업';
 
   @override
+  String get backupAutomatic => '자동 백업';
+
+  @override
+  String get backupAutomaticHint =>
+      '마지막으로 변경한 지 5분 후에 Denoti가 이 기기에 별도의 백업을 저장해요.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      '수동 백업을 만들거나 확인하면 Denoti가 이 기기의 키체인에 키를 저장해요.';
+
+  @override
+  String get backupAutomaticActive => '앱 잠금을 해제하거나 앱을 다시 시작하면 백업이 자동으로 재개돼요.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      '키체인의 백업 키에 접근할 수 없어요. 수동 백업을 다시 확인해 주세요.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      '자동 백업이 꺼져 있습니다. 저장된 키를 삭제하려면 키체인 잠금을 해제하세요.';
+
+  @override
+  String get backupAutomaticKeyPending => '키체인 확인 중…';
+
+  @override
+  String get backupAutomaticFailed => '자동 백업을 업데이트하지 못했어요.';
+
+  @override
+  String get backupAutomaticExport => '자동 백업 저장…';
+
+  @override
+  String get backupAutomaticLatest => '이 기기의 마지막 백업';
+
+  @override
+  String get backupFolderLatest => '폴더에 마지막으로 저장한 시간';
+
+  @override
+  String get backupTimeUnknown => '아직 데이터가 없습니다';
+
+  @override
+  String get backupFolder => '추가 백업 폴더';
+
+  @override
+  String get backupFolderHint =>
+      '이 기기나 iCloud Drive에서 선택한 폴더에 이 기기의 암호화된 백업을 최근 7개까지 보관합니다.';
+
+  @override
+  String get backupFolderChoose => '폴더 선택…';
+
+  @override
+  String get backupFolderChange => '폴더 변경…';
+
+  @override
+  String get backupFolderRemove => '이 폴더 사용 중지';
+
+  @override
+  String get backupFolderError => '이 폴더를 사용할 수 없습니다. 권한을 확인하거나 다른 폴더를 선택하세요.';
+
+  @override
+  String get backupFolderWriteError => '로컬 사본은 안전합니다. 추가 사본을 저장하지 못했습니다.';
+
+  @override
+  String get backupFolderLocal => '이 기기에만';
+
+  @override
+  String get backupAutomaticReadError => '설정을 불러오지 못했어요.';
+
+  @override
+  String get backupAutomaticError => '설정을 저장하지 못했어요. 다시 시도하세요.';
+
+  @override
   String get backupIntro =>
       '백업에는 일기, 음성 메모와 그림이 포함돼요. 로그인하지 않고도 백업을 만들고 확인할 수 있어요.';
 

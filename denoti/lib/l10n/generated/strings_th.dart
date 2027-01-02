@@ -638,6 +638,80 @@ class StringsTh extends Strings {
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
 
   @override
+  String get backupAutomatic => 'สำรองข้อมูลอัตโนมัติ';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti จะบันทึกข้อมูลสำรองแยกไว้ในอุปกรณ์นี้ 5 นาทีหลังจากการเปลี่ยนแปลงล่าสุด';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'สร้างหรือตรวจสอบข้อมูลสำรองด้วยตนเองเพื่อให้ Denoti บันทึกกุญแจไว้ในพวงกุญแจของอุปกรณ์นี้';
+
+  @override
+  String get backupAutomaticActive =>
+      'การสำรองข้อมูลจะดำเนินต่อโดยอัตโนมัติเมื่อปลดล็อกหรือเปิดแอปใหม่';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'เข้าถึงกุญแจสำรองข้อมูลในพวงกุญแจไม่ได้ โปรดตรวจสอบข้อมูลสำรองที่สร้างด้วยตนเองอีกครั้ง';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'ปิดการสำรองข้อมูลอัตโนมัติแล้ว ปลดล็อคพวงกุญแจเพื่อลบกุญแจที่บันทึกไว้';
+
+  @override
+  String get backupAutomaticKeyPending => 'กำลังตรวจสอบพวงกุญแจ…';
+
+  @override
+  String get backupAutomaticFailed => 'อัปเดตข้อมูลสำรองอัตโนมัติไม่ได้';
+
+  @override
+  String get backupAutomaticExport => 'บันทึกข้อมูลสำรองอัตโนมัติ…';
+
+  @override
+  String get backupAutomaticLatest => 'ข้อมูลสำรองล่าสุดบนอุปกรณ์นี้';
+
+  @override
+  String get backupFolderLatest => 'บันทึกลงโฟลเดอร์ล่าสุด';
+
+  @override
+  String get backupTimeUnknown => 'ยังไม่มีข้อมูล';
+
+  @override
+  String get backupFolder => 'โฟลเดอร์สำรองข้อมูลเพิ่มเติม';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti จะเก็บข้อมูลสำรองที่เข้ารหัส 7 ชุดล่าสุดจากอุปกรณ์นี้ไว้ในโฟลเดอร์ที่เลือกบนอุปกรณ์หรือใน iCloud Drive';
+
+  @override
+  String get backupFolderChoose => 'เลือกโฟลเดอร์…';
+
+  @override
+  String get backupFolderChange => 'เปลี่ยนโฟลเดอร์…';
+
+  @override
+  String get backupFolderRemove => 'หยุดใช้โฟลเดอร์นี้';
+
+  @override
+  String get backupFolderError =>
+      'ใช้โฟลเดอร์นี้ไม่ได้ ตรวจสอบสิทธิ์หรือเลือกโฟลเดอร์อื่น';
+
+  @override
+  String get backupFolderWriteError =>
+      'สำเนาในเครื่องปลอดภัย แต่บันทึกสำเนาเพิ่มเติมไม่ได้';
+
+  @override
+  String get backupFolderLocal => 'เฉพาะบนอุปกรณ์นี้';
+
+  @override
+  String get backupAutomaticReadError => 'โหลดการตั้งค่านี้ไม่ได้';
+
+  @override
+  String get backupAutomaticError => 'บันทึกการตั้งค่าไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
   String get backupIntro =>
       'ข้อมูลสำรองประกอบด้วยบันทึกประจำวัน โน้ตเสียง และภาพวาด คุณสร้างและตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้';
 

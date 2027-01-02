@@ -639,6 +639,81 @@ class StringsBn extends Strings {
   String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';
 
   @override
+  String get backupAutomatic => 'স্বয়ংক্রিয় ব্যাকআপ';
+
+  @override
+  String get backupAutomaticHint =>
+      'শেষ পরিবর্তনের ৫ মিনিট পর Denoti এই ডিভাইসে একটি আলাদা ব্যাকআপ সংরক্ষণ করে।';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'নিজে একটি ব্যাকআপ তৈরি বা যাচাই করুন, যাতে Denoti এই ডিভাইসের কীচেইনে চাবিটি সংরক্ষণ করতে পারে।';
+
+  @override
+  String get backupAutomaticActive =>
+      'অ্যাপ আনলক করলে বা আবার চালু করলে ব্যাকআপ নিজে থেকেই আবার শুরু হবে।';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'কীচেইনে ব্যাকআপের চাবি অ্যাক্সেস করা যাচ্ছে না। নিজের তৈরি ব্যাকআপটি আবার যাচাই করুন।';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'স্বয়ংক্রিয় ব্যাকআপ বন্ধ আছে। সংরক্ষিত কী মুছতে কীচেইন আনলক করো।';
+
+  @override
+  String get backupAutomaticKeyPending => 'কীচেইন যাচাই করা হচ্ছে…';
+
+  @override
+  String get backupAutomaticFailed => 'স্বয়ংক্রিয় ব্যাকআপ আপডেট করা যায়নি।';
+
+  @override
+  String get backupAutomaticExport => 'স্বয়ংক্রিয় ব্যাকআপ সংরক্ষণ করুন…';
+
+  @override
+  String get backupAutomaticLatest => 'এই ডিভাইসে সর্বশেষ ব্যাকআপ';
+
+  @override
+  String get backupFolderLatest => 'ফোল্ডারে শেষবার সেভ';
+
+  @override
+  String get backupTimeUnknown => 'এখনও কোনো তথ্য নেই';
+
+  @override
+  String get backupFolder => 'অতিরিক্ত ব্যাকআপ ফোল্ডার';
+
+  @override
+  String get backupFolderHint =>
+      'এই ডিভাইসে বা iCloud Drive-এ বেছে নেওয়া ফোল্ডারে Denoti এই ডিভাইসের সর্বশেষ 7টি এনক্রিপ্ট করা ব্যাকআপ রাখে।';
+
+  @override
+  String get backupFolderChoose => 'ফোল্ডার বেছে নাও…';
+
+  @override
+  String get backupFolderChange => 'ফোল্ডার বদলাও…';
+
+  @override
+  String get backupFolderRemove => 'এই ফোল্ডার ব্যবহার বন্ধ করো';
+
+  @override
+  String get backupFolderError =>
+      'এই ফোল্ডার ব্যবহার করা যাচ্ছে না। অনুমতি পরীক্ষা করো বা অন্য ফোল্ডার বেছে নাও।';
+
+  @override
+  String get backupFolderWriteError =>
+      'স্থানীয় কপি নিরাপদ আছে। অতিরিক্ত কপি সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get backupFolderLocal => 'শুধু এই ডিভাইসে';
+
+  @override
+  String get backupAutomaticReadError => 'এই সেটিং লোড করা যায়নি।';
+
+  @override
+  String get backupAutomaticError =>
+      'আপনার পছন্দ সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get backupIntro =>
       'ব্যাকআপে আপনার ডায়েরির লেখা, ভয়েস নোট ও আঁকা ছবি থাকে। সাইন ইন না করেই ব্যাকআপ তৈরি ও যাচাই করতে পারেন।';
 

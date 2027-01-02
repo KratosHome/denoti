@@ -642,6 +642,82 @@ class StringsRu extends Strings {
   String get backupTitle => 'Зашифрованная копия';
 
   @override
+  String get backupAutomatic => 'Автоматические копии';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti сохраняет на этом устройстве отдельную копию через 5 минут после последнего изменения.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Создай или проверь копию вручную, чтобы Denoti сохранил ключ в связке ключей этого устройства.';
+
+  @override
+  String get backupAutomaticActive =>
+      'После разблокировки или перезапуска приложения копирование возобновится автоматически.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Нет доступа к ключу резервной копии в связке ключей. Ещё раз проверь копию, созданную вручную.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Автоматические копии отключены. Разблокируй Связку ключей, чтобы удалить сохранённый ключ.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Проверяем связку ключей…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Не удалось обновить автоматическую копию.';
+
+  @override
+  String get backupAutomaticExport => 'Сохранить автоматическую копию…';
+
+  @override
+  String get backupAutomaticLatest => 'Последняя автокопия на устройстве';
+
+  @override
+  String get backupFolderLatest => 'Последняя запись в папку';
+
+  @override
+  String get backupTimeUnknown => 'Пока нет данных';
+
+  @override
+  String get backupFolder => 'Дополнительная папка для копий';
+
+  @override
+  String get backupFolderHint =>
+      'В выбранной папке на устройстве или в iCloud Drive Denoti хранит 7 последних зашифрованных копий с этого устройства.';
+
+  @override
+  String get backupFolderChoose => 'Выбрать папку…';
+
+  @override
+  String get backupFolderChange => 'Изменить папку…';
+
+  @override
+  String get backupFolderRemove => 'Отключить папку';
+
+  @override
+  String get backupFolderError =>
+      'Не удаётся использовать папку. Проверь доступ или выбери другую.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Локальная копия сохранена. Не удалось записать дополнительную копию.';
+
+  @override
+  String get backupFolderLocal => 'Только на этом устройстве';
+
+  @override
+  String get backupAutomaticReadError => 'Не удалось загрузить настройку.';
+
+  @override
+  String get backupAutomaticError =>
+      'Не удалось сохранить выбор. Попробуй ещё раз.';
+
+  @override
   String get backupIntro =>
       'В копию входят записи дневника, голосовые записи и рисунки. Создать и проверить её можно без входа в аккаунт.';
 

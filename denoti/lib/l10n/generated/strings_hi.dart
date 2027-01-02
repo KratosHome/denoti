@@ -641,6 +641,81 @@ class StringsHi extends Strings {
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
 
   @override
+  String get backupAutomatic => 'अपने आप बैकअप';
+
+  @override
+  String get backupAutomaticHint =>
+      'आखिरी बदलाव के 5 मिनट बाद Denoti इस डिवाइस पर एक अलग बैकअप सेव करता है।';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'मैन्युअल बैकअप बनाएँ या उसकी जाँच करें, ताकि Denoti इस डिवाइस की कीचेन में कुंजी सेव कर सके।';
+
+  @override
+  String get backupAutomaticActive =>
+      'ऐप अनलॉक या रीस्टार्ट करने पर बैकअप अपने आप फिर से बनने लगेंगे।';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'कीचेन में बैकअप की कुंजी का ऐक्सेस नहीं मिल रहा है। मैन्युअल बैकअप की फिर से जाँच करें।';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'अपने आप बैकअप बनाना बंद है। सहेजी गई कुंजी हटाने के लिए कीचेन अनलॉक करें।';
+
+  @override
+  String get backupAutomaticKeyPending => 'कीचेन की जाँच हो रही है…';
+
+  @override
+  String get backupAutomaticFailed => 'अपने आप बना बैकअप अपडेट नहीं हो सका।';
+
+  @override
+  String get backupAutomaticExport => 'अपने आप बना बैकअप सेव करें…';
+
+  @override
+  String get backupAutomaticLatest => 'इस डिवाइस पर पिछला बैकअप';
+
+  @override
+  String get backupFolderLatest => 'फ़ोल्डर में आखिरी बार सेव किया गया';
+
+  @override
+  String get backupTimeUnknown => 'अभी कोई डेटा नहीं है';
+
+  @override
+  String get backupFolder => 'अतिरिक्त बैकअप फ़ोल्डर';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti इस डिवाइस के पिछले 7 एन्क्रिप्टेड बैकअप आपके चुने हुए फ़ोल्डर में रखता है। फ़ोल्डर इस डिवाइस पर या iCloud Drive में हो सकता है।';
+
+  @override
+  String get backupFolderChoose => 'फ़ोल्डर चुनें…';
+
+  @override
+  String get backupFolderChange => 'फ़ोल्डर बदलें…';
+
+  @override
+  String get backupFolderRemove => 'इस फ़ोल्डर का उपयोग बंद करें';
+
+  @override
+  String get backupFolderError =>
+      'इस फ़ोल्डर का उपयोग नहीं हो सकता। अनुमति जाँचें या दूसरा फ़ोल्डर चुनें।';
+
+  @override
+  String get backupFolderWriteError =>
+      'लोकल कॉपी सुरक्षित है। अतिरिक्त कॉपी सेव नहीं हो पाई।';
+
+  @override
+  String get backupFolderLocal => 'सिर्फ़ इस डिवाइस पर';
+
+  @override
+  String get backupAutomaticReadError => 'यह सेटिंग लोड नहीं हो सकी।';
+
+  @override
+  String get backupAutomaticError =>
+      'आपकी पसंद सेव नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
   String get backupIntro =>
       'बैकअप में आपकी डायरी की प्रविष्टियाँ, वॉइस नोट और चित्र शामिल हैं। आप साइन इन किए बिना बैकअप बना सकते हैं और उसकी जाँच कर सकते हैं।';
 

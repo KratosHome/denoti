@@ -7,10 +7,12 @@ import 'package:denoti/ui/alarm_session.dart';
 import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/journal_shell.dart';
 import 'package:denoti/ui/native_services.dart';
+import 'package:denoti/ui/protection.dart';
 import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'password_focus.dart';
@@ -21,6 +23,20 @@ const date = 1797671600000;
 Finder keyed(String id) => find.byKey(ValueKey(id));
 
 extension on WidgetTester {
+  void expectWholeWords(String text) {
+    final label = renderObject<RenderParagraph>(find.text(text));
+    for (final word in RegExp(r'\S+').allMatches(text)) {
+      final boxes = label.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      expect(
+        boxes.map((box) => box.top).toSet(),
+        hasLength(1),
+        reason: word[0],
+      );
+    }
+  }
+
   Future<void> choose(Finder item) async {
     await Scrollable.ensureVisible(element(item), alignment: .5);
     await pumpAndSettle();
@@ -71,17 +87,858 @@ void main() {
   );
   late List<MethodCall> calls;
   late Future<Object?> Function(MethodCall) handle;
+  late bool requested;
+  int? automaticStamp;
+  late Future<bool> Function() readPreference;
+  late Future<bool> Function(bool) writePreference;
+  late Future<int?> Function() resume;
+  late Future<Object?> Function(String) folderRequest;
+  late List<String> folderCalls;
+  late List<int> deadlines;
+  late int resumes;
   setUp(() {
     calls = [];
+    requested = false;
+    automaticStamp = null;
+    readPreference = () async => requested;
+    writePreference = (value) async => requested = value;
+    resume = () async => null;
+    folderRequest = (_) async => null;
+    folderCalls = [];
+    deadlines = [];
+    resumes = 0;
     handle = (call) async => call.method == 'lastModified' ? null : date;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method.endsWith('Folder')) {
+        expectSync(call.arguments, isNull);
+        folderCalls.add(call.method);
+        return folderRequest(call.method);
+      }
+      if (call.method == 'lastAutomaticModified') {
+        expectSync(call.arguments, isNull);
+        return automaticStamp;
+      }
+      if (call.method == 'getAutomaticBackupRequested') {
+        expectSync(call.arguments, isNull);
+        return readPreference();
+      }
+      if (call.method == 'setAutomaticBackupRequested') {
+        return writePreference(call.arguments as bool);
+      }
+      if (call.method == 'resumeAutomaticSession') {
+        expectSync(call.arguments, isNull);
+        resumes++;
+        return resume();
+      }
+      if (call.method == 'scheduleAutomaticBackup') {
+        deadlines.add(call.arguments as int);
+        return null;
+      }
       calls.add(call);
       return handle(call);
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   });
+
+  final automatic = keyed('backup-automatic');
+  Switch preference(WidgetTester t) => t.widget<Switch>(automatic);
+
+  testWidgets(
+    'Automatic backup preference survives reopening without touching the archive',
+    (t) async {
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      expect(preference(t).value, isFalse);
+      for (final value in [true, false]) {
+        await t.choose(automatic);
+        expect(preference(t).value, value);
+        expect(requested, value);
+        final semantics = t.getSemantics(automatic);
+        expect(semantics, isSemantics(hasTapAction: true, isToggled: value));
+        expect(semantics.label, contains(s.backupAutomatic));
+        expect(semantics.label, contains(s.backupAutomaticHint));
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await t.choose(keyed('storage-backup'));
+        expect(preference(t).value, value);
+        expect(find.text(s.backupAutomaticHint), findsOneWidget);
+        expect(find.text(s.backupSuccess), findsNothing);
+      }
+      expect(calls.map((c) => c.method), List.filled(3, 'lastModified'));
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'Automatic backup label stays readable when resizing with large text',
+    (t) async {
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in [const Size(320, 568), const Size(980, 720)]) {
+        t.view.physicalSize = size;
+        await t.pumpAndSettle();
+        await t.ensureVisible(automatic);
+        await t.pumpAndSettle();
+        t.expectWholeWords(s.backupAutomatic);
+        expect(automatic.hitTestable(), findsOneWidget);
+        final previous = preference(t).value;
+        await t.choose(find.text(s.backupAutomatic));
+        expect(preference(t).value, !previous);
+        expect(t.takeException(), isNull);
+      }
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('A preference read failure still allows both exports and retry', (
+    t,
+  ) async {
+    automaticStamp = date + 1000;
+    handle = (call) async =>
+        call.method == 'lastModified' ? date : 'copy.denoti';
+    readPreference = () async => throw PlatformException(code: 'unavailable');
+    final s = await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupAutomaticReadError), findsOneWidget);
+    expect(automatic, findsNothing);
+    await t.choose(find.text(s.backupExport));
+    expect(find.text(s.backupExportSuccess), findsOneWidget);
+    await t.choose(find.text(s.backupAutomaticExport));
+    expect(find.text(s.backupExportSuccess), findsOneWidget);
+    readPreference = () async => true;
+    await t.choose(find.text(s.retry));
+    expect(preference(t).value, isTrue);
+    expect(find.text(s.backupAutomaticReadError), findsNothing);
+    expect(calls.map((c) => c.method), [
+      'lastModified',
+      'export',
+      'exportAutomatic',
+    ]);
+  });
+
+  testWidgets(
+    'Automatic backup write is exclusive and a failure keeps the saved choice',
+    (t) async {
+      final pending = Completer<bool>();
+      var writes = 0;
+      requested = true;
+      writePreference = (value) {
+        writes++;
+        expect(value, isFalse);
+        return pending.future;
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      await t.ensureVisible(automatic);
+      await t.pumpAndSettle();
+      await t.tap(automatic);
+      await t.pump();
+      expect(preference(t).onChanged, isNull);
+      await t.tap(automatic);
+      expect(writes, 1);
+      pending.completeError(
+        PlatformException(code: 'unavailable', message: 'private'),
+      );
+      await t.pumpAndSettle();
+      expect(preference(t).value, isTrue);
+      expect(find.text(s.backupAutomaticError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      writePreference = (value) async => requested = value;
+      await t.choose(automatic);
+      expect(preference(t).value, isFalse);
+      expect(find.text(s.backupAutomaticError), findsNothing);
+      expect(calls.single.method, 'lastModified');
+    },
+  );
+
+  final day = DateTime(2027, 1, 2);
+  const delay = Duration(minutes: 5);
+  Iterable<MethodCall> writes() =>
+      calls.where((c) => c.method == 'createAutomatic');
+
+  Future<Strings> startAutomatic(
+    WidgetTester t,
+    JournalStore store, {
+    bool create = false,
+  }) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    handle = (call) async {
+      if (call.method == 'lastModified' && create) return null;
+      if (call.method == 'createAutomatic') return automaticStamp = date + 1000;
+      if (call.method == 'exportAutomatic') return 'test.denoti';
+      if (call.method == 'create' || call.method == 'verify') {
+        return {'modified': date, 'keySaved': true};
+      }
+      return date;
+    };
+    final s = await t.openStorage(journal: store, size: passwordWindow);
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupAutomaticUnlock), findsOneWidget);
+    await t.fill(passphrase, repeat: create ? passphrase : null);
+    await t.choose(keyed('protection-backup-submit'));
+    expect(calls.last.method, create ? 'create' : 'verify');
+    expect(calls.last.arguments, {
+      'password': passphrase,
+      if (create) 'expected': null,
+      'automatic': true,
+    });
+    expect(find.text(s.backupAutomaticActive), findsOneWidget);
+    return s;
+  }
+
+  final chooseFolder = keyed('backup-folder-choose');
+  final removeFolder = keyed('backup-folder-remove');
+  final retryFolder = keyed('backup-folder-retry');
+  const getFolder = 'getAutomaticBackupFolder';
+  const pickFolder = 'chooseAutomaticBackupFolder';
+  const clearFolder = 'removeAutomaticBackupFolder';
+  const saveFolder = 'saveAutomaticBackupToFolder';
+
+  void expectTime(Strings s, String location, int? stamp) {
+    final time = keyed('backup-$location-time');
+    final label = location == 'device'
+        ? s.backupAutomaticLatest
+        : s.backupFolderLatest;
+    final value = stamp == null
+        ? s.backupTimeUnknown
+        : DateFormat.yMMMd(s.localeName)
+              .add_Hm()
+              .format(DateTime.fromMillisecondsSinceEpoch(stamp));
+    expect(
+      find.descendant(of: time, matching: find.text(label)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: time, matching: find.text(value)),
+      findsOneWidget,
+    );
+  }
+
+  testWidgets(
+    'Folder selection is optional and survives cancellation and reopening',
+    (t) async {
+      String? selected;
+      String? choice = 'Мої копії';
+      folderRequest = (method) async {
+        if (method == pickFolder) {
+          if (choice == null) return null;
+          selected = choice;
+        }
+        if (method == clearFolder) {
+          selected = null;
+          return true;
+        }
+        return selected == null
+            ? null
+            : {
+                'name': selected,
+                'pending': false,
+                if (selected == 'Мої копії') 'lastSavedAt': date,
+              };
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      expect(folderCalls, isEmpty);
+      expect(chooseFolder, findsNothing);
+      await t.choose(automatic);
+      expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expectTime(s, 'device', null);
+      expect(find.text(s.backupFolderLatest), findsNothing);
+      expect(find.text(s.backupFolderHint), findsOneWidget);
+      expect(s.backupFolderHint, contains('7'));
+      await t.choose(chooseFolder);
+      expect(find.text('Мої копії'), findsOneWidget);
+      expect(find.text(s.backupFolderChange), findsOneWidget);
+      choice = null;
+      await t.choose(chooseFolder);
+      expect(find.text('Мої копії'), findsOneWidget);
+      expectTime(s, 'folder', date);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      expect(find.text('Мої копії'), findsOneWidget);
+      expectTime(s, 'folder', date);
+      choice = 'Щоденник';
+      await t.choose(chooseFolder);
+      expect(find.text('Щоденник'), findsOneWidget);
+      expectTime(s, 'folder', null);
+      await t.choose(removeFolder);
+      expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expect(find.text(s.backupFolderLatest), findsNothing);
+      expect(removeFolder, findsNothing);
+      expect(folderCalls, [
+        getFolder,
+        pickFolder,
+        pickFolder,
+        getFolder,
+        pickFolder,
+        clearFolder,
+      ]);
+      expect(writes(), isEmpty);
+      expect(preference(t).value, isTrue);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'Folder delivery retries the verified copy without another journal write',
+    (t) async {
+      final store = JournalStore.memory();
+      var offline = true;
+      const earlier = date - 3600000;
+      const delivered = date + 7200000;
+      automaticStamp = earlier;
+      folderRequest = (method) async => {
+        'name': 'Архів',
+        'pending': method == saveFolder && offline,
+        'lastSavedAt': offline ? earlier : delivered,
+      };
+      final s = await startAutomatic(t, store);
+      expectTime(s, 'device', earlier);
+      expectTime(s, 'folder', earlier);
+      for (final location in ['device', 'folder']) {
+        final indicator = keyed('backup-$location-time');
+        final label = location == 'device'
+            ? s.backupAutomaticLatest
+            : s.backupFolderLatest;
+        final labelPosition = t.getTopLeft(find.text(label));
+        final timePosition = t.getTopLeft(
+          find.descendant(of: indicator, matching: find.byType(Text)).last,
+        );
+        if (passwordWindow.width < 500) {
+          expect(timePosition.dy, greaterThan(labelPosition.dy));
+        } else {
+          expect(timePosition.dy, labelPosition.dy);
+        }
+      }
+      store.save(day, (mood: 3, note: 'Committed'));
+      await t.pump();
+      await t.pump(delay);
+      await t.pumpAndSettle();
+      expect(writes(), hasLength(1));
+      expect(folderCalls.last, saveFolder);
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', earlier);
+      expect(find.text(s.backupFolderWriteError), findsOneWidget);
+      expect(find.text(s.backupAutomaticFailed), findsNothing);
+      expect(find.text(s.backupAutomaticExport), findsOneWidget);
+      offline = false;
+      await t.choose(retryFolder);
+      expect(folderCalls.where((m) => m == saveFolder), hasLength(2));
+      expect(writes(), hasLength(1));
+      expect(find.text(s.backupFolderWriteError), findsNothing);
+      expect(find.text('Архів'), findsOneWidget);
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', delivered);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', delivered);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Folder errors keep the last choice and redact native paths', (
+    t,
+  ) async {
+    folderRequest = (method) async {
+      if (method != getFolder) {
+        throw PlatformException(
+          code: 'unavailable',
+          message: '/private/location',
+        );
+      }
+      return {'name': 'Архів', 'pending': false};
+    };
+    final s = await t.openStorage(size: passwordWindow);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    await t.fill(passphrase);
+    await t.choose(chooseFolder);
+    expect(find.text(s.backupFolderError), findsOneWidget);
+    expect(find.text('Архів'), findsOneWidget);
+    expect(find.textContaining('private'), findsNothing);
+    expect(find.text(passphrase), findsNothing);
+    await t.choose(retryFolder);
+    expect(find.text(s.backupFolderError), findsNothing);
+    await t.choose(removeFolder);
+    expect(find.text('Архів'), findsOneWidget);
+    expect(find.text(s.backupFolderError), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A pending folder write can be detached after a cold start', (
+    t,
+  ) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    resume = () async => 0;
+    final pending = Completer<Object?>();
+    folderRequest = (method) async {
+      if (method == saveFolder) return pending.future;
+      if (method == clearFolder) return true;
+      return {'name': 'Архів', 'pending': true};
+    };
+    final s = await t.openStorage(size: passwordWindow);
+    expect(folderCalls, [getFolder, saveFolder]);
+    await t.tap(keyed('storage-backup'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(find.text('Архів'), findsOneWidget);
+    await t.ensureVisible(removeFolder);
+    await t.pump();
+    await t.tap(removeFolder);
+    await t.pump();
+    expect(folderCalls.last, clearFolder);
+    pending.complete({'name': 'Архів', 'pending': false, 'lastSavedAt': date});
+    await t.pumpAndSettle();
+    expect(find.text(s.backupFolderLocal), findsOneWidget);
+    expect(find.text(s.backupFolderLatest), findsNothing);
+    expect(writes(), isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A late folder delivery cannot restore a removed selection', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    final pending = Completer<Object?>();
+    folderRequest = (method) async {
+      if (method == saveFolder) return pending.future;
+      if (method == clearFolder) return true;
+      return {'name': 'Архів', 'pending': false};
+    };
+    final s = await startAutomatic(t, store);
+    store.save(day, (mood: 4, note: 'Latest'));
+    await t.pump();
+    await t.pump(delay);
+    await t.pump();
+    await t.ensureVisible(removeFolder);
+    await t.pump();
+    await t.tap(removeFolder);
+    await t.pump();
+    expect(folderCalls.last, clearFolder);
+    pending.complete({'name': 'Архів', 'pending': true});
+    await t.pumpAndSettle();
+    expect(find.text(s.backupFolderLocal), findsOneWidget);
+    expect(find.text(s.backupFolderWriteError), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A long folder name wraps when resizing with large text', (
+    t,
+  ) async {
+    final longName = 'Щоденник-' * 18;
+    automaticStamp = date;
+    folderRequest = (_) async => {
+      'name': longName,
+      'pending': false,
+      'lastSavedAt': date,
+    };
+    final s = await t.openStorage(size: passwordWindow);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final size in [const Size(320, 568), const Size(980, 720)]) {
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      expect(find.text(longName), findsOneWidget);
+      expectTime(s, 'device', date);
+      expectTime(s, 'folder', date);
+      await t.ensureVisible(chooseFolder);
+      await t.pumpAndSettle();
+      expect(chooseFolder.hitTestable(), findsOneWidget);
+      expect(find.text(s.backupFolderRemove), findsOneWidget);
+      expect(t.takeException(), isNull);
+    }
+    await t.pumpWidget(const SizedBox.shrink());
+  }, variant: passwordPlatforms);
+
+  testWidgets(
+    'Keychain resumes on cold start without opening settings or sending a password',
+    (t) async {
+      final store = JournalStore.memory()..markStarted();
+      addTearDown(store.close);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      requested = true;
+      resume = () async => 0;
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      expect(resumes, 1);
+      await t.pump(delay);
+      expect(calls, isEmpty);
+      store.save(day, (mood: 4, note: 'After startup'));
+      await t.pump();
+      expect(deadlines.single, greaterThan(0));
+      await t.pump(delay);
+      expect(calls.single.method, 'createAutomatic');
+      expect(calls.single.arguments, isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Restart preserves the remaining time without a full new delay', (
+    t,
+  ) async {
+    final store = JournalStore.memory()..markStarted();
+    addTearDown(store.close);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    resume = () async =>
+        DateTime.now().add(const Duration(minutes: 2)).millisecondsSinceEpoch;
+    await t.pumpWidget(Denoti(store: store));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(minutes: 1));
+    expect(writes(), isEmpty);
+    await t.pump(const Duration(seconds: 61));
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A pending backup survives a restart and waits for unlock', (
+    t,
+  ) async {
+    final store = JournalStore.memory()..markStarted();
+    await startAutomatic(t, store);
+    store.save(day, (mood: null, note: 'Before restart'));
+    await t.pump();
+    expect(deadlines.single, greaterThan(0));
+    await t.pumpWidget(const SizedBox.shrink());
+    resumes = 0;
+    calls.clear();
+    resume = () async => 1;
+    const protection = MethodChannel('test.backup.unlock');
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      protection,
+      (call) async => {
+        'accepted': true,
+        'enabled': true,
+        'biometric': false,
+        'delay': 0,
+        'kind': 'none',
+        'retryAfter': 0,
+      },
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(protection, null));
+    await t.pumpWidget(Denoti(store: store, protectionChannel: protection));
+    await t.pumpAndSettle();
+    final access = ProtectionScope.of(t.element(find.byType(Scaffold).first));
+    expect(access.locked, isTrue);
+    expect(resumes, 0);
+    expect(writes(), isEmpty);
+    expect(await access.run('unlock'), isNull);
+    await t.pumpAndSettle();
+    expect(resumes, 1);
+    expect(writes(), hasLength(1));
+    expect(
+      calls.any((c) => c.method == 'verify' || c.method == 'create'),
+      isFalse,
+    );
+    resume = () async => 0;
+    access.lock();
+    await t.pumpAndSettle();
+    expect(calls.last.method, 'endAutomaticSession');
+    expect(await access.run('unlock'), isNull);
+    await t.pumpAndSettle();
+    expect(resumes, 2);
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('An edit during Keychain lookup restarts an overdue deadline', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    final pending = Completer<int>();
+    resume = () => pending.future;
+    final s = await t.openStorage(journal: store);
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupAutomaticKeyPending), findsOneWidget);
+    store.save(day, (mood: 4, note: 'Newer edit'));
+    await t.pump();
+    pending.complete(1);
+    await t.pumpAndSettle();
+    expect(find.text(s.backupAutomaticActive), findsOneWidget);
+    await t.pump(const Duration(minutes: 4));
+    expect(writes(), isEmpty);
+    await t.pump(const Duration(minutes: 1));
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Disabling while Keychain is loading ignores a late session', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    final pending = Completer<int>();
+    resume = () => pending.future;
+    final s = await t.openStorage(journal: store);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    expect(calls.last.method, 'endAutomaticSession');
+    pending.complete(1);
+    await t.pumpAndSettle();
+    store.save(day, (mood: 4, note: 'Disabled'));
+    await t.pump();
+    await t.pump(delay);
+    expect(writes(), isEmpty);
+    expect(find.text(s.backupAutomaticActive), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Keychain failures keep manual verification available and never display secrets',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      requested = true;
+      resume = () async =>
+          throw PlatformException(code: 'keychain', message: 'private');
+      var saved = false;
+      handle = (call) async => call.method == 'verify'
+          ? {'modified': date, 'keySaved': saved}
+          : date;
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      expect(find.text(s.backupAutomaticKeyError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      for (final value in [false, true]) {
+        saved = value;
+        await t.fill(passphrase);
+        await t.choose(keyed('protection-backup-submit'));
+        expect(find.text(s.backupSuccess), findsOneWidget);
+        expect(
+          find.text(s.backupAutomaticKeyError),
+          saved ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text(s.backupAutomaticActive),
+          saved ? findsOneWidget : findsNothing,
+        );
+      }
+      writePreference = (value) async {
+        requested = value;
+        throw PlatformException(code: 'keyRemoval', message: 'private');
+      };
+      await t.choose(automatic);
+      expect(preference(t).value, isFalse);
+      expect(find.text(s.backupAutomaticKeyRemovalError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.text(s.backupAutomaticKeyRemovalError), findsNothing);
+      expect(resumes, 1);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Five quiet minutes after the last committed edit save one separate backup',
+    (t) async {
+      final store = JournalStore.memory();
+      final s = await startAutomatic(t, store, create: true);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.pump(delay);
+      expect(writes(), isEmpty);
+      store.save(day, (mood: 4, note: 'First'));
+      await t.pump();
+      await t.pump(const Duration(minutes: 4));
+      store.writeDraft(
+        day,
+        const DaySnapshot(entry: (mood: null, note: 'Draft')),
+      );
+      await t.pump();
+      await t.pump(const Duration(minutes: 4));
+      store.setThemeKey('porcelain');
+      await t.pump();
+      await t.pump(const Duration(seconds: 59));
+      expect(writes(), isEmpty);
+      await t.pump(const Duration(seconds: 1));
+      await t.pumpAndSettle();
+      expect(writes().single.arguments, isNull);
+      await t.pump(delay * 2);
+      expect(writes(), hasLength(1));
+      await t.choose(keyed('storage-backup'));
+      expect(find.textContaining(s.backupAutomaticLatest), findsOneWidget);
+      await t.choose(find.text(s.backupAutomaticExport));
+      expect(calls.last.method, 'exportAutomatic');
+      expect(calls.last.arguments, {'expected': date + 1000});
+      expect(find.text(s.backupExportSuccess), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'Disabling automatic backups cancels the timer and requires a new verification',
+    (t) async {
+      final store = JournalStore.memory();
+      final s = await startAutomatic(t, store);
+      store.save(day, (mood: 4, note: 'First'));
+      await t.pump();
+      await t.choose(automatic);
+      expect(calls.last.method, 'endAutomaticSession');
+      await t.choose(automatic);
+      expect(find.text(s.backupAutomaticUnlock), findsOneWidget);
+      store.save(day, (mood: 4, note: 'Second'));
+      await t.pump();
+      await t.pump(delay * 2);
+      expect(writes(), isEmpty);
+    },
+  );
+
+  testWidgets('Locking the journal ends the session before the timer fires', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    await startAutomatic(t, store);
+    store.save(day, (mood: 3, note: 'Locked'));
+    await t.pump();
+    ProtectionScope.of(t.element(automatic))
+      ..enabled = true
+      ..lock();
+    await t.pump();
+    expect(calls.where((c) => c.method == 'endAutomaticSession'), hasLength(1));
+    await t.pump(delay);
+    expect(writes(), isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A stale session waits for verification before retrying', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    final s = await startAutomatic(t, store);
+    handle = (call) async {
+      if (call.method == 'createAutomatic' && writes().length == 1) {
+        throw PlatformException(code: 'stale');
+      }
+      if (call.method == 'verify') return {'modified': date, 'keySaved': true};
+      return date + 1000;
+    };
+    store.save(day, (mood: null, note: 'Saved'));
+    await t.pump();
+    await t.pump(delay);
+    await t.pumpAndSettle();
+    expect(find.text(s.backupAutomaticUnlock), findsOneWidget);
+    expect(calls.last.method, 'endAutomaticSession');
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    await t.fill(passphrase);
+    await t.choose(keyed('protection-backup-submit'));
+    expect(writes(), hasLength(2));
+    expect(find.text(s.backupAutomaticActive), findsOneWidget);
+    expect(find.text(s.backupAutomaticExport), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A later edit retries a failed write after a new quiet period', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    final s = await startAutomatic(t, store);
+    handle = (call) async => throw PlatformException(code: 'unavailable');
+    store.save(day, (mood: 4, note: 'First'));
+    await t.pump();
+    await t.pump(delay);
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    handle = (call) async => date + 1000;
+    store.save(day, (mood: 4, note: 'Second'));
+    await t.pump();
+    await t.pump(delay);
+    await t.pumpAndSettle();
+    expect(writes(), hasLength(2));
+    expect(find.text(s.backupAutomaticFailed), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('An edit during a backup schedules another without overlapping', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    await startAutomatic(t, store);
+    final pending = Completer<int>();
+    handle = (call) async =>
+        writes().length == 1 ? pending.future : date + 2000;
+    store.save(day, (mood: 4, note: 'First'));
+    await t.pump();
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    store.save(day, (mood: 4, note: 'Second'));
+    await t.pump();
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    pending.complete(date + 1000);
+    await t.pumpAndSettle();
+    expect(writes(), hasLength(2));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'A failed automatic backup retains the previous export and permits retry',
+    (t) async {
+      final store = JournalStore.memory();
+      automaticStamp = date - 3600000;
+      final s = await startAutomatic(t, store);
+      handle = (call) async =>
+          throw PlatformException(code: 'unavailable', message: 'private');
+      store.save(day, (mood: null, note: 'Saved'));
+      await t.pump();
+      await t.pump(delay);
+      await t.pumpAndSettle();
+      expect(find.text(s.backupAutomaticFailed), findsOneWidget);
+      expectTime(s, 'device', date - 3600000);
+      expect(find.text(s.backupAutomaticExport), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      handle = (call) async => date + 1000;
+      await t.choose(find.text(s.retry));
+      expect(writes(), hasLength(2));
+      expect(find.text(s.backupAutomaticFailed), findsNothing);
+      expectTime(s, 'device', date + 1000);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Overdue backup waits for the foreground without losing the edit',
+    (t) async {
+      final store = JournalStore.memory();
+      await startAutomatic(t, store);
+      store.save(day, (mood: null, note: 'Saved'));
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump(delay);
+      expect(writes(), isEmpty);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(writes(), hasLength(1));
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
 
   for (final replace in [false, true]) {
     testWidgets(
@@ -144,13 +1001,7 @@ void main() {
     for (final scale in [1.0, 2.0]) {
       t.platformDispatcher.textScaleFactorTestValue = scale;
       await t.pumpAndSettle();
-      final heading = t.renderObject<RenderParagraph>(find.text(s.backupTitle));
-      for (final word in RegExp(r'\S+').allMatches(s.backupTitle)) {
-        final boxes = heading.getBoxesForSelection(
-          TextSelection(baseOffset: word.start, extentOffset: word.end),
-        );
-        expect(boxes.map((box) => box.top).toSet(), hasLength(1));
-      }
+      t.expectWholeWords(s.backupTitle);
       expect(t.takeException(), isNull);
     }
   }, variant: passwordPlatforms);

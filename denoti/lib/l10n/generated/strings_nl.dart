@@ -648,6 +648,83 @@ class StringsNl extends Strings {
   String get backupTitle => 'Versleutelde back-up';
 
   @override
+  String get backupAutomatic => 'Automatische back-ups';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti bewaart op dit apparaat 5 minuten na de laatste wijziging een aparte back-up.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Maak of controleer een handmatige back-up zodat Denoti de sleutel in de sleutelhanger van dit apparaat kan bewaren.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Back-ups worden automatisch hervat als je de app ontgrendelt of opnieuw start.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Geen toegang tot de back-upsleutel in de sleutelhanger. Controleer de handmatige back-up opnieuw.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatische reservekopieën zijn uitgeschakeld. Ontgrendel de sleutelhanger om de bewaarde sleutel te verwijderen.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Sleutelhanger controleren…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'De automatische back-up kon niet worden bijgewerkt.';
+
+  @override
+  String get backupAutomaticExport => 'Automatische back-up opslaan…';
+
+  @override
+  String get backupAutomaticLatest => 'Laatste back-up op dit apparaat';
+
+  @override
+  String get backupFolderLatest => 'Laatst opgeslagen in de map';
+
+  @override
+  String get backupTimeUnknown => 'Nog geen gegevens';
+
+  @override
+  String get backupFolder => 'Extra map voor reservekopieën';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti bewaart de laatste 7 versleutelde reservekopieën van dit apparaat in de gekozen map op het apparaat of in iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Kies map…';
+
+  @override
+  String get backupFolderChange => 'Wijzig map…';
+
+  @override
+  String get backupFolderRemove => 'Deze map niet meer gebruiken';
+
+  @override
+  String get backupFolderError =>
+      'Geen toegang tot deze map. Controleer de rechten of kies een andere map.';
+
+  @override
+  String get backupFolderWriteError =>
+      'De lokale kopie is veilig. De extra kopie kon niet worden bewaard.';
+
+  @override
+  String get backupFolderLocal => 'Alleen op dit apparaat';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Deze voorkeur kon niet worden geladen.';
+
+  @override
+  String get backupAutomaticError =>
+      'Je voorkeur kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
   String get backupIntro =>
       'De back-up bevat je dagboekberichten, spraaknotities en tekeningen. Je kunt de back-up maken en controleren zonder in te loggen.';
 

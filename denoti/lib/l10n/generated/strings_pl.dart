@@ -645,6 +645,83 @@ class StringsPl extends Strings {
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';
 
   @override
+  String get backupAutomatic => 'Automatyczne kopie zapasowe';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti zapisuje na tym urządzeniu osobną kopię 5 minut po ostatniej zmianie.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Utwórz lub sprawdź ręczną kopię zapasową, aby Denoti mogło zapisać klucz w pęku kluczy tego urządzenia.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Po odblokowaniu lub ponownym uruchomieniu aplikacji tworzenie kopii zostanie automatycznie wznowione.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Brak dostępu do klucza kopii zapasowej w pęku kluczy. Sprawdź ponownie ręczną kopię zapasową.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Kopie automatyczne są wyłączone. Odblokuj pęk kluczy, aby usunąć zapisany klucz.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Sprawdzanie pęku kluczy…';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Nie udało się zaktualizować automatycznej kopii.';
+
+  @override
+  String get backupAutomaticExport => 'Zapisz automatyczną kopię…';
+
+  @override
+  String get backupAutomaticLatest => 'Ostatnia kopia na tym urządzeniu';
+
+  @override
+  String get backupFolderLatest => 'Ostatni zapis w folderze';
+
+  @override
+  String get backupTimeUnknown => 'Brak danych';
+
+  @override
+  String get backupFolder => 'Dodatkowy folder kopii zapasowych';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti przechowuje 7 ostatnich zaszyfrowanych kopii zapasowych z tego urządzenia w wybranym folderze lokalnym lub w iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Wybierz folder…';
+
+  @override
+  String get backupFolderChange => 'Zmień folder…';
+
+  @override
+  String get backupFolderRemove => 'Przestań używać folderu';
+
+  @override
+  String get backupFolderError =>
+      'Nie można użyć tego folderu. Sprawdź uprawnienia lub wybierz inny.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Kopia lokalna jest bezpieczna. Nie udało się zapisać dodatkowej kopii.';
+
+  @override
+  String get backupFolderLocal => 'Tylko na tym urządzeniu';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Nie udało się wczytać tego ustawienia.';
+
+  @override
+  String get backupAutomaticError =>
+      'Nie udało się zapisać wyboru. Spróbuj ponownie.';
+
+  @override
   String get backupIntro =>
       'Kopia zapasowa zawiera wpisy w dzienniku, nagrania głosowe i rysunki. Możesz ją utworzyć i sprawdzić bez logowania.';
 

@@ -645,6 +645,81 @@ class StringsVi extends Strings {
   String get backupTitle => 'Bản sao lưu được mã hóa';
 
   @override
+  String get backupAutomatic => 'Sao lưu tự động';
+
+  @override
+  String get backupAutomaticHint =>
+      'Denoti lưu một bản sao lưu riêng trên thiết bị này 5 phút sau lần thay đổi cuối cùng.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Tạo hoặc xác minh bản sao lưu thủ công để Denoti lưu khóa vào Chuỗi khóa của thiết bị này.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Quá trình sao lưu sẽ tự động tiếp tục khi bạn mở khóa hoặc khởi động lại ứng dụng.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Không thể truy cập khóa sao lưu trong Chuỗi khóa. Hãy xác minh lại bản sao lưu thủ công.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Đã tắt sao lưu tự động. Hãy mở khóa Chuỗi khóa để xóa khóa đã lưu.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Đang kiểm tra Chuỗi khóa…';
+
+  @override
+  String get backupAutomaticFailed => 'Không thể cập nhật bản sao lưu tự động.';
+
+  @override
+  String get backupAutomaticExport => 'Lưu bản sao lưu tự động…';
+
+  @override
+  String get backupAutomaticLatest => 'Bản sao lưu gần nhất trên thiết bị này';
+
+  @override
+  String get backupFolderLatest => 'Lần lưu gần nhất vào thư mục';
+
+  @override
+  String get backupTimeUnknown => 'Chưa có dữ liệu';
+
+  @override
+  String get backupFolder => 'Thư mục sao lưu bổ sung';
+
+  @override
+  String get backupFolderHint =>
+      'Denoti giữ 7 bản sao lưu đã mã hóa gần nhất từ thiết bị này trong thư mục bạn chọn trên thiết bị hoặc trong iCloud Drive.';
+
+  @override
+  String get backupFolderChoose => 'Chọn thư mục…';
+
+  @override
+  String get backupFolderChange => 'Đổi thư mục…';
+
+  @override
+  String get backupFolderRemove => 'Ngừng dùng thư mục này';
+
+  @override
+  String get backupFolderError =>
+      'Không thể dùng thư mục này. Hãy kiểm tra quyền truy cập hoặc chọn thư mục khác.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Bản sao cục bộ vẫn an toàn. Không thể lưu bản sao bổ sung.';
+
+  @override
+  String get backupFolderLocal => 'Chỉ trên thiết bị này';
+
+  @override
+  String get backupAutomaticReadError => 'Không thể tải tùy chọn này.';
+
+  @override
+  String get backupAutomaticError =>
+      'Không thể lưu lựa chọn của bạn. Hãy thử lại.';
+
+  @override
   String get backupIntro =>
       'Bản sao lưu gồm các mục nhật ký, ghi chú thoại và hình vẽ. Bạn có thể tạo và kiểm tra bản sao lưu mà không cần đăng nhập.';
 

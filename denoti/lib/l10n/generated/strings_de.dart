@@ -653,7 +653,25 @@ class StringsDe extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Diese Einstellung wird nur auf diesem Gerät gespeichert. Erstelle Backups vorerst manuell.';
+      'Denoti speichert auf diesem Gerät 5 Minuten nach der letzten Änderung ein separates Backup.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Erstelle oder prüfe ein manuelles Backup. Damit aktivierst du automatische Backups, bis die App gesperrt oder neu gestartet wird.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Automatische Backups sind aktiv, bis die App gesperrt oder neu gestartet wird.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Das automatische Backup konnte nicht aktualisiert werden.';
+
+  @override
+  String get backupAutomaticExport => 'Automatisches Backup speichern…';
+
+  @override
+  String get backupAutomaticLatest => 'Letztes automatisches Backup';
 
   @override
   String get backupAutomaticReadError =>

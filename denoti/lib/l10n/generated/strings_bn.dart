@@ -643,7 +643,24 @@ class StringsBn extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'এই সেটিং শুধু এই ডিভাইসে সংরক্ষিত থাকে। আপাতত নিজে ব্যাকআপ তৈরি করুন।';
+      'শেষ পরিবর্তনের ৫ মিনিট পর Denoti এই ডিভাইসে একটি আলাদা ব্যাকআপ সংরক্ষণ করে।';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'নিজে একটি ব্যাকআপ তৈরি বা যাচাই করুন। অ্যাপ লক হওয়া বা আবার চালু হওয়া পর্যন্ত স্বয়ংক্রিয় ব্যাকআপ চালু থাকবে।';
+
+  @override
+  String get backupAutomaticActive =>
+      'অ্যাপ লক হওয়া বা আবার চালু হওয়া পর্যন্ত স্বয়ংক্রিয় ব্যাকআপ চালু থাকবে।';
+
+  @override
+  String get backupAutomaticFailed => 'স্বয়ংক্রিয় ব্যাকআপ আপডেট করা যায়নি।';
+
+  @override
+  String get backupAutomaticExport => 'স্বয়ংক্রিয় ব্যাকআপ সংরক্ষণ করুন…';
+
+  @override
+  String get backupAutomaticLatest => 'সর্বশেষ স্বয়ংক্রিয় ব্যাকআপ';
 
   @override
   String get backupAutomaticReadError => 'এই সেটিং লোড করা যায়নি।';

@@ -646,7 +646,24 @@ class StringsTr extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Bu tercih yalnızca bu cihazda kaydedilir. Şimdilik yedekleri elle oluştur.';
+      'Denoti, son değişiklikten 5 dakika sonra bu cihaza ayrı bir yedek kaydeder.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Elle bir yedek oluştur veya mevcut bir manuel yedeği doğrula. Uygulama kilitlenene veya yeniden başlatılana kadar otomatik yedekleme açık kalır.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Otomatik yedekleme, uygulama kilitlenene veya yeniden başlatılana kadar açık.';
+
+  @override
+  String get backupAutomaticFailed => 'Otomatik yedek güncellenemedi.';
+
+  @override
+  String get backupAutomaticExport => 'Otomatik yedeği kaydet…';
+
+  @override
+  String get backupAutomaticLatest => 'Son otomatik yedek';
 
   @override
   String get backupAutomaticReadError => 'Bu tercih yüklenemedi.';

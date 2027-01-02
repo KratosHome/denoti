@@ -650,7 +650,24 @@ class StringsId extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Pilihan ini hanya disimpan di perangkat ini. Untuk saat ini, buat cadangan secara manual.';
+      'Denoti menyimpan cadangan terpisah di perangkat ini 5 menit setelah perubahan terakhir.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Buat atau verifikasi cadangan manual untuk mengaktifkan pencadangan otomatis hingga aplikasi terkunci atau dimulai ulang.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Pencadangan otomatis aktif hingga aplikasi terkunci atau dimulai ulang.';
+
+  @override
+  String get backupAutomaticFailed => 'Cadangan otomatis gagal diperbarui.';
+
+  @override
+  String get backupAutomaticExport => 'Simpan cadangan otomatis…';
+
+  @override
+  String get backupAutomaticLatest => 'Cadangan otomatis terbaru';
 
   @override
   String get backupAutomaticReadError => 'Gagal memuat pengaturan ini.';

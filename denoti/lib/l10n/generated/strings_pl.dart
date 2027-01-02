@@ -649,7 +649,25 @@ class StringsPl extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Ten wybór jest zapisywany tylko na tym urządzeniu. Na razie twórz kopie zapasowe ręcznie.';
+      'Denoti zapisuje na tym urządzeniu osobną kopię 5 minut po ostatniej zmianie.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Utwórz lub sprawdź ręczną kopię zapasową, aby włączyć automatyczne kopie do czasu zablokowania lub ponownego uruchomienia aplikacji.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Automatyczne kopie są włączone do czasu zablokowania lub ponownego uruchomienia aplikacji.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Nie udało się zaktualizować automatycznej kopii.';
+
+  @override
+  String get backupAutomaticExport => 'Zapisz automatyczną kopię…';
+
+  @override
+  String get backupAutomaticLatest => 'Ostatnia automatyczna kopia';
 
   @override
   String get backupAutomaticReadError =>

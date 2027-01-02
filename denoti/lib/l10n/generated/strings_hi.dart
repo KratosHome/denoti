@@ -645,7 +645,24 @@ class StringsHi extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'यह सेटिंग सिर्फ़ इस डिवाइस पर सेव होती है। फ़िलहाल बैकअप मैन्युअल रूप से बनाएँ।';
+      'आखिरी बदलाव के 5 मिनट बाद Denoti इस डिवाइस पर एक अलग बैकअप सेव करता है।';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'मैन्युअल बैकअप बनाएँ या उसकी जाँच करें। इसके बाद, ऐप लॉक या रीस्टार्ट होने तक बैकअप अपने आप बनेंगे।';
+
+  @override
+  String get backupAutomaticActive =>
+      'ऐप लॉक या रीस्टार्ट होने तक बैकअप अपने आप बनते रहेंगे।';
+
+  @override
+  String get backupAutomaticFailed => 'अपने आप बना बैकअप अपडेट नहीं हो सका।';
+
+  @override
+  String get backupAutomaticExport => 'अपने आप बना बैकअप सेव करें…';
+
+  @override
+  String get backupAutomaticLatest => 'अपने आप बना सबसे हाल का बैकअप';
 
   @override
   String get backupAutomaticReadError => 'यह सेटिंग लोड नहीं हो सकी।';

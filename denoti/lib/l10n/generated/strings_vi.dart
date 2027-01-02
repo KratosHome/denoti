@@ -649,7 +649,24 @@ class StringsVi extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Lựa chọn này chỉ được lưu trên thiết bị này. Hiện tại, bạn cần tạo bản sao lưu theo cách thủ công.';
+      'Denoti lưu một bản sao lưu riêng trên thiết bị này 5 phút sau lần thay đổi cuối cùng.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Hãy tạo hoặc xác minh bản sao lưu thủ công để bật sao lưu tự động cho đến khi ứng dụng bị khóa hoặc khởi động lại.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Sao lưu tự động đang bật cho đến khi ứng dụng bị khóa hoặc khởi động lại.';
+
+  @override
+  String get backupAutomaticFailed => 'Không thể cập nhật bản sao lưu tự động.';
+
+  @override
+  String get backupAutomaticExport => 'Lưu bản sao lưu tự động…';
+
+  @override
+  String get backupAutomaticLatest => 'Bản sao lưu tự động mới nhất';
 
   @override
   String get backupAutomaticReadError => 'Không thể tải tùy chọn này.';

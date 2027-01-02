@@ -644,7 +644,24 @@ class StringsUk extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Цей вибір зберігається лише на цьому пристрої. Поки що копії потрібно створювати вручну.';
+      'На цьому пристрої Denoti зберігає окрему копію через 5 хвилин після останньої зміни.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Створи або перевір ручну копію, щоб увімкнути автоматичне копіювання до блокування або перезапуску застосунку.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Автоматичне копіювання активне до блокування або перезапуску застосунку.';
+
+  @override
+  String get backupAutomaticFailed => 'Не вдалося оновити автоматичну копію.';
+
+  @override
+  String get backupAutomaticExport => 'Зберегти автоматичну копію…';
+
+  @override
+  String get backupAutomaticLatest => 'Остання автоматична копія';
 
   @override
   String get backupAutomaticReadError => 'Не вдалося завантажити налаштування.';

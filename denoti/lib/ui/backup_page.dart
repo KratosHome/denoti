@@ -1,11 +1,19 @@
 part of 'protection_page.dart';
 
 Future<void> showJournalBackup(BuildContext context) async {
-  if (!hasAppleServices || ProtectionScope.of(context).blocked) return;
+  if (!hasAppleServices) return;
+  final access = ProtectionScope.of(context);
+  if (access.blocked) return;
+  final automatic = context
+      .findAncestorStateOfType<_JournalRestoreHostState>()
+      ?.automaticFor(access);
+  if (automatic == null) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (context) =>
-          _BackupPage(key: ValueKey(ProtectionScope.of(context).generation)),
+      builder: (context) => _BackupPage(
+        key: ValueKey(ProtectionScope.of(context).generation),
+        automatic: automatic,
+      ),
     ),
   );
 }
@@ -14,7 +22,8 @@ const _backupChannel = MethodChannel('app.denoti.journal/backup');
 
 /// Local copy management and a separate, verified file import.
 class _BackupPage extends StatefulWidget {
-  const _BackupPage({super.key});
+  const _BackupPage({super.key, required this.automatic});
+  final _AutomaticBackups automatic;
 
   @override
   State<_BackupPage> createState() => _BackupPageState();
@@ -30,6 +39,7 @@ class _BackupPageState extends State<_BackupPage> {
   _BackupState _step = _BackupState.loading;
   int? _modified;
   _ExportState _export = _ExportState.idle;
+  bool _exportingAutomatic = false;
   _ImportFile? _selection;
   bool _picking = false;
   String? _pickError;
@@ -54,6 +64,7 @@ class _BackupPageState extends State<_BackupPage> {
   void initState() {
     super.initState();
     _load();
+    widget.automatic.refresh();
   }
 
   @override
@@ -103,7 +114,7 @@ class _BackupPageState extends State<_BackupPage> {
       _verified = false;
     });
     try {
-      final stamp = await _backupChannel.invokeMethod<int>(
+      final stamp = await widget.automatic.submit(
         _creating ? 'create' : 'verify',
         {'password': _password.text, if (_creating) 'expected': _modified},
       );
@@ -132,10 +143,10 @@ class _BackupPageState extends State<_BackupPage> {
     }
   }
 
-  Future<void> _saveFile() async {
-    final stamp = _modified;
+  Future<void> _saveFile({bool automatic = false}) async {
+    final stamp = automatic ? widget.automatic.lastModified : _modified;
     if (_busy ||
-        _step != _BackupState.verify ||
+        (!automatic && _step != _BackupState.verify) ||
         stamp == null ||
         ProtectionScope.of(context).blocked) {
       return;
@@ -144,27 +155,54 @@ class _BackupPageState extends State<_BackupPage> {
     _password.clear();
     _repeat.clear();
     setState(() {
+      _exportingAutomatic = automatic;
       _export = _ExportState.saving;
       _pickError = null;
       _error = null;
     });
     try {
-      final name = await _backupChannel.invokeMethod<String>('export', {
-        'expected': stamp,
-      });
+      final name = await _backupChannel.invokeMethod<String>(
+        automatic ? 'exportAutomatic' : 'export',
+        {'expected': stamp},
+      );
       if (!mounted) return;
       setState(() {
         _export = name == null ? _ExportState.idle : _ExportState.saved;
       });
     } on Object catch (error) {
       if (!mounted) return;
-      if (error is PlatformException && error.code == 'stale') {
+      if (automatic) {
+        setState(() => _export = _ExportState.failed);
+        widget.automatic.refresh();
+      } else if (error is PlatformException && error.code == 'stale') {
         _change(_BackupState.stale);
       } else {
         setState(() => _export = _ExportState.failed);
       }
     }
   }
+
+  List<Widget> _exportStatus(Strings s) => [
+    if (_export != _ExportState.idle) ...[
+      const SizedBox(height: 10),
+      if (_export == _ExportState.saving)
+        const LinearProgressIndicator()
+      else
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _export == _ExportState.saved
+                ? s.backupExportSuccess
+                : s.backupExportError,
+            style: _body(context).copyWith(
+              color: _export == _ExportState.saved
+                  ? context.palette.accent
+                  : context.palette.danger,
+            ),
+          ),
+        ),
+    ],
+  ];
 
   Future<void> _pickImport() async {
     final access = ProtectionScope.of(context);
@@ -282,25 +320,7 @@ class _BackupPageState extends State<_BackupPage> {
                     secondary: !_verified,
                     onTap: _busy ? null : _saveFile,
                   ),
-                  if (_export != _ExportState.idle) ...[
-                    const SizedBox(height: 10),
-                    if (_export == _ExportState.saving)
-                      const LinearProgressIndicator()
-                    else
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _export == _ExportState.saved
-                              ? s.backupExportSuccess
-                              : s.backupExportError,
-                          style: _body(context).copyWith(
-                            color: _export == _ExportState.saved
-                                ? context.palette.accent
-                                : context.palette.danger,
-                          ),
-                        ),
-                      ),
-                  ],
+                  if (!_exportingAutomatic) ..._exportStatus(s),
                 ],
                 const SizedBox(height: 20),
               ],
@@ -390,7 +410,12 @@ class _BackupPageState extends State<_BackupPage> {
             ],
             if (!replacing) ...[
               const SizedBox(height: 24),
-              _AutomaticBackupPreference(enabled: !_busy),
+              _AutomaticBackupPreference(
+                enabled: !_busy,
+                automatic: widget.automatic,
+                export: () => _saveFile(automatic: true),
+              ),
+              if (_exportingAutomatic) ..._exportStatus(s),
             ],
           ],
         ),
@@ -400,7 +425,14 @@ class _BackupPageState extends State<_BackupPage> {
 }
 
 class _AutomaticBackupPreference extends StatefulWidget {
-  const _AutomaticBackupPreference({required this.enabled});
+  const _AutomaticBackupPreference({
+    required this.enabled,
+    required this.automatic,
+    required this.export,
+  });
+
+  final _AutomaticBackups automatic;
+  final VoidCallback export;
 
   final bool enabled;
 
@@ -423,6 +455,7 @@ class _AutomaticBackupPreferenceState
 
   Future<void> _update([bool? next]) async {
     if (_pending) return;
+    final automatic = widget.automatic;
     setState(() {
       _pending = true;
       _failed = false;
@@ -437,6 +470,7 @@ class _AutomaticBackupPreferenceState
       if (result == null || (next != null && result != next)) {
         throw const FormatException();
       }
+      if (mounted || next != null) automatic.preferenceChanged(result);
       _requested = result;
     } on Object {
       _failed = true;
@@ -457,64 +491,98 @@ class _AutomaticBackupPreferenceState
       style: _heading(context)
           .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
     );
-    if (value == null) {
-      return Column(
+    final automatic = widget.automatic;
+    return ListenableBuilder(
+      listenable: automatic,
+      builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
         children: [
-          title,
-          const SizedBox(height: 8),
-          if (_pending)
-            const LinearProgressIndicator()
-          else ...[
-            _error(context, s.backupAutomaticReadError),
-            TextButton(
-              onPressed: canChange ? _update : null,
-              child: Text(s.retry),
+          if (value == null) ...[
+            title,
+            if (_pending)
+              const LinearProgressIndicator()
+            else ...[
+              _error(context, s.backupAutomaticReadError),
+              TextButton(
+                onPressed: canChange ? _update : null,
+                child: Text(s.retry),
+              ),
+            ],
+          ] else
+            _Panel(
+              children: [
+                MergeSemantics(
+                  child: InkWell(
+                    onTap: canChange ? () => _update(!value) : null,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              title,
+                              ExcludeFocus(
+                                child: Switch.adaptive(
+                                  key: const ValueKey('backup-automatic'),
+                                  value: value,
+                                  activeTrackColor: context.palette.accent,
+                                  onChanged: canChange ? _update : null,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(s.backupAutomaticHint, style: _body(context)),
+                          if (value)
+                            Text(
+                              automatic.active
+                                  ? s.backupAutomaticActive
+                                  : s.backupAutomaticUnlock,
+                              style: _body(context)
+                                  .copyWith(color: context.palette.text),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (_failed)
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: _error(context, s.backupAutomaticError),
+                  ),
+              ],
+            ),
+          if (automatic.saving) const LinearProgressIndicator(),
+          if (automatic.failed) ...[
+            _error(context, s.backupAutomaticFailed),
+            if (automatic.active)
+              TextButton(
+                onPressed: canChange ? automatic.retry : null,
+                child: Text(s.retry),
+              ),
+          ],
+          if (automatic.lastModified case final stamp?) ...[
+            Text(
+              '${s.backupAutomaticLatest} · ${DateFormat.yMMMd(s.localeName).add_Hm().format(DateTime.fromMillisecondsSinceEpoch(stamp))}',
+              style: _body(context),
+            ),
+            _Action(
+              id: 'backup-automatic-export',
+              label: s.backupAutomaticExport,
+              icon: Icons.file_download_outlined,
+              secondary: true,
+              onTap: canChange && !automatic.saving ? widget.export : null,
             ),
           ],
         ],
-      );
-    }
-    return _Panel(
-      children: [
-        MergeSemantics(
-          child: InkWell(
-            onTap: canChange ? () => _update(!value) : null,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 10,
-                    runSpacing: 8,
-                    children: [
-                      title,
-                      ExcludeFocus(
-                        child: Switch.adaptive(
-                          key: const ValueKey('backup-automatic'),
-                          value: value,
-                          activeTrackColor: context.palette.accent,
-                          onChanged: canChange ? _update : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(s.backupAutomaticHint, style: _body(context)),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (_failed)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: _error(context, s.backupAutomaticError),
-          ),
-      ],
+      ),
     );
   }
 

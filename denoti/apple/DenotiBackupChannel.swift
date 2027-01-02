@@ -8,13 +8,40 @@ import Cocoa
 import FlutterMacOS
 #endif
 
+// Only the final publish competes with cancellation. The database snapshot,
+// encryption and test restore never hold the lock needed by the main thread.
+private final class AutomaticBackupPermit: @unchecked Sendable {
+  private let lock = NSLock()
+  private var valid = true
+
+  func cancel() {
+    lock.lock()
+    valid = false
+    lock.unlock()
+  }
+
+  func save(_ session: DenotiBackup.Session, to archive: DenotiBackup) throws -> Date {
+    var publishing = false
+    defer { if publishing { lock.unlock() } }
+    return try archive.createAutomatic(session: session) {
+      lock.lock()
+      publishing = true
+      return valid
+    }
+  }
+}
+
 @MainActor
 final class DenotiBackupChannel: NSObject {
   // All windows share one archive. Keep SQLite, password derivation and
   // verification off the platform thread and serialize replacements.
   private static let queue = DispatchQueue(label: "app.denoti.journal.backup", qos: .userInitiated)
   private static let automaticBackupKey = "app.denoti.journal.automaticBackupRequested"
+  private static let windows = NSHashTable<DenotiBackupChannel>.weakObjects()
   private let defaults: UserDefaults
+  private var permit = AutomaticBackupPermit()
+  private var session: DenotiBackup.Session?
+  private var automaticRequested: Bool { defaults.bool(forKey: Self.automaticBackupKey) }
 
   #if os(iOS)
   typealias Host = UIViewController
@@ -37,6 +64,7 @@ final class DenotiBackupChannel: NSObject {
   }
 
   func register(_ messenger: FlutterBinaryMessenger, host: Host) {
+    Self.windows.add(self)
     self.host = host
     let bridge = FlutterMethodChannel(
       name: "app.denoti.journal/backup", binaryMessenger: messenger)
@@ -44,19 +72,30 @@ final class DenotiBackupChannel: NSObject {
     bridge.setMethodCallHandler { [weak self] call, reply in
       let method = call.method
       let arguments = call.arguments as? [String: Any]
-      guard let self, !self.restoring else {
+      guard let self else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+      if method == "endAutomaticSession" {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        self.endAutomaticSession()
+        return reply(nil)
+      }
+      guard !self.restoring else {
         return reply(FlutterError(code: "busy", message: nil, details: nil))
       }
       if method == "getAutomaticBackupRequested" {
         guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
-        return reply(self.defaults.bool(forKey: Self.automaticBackupKey))
+        return reply(self.automaticRequested)
       }
       if method == "setAutomaticBackupRequested" {
         guard let requested = call.arguments as? NSNumber,
               CFGetTypeID(requested) == CFBooleanGetTypeID()
         else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        if !requested.boolValue { Self.endAllAutomaticSessions() }
         self.defaults.set(requested.boolValue, forKey: Self.automaticBackupKey)
-        return reply(self.defaults.bool(forKey: Self.automaticBackupKey))
+        return reply(self.automaticRequested)
+      }
+      if method == "createAutomatic" {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        return self.createAutomatic(reply)
       }
       if method == "discardImport" {
         guard arguments?.count == 1, let id = arguments?["id"] as? String,
@@ -64,7 +103,7 @@ final class DenotiBackupChannel: NSObject {
         self.selection = nil
         return reply(nil)
       }
-      if ["pickImport", "previewImport", "restoreImport", "export"].contains(method) {
+      if ["pickImport", "previewImport", "restoreImport", "export", "exportAutomatic"].contains(method) {
         guard self.pending == nil else {
           return reply(FlutterError(code: "busy", message: nil, details: nil))
         }
@@ -80,22 +119,74 @@ final class DenotiBackupChannel: NSObject {
                   let confirmed = arguments?["confirmed"] as? NSNumber,
                   CFGetTypeID(confirmed) == CFBooleanGetTypeID(), confirmed.boolValue {
           self.restoreImport(id: id, password: password)
-        } else if method == "export", arguments?.count == 1, let expected = arguments?["expected"] as? Int64 {
-          self.export(expected: expected)
+        } else if method == "export" || method == "exportAutomatic", arguments?.count == 1,
+                  let number = arguments?["expected"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  let expected = arguments?["expected"] as? Int64 {
+          self.export(expected: expected, automatic: method == "exportAutomatic")
         } else {
           self.finish(Self.failure(DenotiBackupError.unavailable))
         }
         return
       }
-      guard ["lastModified", "create", "verify"].contains(method) else {
+      guard ["lastModified", "lastAutomaticModified", "create", "verify"].contains(method) else {
         return reply(FlutterMethodNotImplemented)
       }
-      Self.queue.async {
+      if method == "lastModified" || method == "lastAutomaticModified" {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+      }
+      var input = arguments
+      let arm: Bool
+      if let flag = input?.removeValue(forKey: "automatic") {
+        guard let value = flag as? NSNumber, CFGetTypeID(value) == CFBooleanGetTypeID()
+        else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        arm = value.boolValue
+      } else {
+        arm = false
+      }
+      if arm && !self.automaticRequested { return reply(Self.failure(DenotiBackupError.stale)) }
+      let permit = self.permit
+      Self.queue.async { [input] in
         do {
-          let value = try Self.perform(method, arguments: arguments)
-          DispatchQueue.main.async { reply(value) }
+          let (stamp, session) = try Self.perform(method, arguments: input, arm: arm)
+          DispatchQueue.main.async {
+            if let session {
+              guard self.permit === permit, self.automaticRequested
+              else { return reply(Self.failure(DenotiBackupError.stale)) }
+              self.endAutomaticSession()
+              self.session = session
+            } else if method == "create" {
+              self.endAutomaticSession()
+            }
+            reply(stamp)
+          }
         } catch {
           DispatchQueue.main.async { reply(Self.failure(error)) }
+        }
+      }
+    }
+  }
+
+  private func endAutomaticSession() {
+    permit.cancel()
+    permit = AutomaticBackupPermit()
+    session = nil
+  }
+
+  private static func endAllAutomaticSessions() {
+    for window in windows.allObjects { window.endAutomaticSession() }
+  }
+
+  private func createAutomatic(_ reply: @escaping FlutterResult) {
+    guard automaticRequested, let session else { return reply(Self.failure(DenotiBackupError.stale)) }
+    let permit = self.permit
+    Self.queue.async {
+      do {
+        let date = try permit.save(session, to: Self.archive())
+        DispatchQueue.main.async { reply(Int64(date.timeIntervalSince1970 * 1000)) }
+      } catch {
+        DispatchQueue.main.async {
+          if case DenotiBackupError.stale = error, self.permit === permit { self.endAutomaticSession() }
+          reply(Self.failure(error))
         }
       }
     }
@@ -127,14 +218,22 @@ final class DenotiBackupChannel: NSObject {
     return DenotiBackup(directory: directory)
   }
 
-  nonisolated private static func perform(_ method: String, arguments: [String: Any]?) throws -> Int64? {
+  nonisolated private static func perform(_ method: String, arguments: [String: Any]?, arm: Bool)
+    throws -> (Int64?, DenotiBackup.Session?)
+  {
     let archive = try archive()
     func milliseconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970 * 1000) }
-    if method == "lastModified" { return try archive.lastModified().map(milliseconds) }
+    if method == "lastModified" { return (try archive.lastModified().map(milliseconds), nil) }
+    if method == "lastAutomaticModified" { return (try archive.lastAutomaticModified().map(milliseconds), nil) }
     guard let password = arguments?["password"] as? String else {
       throw DenotiBackupError.invalidPassword
     }
-    if method == "verify" { return try milliseconds(archive.verify(password: password)) }
+    if method == "verify" {
+      guard arguments?.count == 1 else { throw DenotiBackupError.unavailable }
+      if !arm { return (try milliseconds(archive.verify(password: password)), nil) }
+      let verified = try archive.verifySession(password: password)
+      return (milliseconds(verified.date), verified.session)
+    }
     guard arguments?.count == 2, let expected = arguments?["expected"]
     else { throw DenotiBackupError.unavailable }
     let stamp: Int64?
@@ -147,7 +246,9 @@ final class DenotiBackupChannel: NSObject {
     }
     // A different copy requires a fresh user decision before replacement.
     guard try archive.lastModified().map(milliseconds) == stamp else { throw DenotiBackupError.stale }
-    return try milliseconds(archive.create(password: password))
+    if !arm { return (try milliseconds(archive.create(password: password)), nil) }
+    let created = try archive.createSession(password: password)
+    return (milliseconds(created.date), created.session)
   }
 
   private func pickImport() {
@@ -238,6 +339,7 @@ final class DenotiBackupChannel: NSObject {
     guard let selection, selection.id == id, selection.previewed else {
       return finish(Self.failure(DenotiBackupError.stale))
     }
+    Self.endAllAutomaticSessions()
     restoring = true
     Self.queue.async {
       let result = Result { try selection.file.restore(password: password, into: Self.archive()) }
@@ -256,11 +358,14 @@ final class DenotiBackupChannel: NSObject {
     }
   }
 
-  private func export(expected: Int64) {
+  private func export(expected: Int64, automatic: Bool) {
     let token = generation
     Self.queue.async {
       do {
-        let file = try Self.archive().export(expected: expected)
+        let archive = try Self.archive()
+        let file = try automatic
+          ? archive.exportAutomatic(expected: expected)
+          : archive.export(expected: expected)
         #if os(iOS)
         let url = try file.stage()
         DispatchQueue.main.async {
@@ -282,6 +387,8 @@ final class DenotiBackupChannel: NSObject {
   }
 
   func disconnect() {
+    Self.windows.remove(self)
+    endAutomaticSession()
     channel?.setMethodCallHandler(nil)
     channel = nil
     host = nil

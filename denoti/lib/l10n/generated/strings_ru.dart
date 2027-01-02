@@ -646,7 +646,25 @@ class StringsRu extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Этот выбор сохраняется только на этом устройстве. Пока копии нужно создавать вручную.';
+      'Denoti сохраняет на этом устройстве отдельную копию через 5 минут после последнего изменения.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Создай или проверь копию вручную, чтобы включить автоматическое копирование до блокировки или перезапуска приложения.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Автоматическое копирование включено до блокировки или перезапуска приложения.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Не удалось обновить автоматическую копию.';
+
+  @override
+  String get backupAutomaticExport => 'Сохранить автоматическую копию…';
+
+  @override
+  String get backupAutomaticLatest => 'Последняя автоматическая копия';
 
   @override
   String get backupAutomaticReadError => 'Не удалось загрузить настройку.';

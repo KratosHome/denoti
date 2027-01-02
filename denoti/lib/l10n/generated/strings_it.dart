@@ -649,7 +649,25 @@ class StringsIt extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Questa preferenza viene salvata solo su questo dispositivo. Per ora, crea i backup manualmente.';
+      'Denoti salva un backup separato su questo dispositivo 5 minuti dopo l’ultima modifica.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crea o verifica un backup manuale per attivare i backup automatici fino al blocco o al riavvio dell’app.';
+
+  @override
+  String get backupAutomaticActive =>
+      'I backup automatici sono attivi fino al blocco o al riavvio dell’app.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Impossibile aggiornare il backup automatico.';
+
+  @override
+  String get backupAutomaticExport => 'Salva backup automatico…';
+
+  @override
+  String get backupAutomaticLatest => 'Ultimo backup automatico';
 
   @override
   String get backupAutomaticReadError =>

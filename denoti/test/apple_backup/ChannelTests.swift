@@ -31,22 +31,51 @@ enum DenotiBackupError: Error {
   case invalidBackup, invalidPassword, incompatible, tooLarge, unavailable, stale
 }
 struct DenotiBackup {
+  struct Session: Sendable {
+    let source: Date
+  }
   let directory: URL
   static var modified: Date?
+  static var automatic: Date?
+  static var beforeCommit: (() -> Void)?
   static var writes = 0
   func lastModified() throws -> Date? { Self.modified }
+  func lastAutomaticModified() throws -> Date? { Self.automatic }
   func create(password: String) throws -> Date {
     Self.writes += 1
     let date = Date(timeIntervalSince1970: 1_800_000_000 + Double(Self.writes))
     Self.modified = date
     return date
   }
-  func verify(password: String) throws -> Date { fatalError() }
+  func verify(password: String) throws -> Date {
+    guard password == "test", let modified = Self.modified else { throw DenotiBackupError.invalidBackup }
+    return modified
+  }
+  func createSession(password: String) throws -> (date: Date, session: Session) {
+    let date = try create(password: password)
+    return (date, Session(source: date))
+  }
+  func verifySession(password: String) throws -> (date: Date, session: Session) {
+    let date = try verify(password: password)
+    return (date, Session(source: date))
+  }
+  func createAutomatic(session: Session, canCommit: () -> Bool) throws -> Date {
+    Self.beforeCommit?()
+    guard session.source == Self.modified, canCommit() else { throw DenotiBackupError.stale }
+    let date = (Self.automatic ?? session.source).addingTimeInterval(600)
+    Self.automatic = date
+    return date
+  }
   func export(expected: Int64) throws -> DenotiBackupExport { fatalError() }
+  func exportAutomatic(expected: Int64) throws -> DenotiBackupExport {
+    guard let date = Self.automatic, Int64(date.timeIntervalSince1970 * 1000) == expected
+    else { throw DenotiBackupError.stale }
+    return DenotiBackupExport()
+  }
 }
 struct DenotiBackupExport {
   let name = "test.denoti"
-  func write(to: URL) throws { fatalError() }
+  func write(to: URL) throws {}
 }
 struct DenotiBackupImport {
   static var commits = 0
@@ -141,6 +170,78 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     expect(await create(second), "stale")
     precondition(DenotiBackup.writes == 2 && DenotiBackup.modified == nil)
 
+    let automatic = "createAutomatic", stamp = "lastAutomaticModified", end = "endAutomaticSession"
+    let enable: [String: Any] = ["password": "test", "automatic": true]
+    let createEnabled = enable.merging(["expected": NSNull()]) { _, value in value }
+    expect(await messenger.call("create", createEnabled), "stale")
+    expect(await messenger.call("verify", enable), "stale")
+    expect(await messenger.call(automatic), "stale")
+    expectFlag(await messenger.call(write, true), true)
+    for method in [automatic, stamp, end] {
+      expect(await messenger.call(method, ["unexpected": true]), "unavailable")
+    }
+    for arg in [0, 1, "true", NSNull()] as [Any] {
+      var invalid = createEnabled
+      invalid["automatic"] = arg
+      expect(await messenger.call("create", invalid), "unavailable")
+    }
+    precondition(DenotiBackup.writes == 2)
+    let missing = await messenger.call(stamp)
+    precondition(missing == nil)
+    expect(await messenger.call(automatic), "stale")
+    let manualDate = await messenger.call("create", createEnabled) as! Int64
+    let autoDate = await messenger.call(automatic) as! Int64
+    let last = await messenger.call(stamp)
+    precondition(last as? Int64 == autoDate && autoDate > manualDate && DenotiBackup.writes == 3)
+    expect(await messenger.call("exportAutomatic", ["expected": autoDate - 1]), "stale")
+    expect(await messenger.call("exportAutomatic", ["expected": true]), "unavailable")
+    let exported = await messenger.call("exportAutomatic", ["expected": autoDate])
+    precondition(exported as? String == "sample.denoti")
+    _ = await messenger.call(end)
+    expect(await messenger.call(automatic), "stale")
+    _ = await messenger.call("verify", ["password": "test"])
+    expect(await messenger.call(automatic), "stale")
+    expect(await messenger.call("verify", ["password": "bad", "automatic": true]), "invalidBackup")
+    expect(await messenger.call(automatic), "stale")
+
+    // A lock while deriving the key must prevent a late successful verification from rearming it.
+    await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+      messenger.invoke("verify", enable) { result in
+        expect(result, "stale")
+        c.resume()
+      }
+      messenger.invoke(end, nil) { precondition($0 == nil) }
+    }
+    expect(await messenger.call(automatic), "stale")
+    func arm() async {
+      let result = await messenger.call("verify", enable)
+      precondition(result as? Int64 == manualDate)
+    }
+    await arm()
+    reopened.register(other, host: window)
+    expect(await other.call(automatic), "stale")
+    // Turning the setting off in another window must also stop an already staged write.
+    DenotiBackup.beforeCommit = {
+      DispatchQueue.main.sync {
+        other.invoke(write, false) { expectFlag($0, false) }
+        other.invoke(write, true) { expectFlag($0, true) }
+      }
+    }
+    expect(await messenger.call(automatic), "stale")
+    DenotiBackup.beforeCommit = nil
+    expect(await messenger.call(automatic), "stale")
+    let unchanged = await messenger.call(stamp)
+    precondition(unchanged as? Int64 == autoDate)
+    reopened.disconnect()
+    await arm()
+    channel.disconnect()
+    channel.register(messenger, host: window)
+    expect(await messenger.call(automatic), "stale")
+    await arm()
+    let newer = await messenger.call(automatic) as! Int64
+    precondition(newer > autoDate)
+    precondition(defaults.persistentDomain(forName: suite)?.count == 1)
+
     func pick() async -> String {
       let reply = await messenger.call("pickImport") as! [String: Any]
       precondition(reply.count == 3 && reply["name"] as? String == "sample.denoti")
@@ -191,9 +292,11 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     id = await pick()
     await preview()
     expect(await messenger.call("restoreImport", request("bad")), "invalidPassword")
+    expect(await messenger.call(automatic), "stale")
     expect(await messenger.call("restoreImport", request("abort")), "restoreFailed")
     precondition(DenotiBackupImport.commits == 0)
 
+    await arm()
     await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
       messenger.invoke("restoreImport", request()) { result in
         precondition(result as? Bool == true)
@@ -203,6 +306,7 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
       messenger.invoke("discardImport", ["id": id]) { expect($0, "busy") }
     }
     expect(await messenger.call("restoreImport", request()), "stale")
+    expect(await messenger.call(automatic), "stale")
     precondition(DenotiBackupImport.commits == 1)
     id = await pick()
     await preview()

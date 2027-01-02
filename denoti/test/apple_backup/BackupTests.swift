@@ -299,6 +299,52 @@ struct BackupTests {
     exec("UPDATE preferences SET protection_required=1; INSERT INTO sync_consent VALUES(1)")
   }
 
+  private static func checkAutomatic(_ backup: DenotiBackup, session: DenotiBackup.Session,
+    manual: Data, exec: (String) -> Void) throws
+  {
+    let files = FileManager.default
+    let folder = backup.directory.appendingPathComponent("Backups")
+    let file = folder.appendingPathComponent("Automatic.denoti")
+    let pending = folder.appendingPathComponent(".Automatic.denoti.pending")
+    let original = folder.appendingPathComponent("Journal.denoti")
+    let missing = try backup.lastAutomaticModified()
+    precondition(missing == nil)
+    try expectFailure(.stale) { try backup.exportAutomatic(expected: 123) }
+    try Data("interrupted".utf8).write(to: pending)
+    _ = try backup.createAutomatic(session: session) { true }
+    let first = try Data(contentsOf: file)
+    precondition(!files.fileExists(atPath: pending.path))
+    exec("INSERT INTO entries VALUES ('2026-12-21', 5, 'new automatic marker')")
+    let next = try backup.verifySession(password: passphrase)
+    let date = try backup.createAutomatic(session: next.session) { true }
+    let modified = try backup.lastAutomaticModified()
+    precondition(date == modified)
+    let stamp = Int64(date.timeIntervalSince1970 * 1000)
+    try expectFailure(.stale) { try backup.exportAutomatic(expected: stamp - 1) }
+    let exported = try backup.exportAutomatic(expected: stamp)
+    let marker = Data("new automatic marker".utf8)
+    let image = try decrypt(exported.data)
+    precondition(exported.data.range(of: marker) == nil && image.range(of: marker) != nil)
+    precondition(first[23..<35] != exported.data[23..<35])
+    let saved = backup.directory.appendingPathComponent(exported.name)
+    try exported.write(to: saved)
+    let preview = try DenotiBackupImport(reading: saved).preview(password: passphrase)
+    precondition(preview.entries == 2 && preview.attachments == 2)
+    exec("DELETE FROM entries WHERE day='2026-12-21'")
+    try expectFailure(.stale) { try backup.createAutomatic(session: session) { false } }
+    exec("PRAGMA user_version=17")
+    try expectFailure(.unavailable) { try backup.createAutomatic(session: session) { true } }
+    exec("PRAGMA user_version=16")
+    let preserved = try Data(contentsOf: original)
+    precondition(preserved == manual)
+    try first.write(to: original)
+    try expectFailure(.stale) { try backup.createAutomatic(session: session) { true } }
+    try manual.write(to: original)
+    let previous = try Data(contentsOf: file)
+    precondition(previous == exported.data && !files.fileExists(atPath: pending.path))
+    try files.removeItem(at: file)
+  }
+
   static func main() throws {
     let files = FileManager.default
     let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -430,7 +476,7 @@ struct BackupTests {
       precondition(live.range(of: Data(marker.utf8)) != nil, marker)
     }
     let before = try Data(contentsOf: journal)
-    let created = try backup.create(password: passphrase)
+    let (created, session) = try backup.createSession(password: passphrase)
     let modified = try backup.lastModified()
     let verified = try backup.verify(password: passphrase.decomposedStringWithCanonicalMapping)
     let after = try Data(contentsOf: journal)
@@ -458,6 +504,7 @@ struct BackupTests {
     let marker = getxattr(folder.path, "com.apple.metadata:com_apple_backup_excludeItem", nil, 0, 0, 0)
     precondition(values.isExcludedFromBackup == true || marker > 0)
     exec("ROLLBACK")
+    try checkAutomatic(backup, session: session, manual: archive, exec: exec)
     let selection = try DenotiBackupImport(reading: root.appendingPathComponent(first.name))
     try checkReplacement(backup, selection, earlier, db, exec)
     let existingCopy = try Data(contentsOf: file)

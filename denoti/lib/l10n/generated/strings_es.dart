@@ -650,7 +650,25 @@ class StringsEs extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Esta preferencia solo se guarda en este dispositivo. Por ahora, crea las copias de seguridad manualmente.';
+      'Denoti guarda una copia aparte en este dispositivo 5 minutos después del último cambio.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crea o verifica una copia manual para activar las copias automáticas hasta que la app se bloquee o se reinicie.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Las copias automáticas estarán activas hasta que la app se bloquee o se reinicie.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'No se pudo actualizar la copia automática.';
+
+  @override
+  String get backupAutomaticExport => 'Guardar copia automática…';
+
+  @override
+  String get backupAutomaticLatest => 'Última copia automática';
 
   @override
   String get backupAutomaticReadError => 'No se pudo cargar esta preferencia.';

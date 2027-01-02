@@ -642,7 +642,24 @@ class StringsTh extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'การตั้งค่านี้จะบันทึกไว้ในอุปกรณ์นี้เท่านั้น ตอนนี้คุณยังต้องสำรองข้อมูลด้วยตนเอง';
+      'Denoti จะบันทึกข้อมูลสำรองแยกไว้ในอุปกรณ์นี้ 5 นาทีหลังจากการเปลี่ยนแปลงล่าสุด';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'สร้างหรือตรวจสอบข้อมูลสำรองด้วยตนเองเพื่อเปิดการสำรองข้อมูลอัตโนมัติจนกว่าแอปจะล็อกหรือเริ่มทำงานใหม่';
+
+  @override
+  String get backupAutomaticActive =>
+      'การสำรองข้อมูลอัตโนมัติเปิดอยู่จนกว่าแอปจะล็อกหรือเริ่มทำงานใหม่';
+
+  @override
+  String get backupAutomaticFailed => 'อัปเดตข้อมูลสำรองอัตโนมัติไม่ได้';
+
+  @override
+  String get backupAutomaticExport => 'บันทึกข้อมูลสำรองอัตโนมัติ…';
+
+  @override
+  String get backupAutomaticLatest => 'ข้อมูลสำรองอัตโนมัติล่าสุด';
 
   @override
   String get backupAutomaticReadError => 'โหลดการตั้งค่านี้ไม่ได้';

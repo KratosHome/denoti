@@ -1297,8 +1297,38 @@ abstract class Strings {
   /// No description provided for @backupAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'This preference is saved only on this device. For now, create backups manually.'**
+  /// **'On this device, Denoti saves a separate backup 5 minutes after the last change.'**
   String get backupAutomaticHint;
+
+  /// No description provided for @backupAutomaticUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or verify a manual backup to start automatic backups until the app locks or restarts.'**
+  String get backupAutomaticUnlock;
+
+  /// No description provided for @backupAutomaticActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups are active until the app locks or restarts.'**
+  String get backupAutomaticActive;
+
+  /// No description provided for @backupAutomaticFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the automatic backup.'**
+  String get backupAutomaticFailed;
+
+  /// No description provided for @backupAutomaticExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Save automatic backup…'**
+  String get backupAutomaticExport;
+
+  /// No description provided for @backupAutomaticLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest automatic backup'**
+  String get backupAutomaticLatest;
 
   /// No description provided for @backupAutomaticReadError.
   ///

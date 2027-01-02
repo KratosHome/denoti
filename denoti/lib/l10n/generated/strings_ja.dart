@@ -619,7 +619,23 @@ class StringsJa extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'この設定はこのデバイスにのみ保存されます。現時点では手動でバックアップを作成してください。';
+      '最後の変更から5分後に、Denoti がこのデバイスに別のバックアップを保存します。';
+
+  @override
+  String get backupAutomaticUnlock =>
+      '手動バックアップを作成または検証すると、アプリがロックまたは再起動されるまで自動バックアップが有効になります。';
+
+  @override
+  String get backupAutomaticActive => 'アプリがロックまたは再起動されるまで自動バックアップは有効です。';
+
+  @override
+  String get backupAutomaticFailed => '自動バックアップを更新できませんでした。';
+
+  @override
+  String get backupAutomaticExport => '自動バックアップを保存…';
+
+  @override
+  String get backupAutomaticLatest => '最新の自動バックアップ';
 
   @override
   String get backupAutomaticReadError => '設定を読み込めませんでした。';

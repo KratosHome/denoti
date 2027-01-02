@@ -652,7 +652,25 @@ class StringsNl extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Deze voorkeur wordt alleen op dit apparaat opgeslagen. Maak voorlopig handmatig back-ups.';
+      'Denoti bewaart op dit apparaat 5 minuten na de laatste wijziging een aparte back-up.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Maak of controleer een handmatige back-up om automatische back-ups in te schakelen totdat de app wordt vergrendeld of opnieuw wordt gestart.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Automatische back-ups zijn actief totdat de app wordt vergrendeld of opnieuw wordt gestart.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'De automatische back-up kon niet worden bijgewerkt.';
+
+  @override
+  String get backupAutomaticExport => 'Automatische back-up opslaan…';
+
+  @override
+  String get backupAutomaticLatest => 'Laatste automatische back-up';
 
   @override
   String get backupAutomaticReadError =>

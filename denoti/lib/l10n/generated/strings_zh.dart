@@ -608,7 +608,22 @@ class StringsZh extends Strings {
   String get backupAutomatic => '自动备份';
 
   @override
-  String get backupAutomaticHint => '此设置仅保存在这台设备上。目前仍需手动创建备份。';
+  String get backupAutomaticHint => '上次更改 5 分钟后，Denoti 会在此设备上单独保存一份备份。';
+
+  @override
+  String get backupAutomaticUnlock => '创建或验证手动备份后，自动备份将开启，直到应用锁定或重启。';
+
+  @override
+  String get backupAutomaticActive => '自动备份已开启，直到应用锁定或重启。';
+
+  @override
+  String get backupAutomaticFailed => '无法更新自动备份。';
+
+  @override
+  String get backupAutomaticExport => '保存自动备份…';
+
+  @override
+  String get backupAutomaticLatest => '最新自动备份';
 
   @override
   String get backupAutomaticReadError => '无法加载此设置。';

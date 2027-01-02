@@ -649,7 +649,25 @@ class StringsFr extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'Ce choix est enregistré uniquement sur cet appareil. Pour le moment, crée tes sauvegardes manuellement.';
+      'Denoti enregistre une sauvegarde distincte sur cet appareil 5 minutes après la dernière modification.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'Crée ou vérifie une sauvegarde manuelle pour activer les sauvegardes automatiques jusqu’au verrouillage ou au redémarrage de l’app.';
+
+  @override
+  String get backupAutomaticActive =>
+      'Les sauvegardes automatiques sont actives jusqu’au verrouillage ou au redémarrage de l’app.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'Impossible de mettre à jour la sauvegarde automatique.';
+
+  @override
+  String get backupAutomaticExport => 'Enregistrer la sauvegarde automatique…';
+
+  @override
+  String get backupAutomaticLatest => 'Dernière sauvegarde automatique';
 
   @override
   String get backupAutomaticReadError =>

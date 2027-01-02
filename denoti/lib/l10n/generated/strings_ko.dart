@@ -617,7 +617,24 @@ class StringsKo extends Strings {
   String get backupAutomatic => '자동 백업';
 
   @override
-  String get backupAutomaticHint => '이 설정은 이 기기에만 저장돼요. 현재는 백업을 직접 만들어야 해요.';
+  String get backupAutomaticHint =>
+      '마지막으로 변경한 지 5분 후에 Denoti가 이 기기에 별도의 백업을 저장해요.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      '수동 백업을 만들거나 확인하면 앱이 잠기거나 다시 시작될 때까지 자동 백업이 켜져요.';
+
+  @override
+  String get backupAutomaticActive => '앱이 잠기거나 다시 시작될 때까지 자동 백업이 켜져 있어요.';
+
+  @override
+  String get backupAutomaticFailed => '자동 백업을 업데이트하지 못했어요.';
+
+  @override
+  String get backupAutomaticExport => '자동 백업 저장…';
+
+  @override
+  String get backupAutomaticLatest => '최근 자동 백업';
 
   @override
   String get backupAutomaticReadError => '설정을 불러오지 못했어요.';

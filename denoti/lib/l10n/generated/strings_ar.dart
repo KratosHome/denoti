@@ -640,7 +640,25 @@ class StringsAr extends Strings {
 
   @override
   String get backupAutomaticHint =>
-      'يُحفظ هذا الاختيار على هذا الجهاز فقط. في الوقت الحالي، عليك إنشاء النسخ الاحتياطية يدويًا.';
+      'يحفظ Denoti نسخة احتياطية منفصلة على هذا الجهاز بعد ٥ دقائق من آخر تغيير.';
+
+  @override
+  String get backupAutomaticUnlock =>
+      'أنشئ نسخة احتياطية يدوية أو تحقّق منها لتفعيل النسخ التلقائي حتى قفل التطبيق أو إعادة تشغيله.';
+
+  @override
+  String get backupAutomaticActive =>
+      'النسخ التلقائي مفعّل حتى قفل التطبيق أو إعادة تشغيله.';
+
+  @override
+  String get backupAutomaticFailed =>
+      'تعذّر تحديث النسخة الاحتياطية التلقائية.';
+
+  @override
+  String get backupAutomaticExport => 'حفظ النسخة الاحتياطية التلقائية…';
+
+  @override
+  String get backupAutomaticLatest => 'آخر نسخة احتياطية تلقائية';
 
   @override
   String get backupAutomaticReadError => 'تعذّر تحميل هذا الإعداد.';

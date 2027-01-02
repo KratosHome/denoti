@@ -20,6 +20,22 @@ enum _RestoreStep { restoring, password, failed }
 class _JournalRestoreHostState extends State<JournalRestoreHost> {
   _ImportFile? _file;
   _RestoreStep _step = _RestoreStep.restoring;
+  _AutomaticBackups? _automatic;
+
+  _AutomaticBackups? automaticFor(ProtectionController access) {
+    final store = widget.store;
+    if (store == null) return null;
+    return _automatic ??= _AutomaticBackups(store, access);
+  }
+
+  @override
+  void didUpdateWidget(JournalRestoreHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      _automatic?.dispose();
+      _automatic = null;
+    }
+  }
 
   bool start(_ImportFile file, String password) {
     final store = widget.store;
@@ -30,6 +46,7 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
         (_file != null && _step != _RestoreStep.password)) {
       return false;
     }
+    _automatic?.stop();
     setState(() {
       _file = file;
       _step = _RestoreStep.restoring;
@@ -94,6 +111,7 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
 
   @override
   void dispose() {
+    _automatic?.dispose();
     if (_file case final file?) unawaited(_discardImport(file.id));
     super.dispose();
   }

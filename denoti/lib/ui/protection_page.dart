@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:convert' show utf8;
 
 import 'package:flutter/services.dart';
@@ -14,6 +14,7 @@ import 'native_services.dart';
 import 'protection.dart';
 import 'sync_editor.dart';
 
+part 'automatic_backups.dart';
 part 'backup_import.dart';
 part 'backup_page.dart';
 part 'backup_restore.dart';

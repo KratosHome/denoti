@@ -653,11 +653,22 @@ class StringsFr extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Crée ou vérifie une sauvegarde manuelle pour activer les sauvegardes automatiques jusqu’au verrouillage ou au redémarrage de l’app.';
+      'Crée ou vérifie une sauvegarde manuelle pour que Denoti enregistre la clé dans le trousseau de cet appareil.';
 
   @override
   String get backupAutomaticActive =>
-      'Les sauvegardes automatiques sont actives jusqu’au verrouillage ou au redémarrage de l’app.';
+      'Les sauvegardes reprennent automatiquement au déverrouillage ou au redémarrage de l’app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Impossible d’accéder à la clé de sauvegarde dans le trousseau. Vérifie à nouveau la sauvegarde manuelle.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Les sauvegardes automatiques sont désactivées. Déverrouille le trousseau pour supprimer la clé enregistrée.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Vérification du trousseau…';
 
   @override
   String get backupAutomaticFailed =>

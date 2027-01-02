@@ -90,26 +90,41 @@ void main() {
   int? automaticStamp;
   late Future<bool> Function() readPreference;
   late Future<bool> Function(bool) writePreference;
+  late Future<int?> Function() resume;
+  late List<int> deadlines;
+  late int resumes;
   setUp(() {
     calls = [];
     requested = false;
     automaticStamp = null;
     readPreference = () async => requested;
     writePreference = (value) async => requested = value;
+    resume = () async => null;
+    deadlines = [];
+    resumes = 0;
     handle = (call) async => call.method == 'lastModified' ? null : date;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'lastAutomaticModified') {
-        expect(call.arguments, isNull);
+        expectSync(call.arguments, isNull);
         return automaticStamp;
       }
       if (call.method == 'getAutomaticBackupRequested') {
-        expect(call.arguments, isNull);
+        expectSync(call.arguments, isNull);
         return readPreference();
       }
       if (call.method == 'setAutomaticBackupRequested') {
         return writePreference(call.arguments as bool);
+      }
+      if (call.method == 'resumeAutomaticSession') {
+        expectSync(call.arguments, isNull);
+        resumes++;
+        return resume();
+      }
+      if (call.method == 'scheduleAutomaticBackup') {
+        deadlines.add(call.arguments as int);
+        return null;
       }
       calls.add(call);
       return handle(call);
@@ -246,6 +261,9 @@ void main() {
       if (call.method == 'lastModified' && create) return null;
       if (call.method == 'createAutomatic') return automaticStamp = date + 1000;
       if (call.method == 'exportAutomatic') return 'test.denoti';
+      if (call.method == 'create' || call.method == 'verify') {
+        return {'modified': date, 'keySaved': true};
+      }
       return date;
     };
     final s = await t.openStorage(journal: store, size: passwordWindow);
@@ -262,6 +280,191 @@ void main() {
     expect(find.text(s.backupAutomaticActive), findsOneWidget);
     return s;
   }
+
+  testWidgets(
+    'Keychain resumes on cold start without opening settings or sending a password',
+    (t) async {
+      final store = JournalStore.memory()..markStarted();
+      addTearDown(store.close);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      requested = true;
+      resume = () async => 0;
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      expect(resumes, 1);
+      await t.pump(delay);
+      expect(calls, isEmpty);
+      store.save(day, (mood: 4, note: 'After startup'));
+      await t.pump();
+      expect(deadlines.single, greaterThan(0));
+      await t.pump(delay);
+      expect(calls.single.method, 'createAutomatic');
+      expect(calls.single.arguments, isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Restart preserves the remaining time without a full new delay', (
+    t,
+  ) async {
+    final store = JournalStore.memory()..markStarted();
+    addTearDown(store.close);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    resume = () async =>
+        DateTime.now().add(const Duration(minutes: 2)).millisecondsSinceEpoch;
+    await t.pumpWidget(Denoti(store: store));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(minutes: 1));
+    expect(writes(), isEmpty);
+    await t.pump(const Duration(seconds: 61));
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A pending backup survives a restart and waits for unlock', (
+    t,
+  ) async {
+    final store = JournalStore.memory()..markStarted();
+    await startAutomatic(t, store);
+    store.save(day, (mood: null, note: 'Before restart'));
+    await t.pump();
+    expect(deadlines.single, greaterThan(0));
+    await t.pumpWidget(const SizedBox.shrink());
+    resumes = 0;
+    calls.clear();
+    resume = () async => 1;
+    const protection = MethodChannel('test.backup.unlock');
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      protection,
+      (call) async => {
+        'accepted': true,
+        'enabled': true,
+        'biometric': false,
+        'delay': 0,
+        'kind': 'none',
+        'retryAfter': 0,
+      },
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(protection, null));
+    await t.pumpWidget(Denoti(store: store, protectionChannel: protection));
+    await t.pumpAndSettle();
+    final access = ProtectionScope.of(t.element(find.byType(Scaffold).first));
+    expect(access.locked, isTrue);
+    expect(resumes, 0);
+    expect(writes(), isEmpty);
+    expect(await access.run('unlock'), isNull);
+    await t.pumpAndSettle();
+    expect(resumes, 1);
+    expect(writes(), hasLength(1));
+    expect(
+      calls.any((c) => c.method == 'verify' || c.method == 'create'),
+      isFalse,
+    );
+    resume = () async => 0;
+    access.lock();
+    await t.pumpAndSettle();
+    expect(calls.last.method, 'endAutomaticSession');
+    expect(await access.run('unlock'), isNull);
+    await t.pumpAndSettle();
+    expect(resumes, 2);
+    await t.pump(delay);
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('An edit during Keychain lookup restarts an overdue deadline', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    final pending = Completer<int>();
+    resume = () => pending.future;
+    final s = await t.openStorage(journal: store);
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupAutomaticKeyPending), findsOneWidget);
+    store.save(day, (mood: 4, note: 'Newer edit'));
+    await t.pump();
+    pending.complete(1);
+    await t.pumpAndSettle();
+    expect(find.text(s.backupAutomaticActive), findsOneWidget);
+    await t.pump(const Duration(minutes: 4));
+    expect(writes(), isEmpty);
+    await t.pump(const Duration(minutes: 1));
+    expect(writes(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Disabling while Keychain is loading ignores a late session', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    final pending = Completer<int>();
+    resume = () => pending.future;
+    final s = await t.openStorage(journal: store);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    expect(calls.last.method, 'endAutomaticSession');
+    pending.complete(1);
+    await t.pumpAndSettle();
+    store.save(day, (mood: 4, note: 'Disabled'));
+    await t.pump();
+    await t.pump(delay);
+    expect(writes(), isEmpty);
+    expect(find.text(s.backupAutomaticActive), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Keychain failures keep manual verification available and never display secrets',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      requested = true;
+      resume = () async =>
+          throw PlatformException(code: 'keychain', message: 'private');
+      var saved = false;
+      handle = (call) async => call.method == 'verify'
+          ? {'modified': date, 'keySaved': saved}
+          : date;
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      expect(find.text(s.backupAutomaticKeyError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      for (final value in [false, true]) {
+        saved = value;
+        await t.fill(passphrase);
+        await t.choose(keyed('protection-backup-submit'));
+        expect(find.text(s.backupSuccess), findsOneWidget);
+        expect(
+          find.text(s.backupAutomaticKeyError),
+          saved ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text(s.backupAutomaticActive),
+          saved ? findsOneWidget : findsNothing,
+        );
+      }
+      writePreference = (value) async {
+        requested = value;
+        throw PlatformException(code: 'keyRemoval', message: 'private');
+      };
+      await t.choose(automatic);
+      expect(preference(t).value, isFalse);
+      expect(find.text(s.backupAutomaticKeyRemovalError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.text(s.backupAutomaticKeyRemovalError), findsNothing);
+      expect(resumes, 1);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'Five quiet minutes after the last committed edit save one separate backup',
@@ -345,6 +548,7 @@ void main() {
       if (call.method == 'createAutomatic' && writes().length == 1) {
         throw PlatformException(code: 'stale');
       }
+      if (call.method == 'verify') return {'modified': date, 'keySaved': true};
       return date + 1000;
     };
     store.save(day, (mood: null, note: 'Saved'));

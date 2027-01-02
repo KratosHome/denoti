@@ -29,6 +29,13 @@ private var interactionAllowed = true
 private var deviceOperations: [Bool] = []
 private var readStatus: OSStatus = errSecSuccess
 private var mutationStatus: OSStatus = errSecSuccess
+private let protectedBuild = CommandLine.arguments.contains("--protected")
+func SecTaskCopyValueForEntitlement(
+  _ task: SecTask, _ key: CFString, _ error: UnsafeMutablePointer<Unmanaged<CFError>?>?
+) -> CFTypeRef? {
+  precondition(key as String == "com.apple.application-identifier")
+  return protectedBuild ? "test.app" as CFString : nil
+}
 func SecKeychainGetUserInteractionAllowed(_ allowed: UnsafeMutablePointer<DarwinBoolean>) -> OSStatus {
   allowed.pointee = DarwinBoolean(interactionAllowed)
   return errSecSuccess
@@ -38,11 +45,29 @@ func SecKeychainSetUserInteractionAllowed(_ allowed: Bool) -> OSStatus {
   return errSecSuccess
 }
 private func observe(_ query: CFDictionary) {
-  if (query as NSDictionary)[kSecAttrAccount] as? String == "sync-v1" {
+  let attributes = query as NSDictionary
+  switch attributes[kSecAttrAccount] as? String {
+  case "automatic-v1":
+    precondition(!Thread.isMainThread)
+    let service = (Bundle.main.bundleIdentifier ?? "app.denoti.journal") + ".backup-vault"
+    precondition(attributes[kSecAttrService] as? String == service)
+    precondition(attributes[kSecAttrSynchronizable] as? Bool == false)
+    precondition(attributes[kSecUseDataProtectionKeychain] as? Bool == protectedBuild)
+    if protectedBuild {
+      let context = attributes[kSecUseAuthenticationContext] as? LAContext
+      precondition(context?.interactionNotAllowed == true)
+      if attributes[kSecValueData] != nil {
+        precondition(attributes[kSecAttrAccessible] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+      }
+    } else {
+      precondition(!interactionAllowed && attributes[kSecAttrAccessible] == nil)
+    }
+  case "sync-v1":
     precondition(!Thread.isMainThread)
     deviceOperations.append(interactionAllowed)
-  } else {
+  case "journal":
     precondition(interactionAllowed)
+  default: fatalError("Unexpected account")
   }
 }
 func SecItemCopyMatching(_ query: CFDictionary, _ output: inout CFTypeRef?) -> OSStatus {
@@ -130,9 +155,44 @@ private final class Driver {
     return snapshot
   }
 }
+private func checkBackupVault() throws {
+  let vault = DenotiBackupVault()
+  let missing = try vault.read()
+  precondition(missing == nil)
+  let first = Data([0, 255, 128, 11])
+  let second = Data([200, 0, 99])
+  try vault.save(first)
+  let reopened = try DenotiBackupVault().read()
+  precondition(reopened == first)
+  try vault.save(second)
+  let updated = try vault.read()
+  precondition(updated == second)
+  for error in [errSecInteractionNotAllowed, errSecNotAvailable, errSecAuthFailed] {
+    readStatus = error
+    do { _ = try vault.read(); fatalError("Expected read failure") } catch {}
+    readStatus = errSecSuccess
+    mutationStatus = error
+    do { try vault.save(first); fatalError("Expected update failure") } catch {}
+    do { try vault.clear(); fatalError("Expected deletion failure") } catch {}
+    mutationStatus = errSecSuccess
+    precondition(keychainData == second && interactionAllowed)
+  }
+  interactionAllowed = false
+  try vault.clear()
+  try vault.clear()
+  let cleared = try vault.read()
+  precondition(cleared == nil && !interactionAllowed)
+  interactionAllowed = true
+}
+
 @main @MainActor
 struct LocalTests {
   static func main() async throws {
+    try await Task.detached { try checkBackupVault() }.value
+    if protectedBuild {
+      print("PASS: noninteractive device-only backup key storage")
+      return
+    }
 
     let d = Driver()
     let vault = FlutterMethodChannel.handlers["app.denoti.journal/device_vault"]!

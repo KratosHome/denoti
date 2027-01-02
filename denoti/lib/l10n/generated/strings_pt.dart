@@ -653,11 +653,22 @@ class StringsPt extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Crie ou verifique um backup manual para ativar os backups automáticos até que o app seja bloqueado ou reiniciado.';
+      'Crie ou verifique um backup manual para que o Denoti salve a chave nas Chaves deste dispositivo.';
 
   @override
   String get backupAutomaticActive =>
-      'Os backups automáticos ficam ativos até que o app seja bloqueado ou reiniciado.';
+      'Os backups são retomados automaticamente ao desbloquear ou reiniciar o app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Não foi possível acessar a chave do backup nas Chaves. Verifique o backup manual novamente.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Os backups automáticos estão desativados. Desbloqueie as Chaves para remover a chave salva.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Verificando as Chaves…';
 
   @override
   String get backupAutomaticFailed =>

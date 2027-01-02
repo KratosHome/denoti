@@ -647,11 +647,22 @@ class StringsBn extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'নিজে একটি ব্যাকআপ তৈরি বা যাচাই করুন। অ্যাপ লক হওয়া বা আবার চালু হওয়া পর্যন্ত স্বয়ংক্রিয় ব্যাকআপ চালু থাকবে।';
+      'নিজে একটি ব্যাকআপ তৈরি বা যাচাই করুন, যাতে Denoti এই ডিভাইসের কীচেইনে চাবিটি সংরক্ষণ করতে পারে।';
 
   @override
   String get backupAutomaticActive =>
-      'অ্যাপ লক হওয়া বা আবার চালু হওয়া পর্যন্ত স্বয়ংক্রিয় ব্যাকআপ চালু থাকবে।';
+      'অ্যাপ আনলক করলে বা আবার চালু করলে ব্যাকআপ নিজে থেকেই আবার শুরু হবে।';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'কীচেইনে ব্যাকআপের চাবি অ্যাক্সেস করা যাচ্ছে না। নিজের তৈরি ব্যাকআপটি আবার যাচাই করুন।';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'স্বয়ংক্রিয় ব্যাকআপ বন্ধ আছে। সংরক্ষিত কী মুছতে কীচেইন আনলক করো।';
+
+  @override
+  String get backupAutomaticKeyPending => 'কীচেইন যাচাই করা হচ্ছে…';
 
   @override
   String get backupAutomaticFailed => 'স্বয়ংক্রিয় ব্যাকআপ আপডেট করা যায়নি।';

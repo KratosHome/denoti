@@ -622,10 +622,21 @@ class StringsKo extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      '수동 백업을 만들거나 확인하면 앱이 잠기거나 다시 시작될 때까지 자동 백업이 켜져요.';
+      '수동 백업을 만들거나 확인하면 Denoti가 이 기기의 키체인에 키를 저장해요.';
 
   @override
-  String get backupAutomaticActive => '앱이 잠기거나 다시 시작될 때까지 자동 백업이 켜져 있어요.';
+  String get backupAutomaticActive => '앱 잠금을 해제하거나 앱을 다시 시작하면 백업이 자동으로 재개돼요.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      '키체인의 백업 키에 접근할 수 없어요. 수동 백업을 다시 확인해 주세요.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      '자동 백업이 꺼져 있습니다. 저장된 키를 삭제하려면 키체인 잠금을 해제하세요.';
+
+  @override
+  String get backupAutomaticKeyPending => '키체인 확인 중…';
 
   @override
   String get backupAutomaticFailed => '자동 백업을 업데이트하지 못했어요.';

@@ -611,10 +611,19 @@ class StringsZh extends Strings {
   String get backupAutomaticHint => '上次更改 5 分钟后，Denoti 会在此设备上单独保存一份备份。';
 
   @override
-  String get backupAutomaticUnlock => '创建或验证手动备份后，自动备份将开启，直到应用锁定或重启。';
+  String get backupAutomaticUnlock => '创建或验证手动备份，以便 Denoti 将密钥存入此设备的钥匙串。';
 
   @override
-  String get backupAutomaticActive => '自动备份已开启，直到应用锁定或重启。';
+  String get backupAutomaticActive => '解锁或重启应用后，备份会自动恢复。';
+
+  @override
+  String get backupAutomaticKeyError => '无法访问钥匙串中的备份密钥。请重新验证手动备份。';
+
+  @override
+  String get backupAutomaticKeyRemovalError => '自动备份已关闭。请解锁钥匙串以移除已保存的密钥。';
+
+  @override
+  String get backupAutomaticKeyPending => '正在检查钥匙串…';
 
   @override
   String get backupAutomaticFailed => '无法更新自动备份。';

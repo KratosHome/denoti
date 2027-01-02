@@ -653,11 +653,22 @@ class StringsVi extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Hãy tạo hoặc xác minh bản sao lưu thủ công để bật sao lưu tự động cho đến khi ứng dụng bị khóa hoặc khởi động lại.';
+      'Tạo hoặc xác minh bản sao lưu thủ công để Denoti lưu khóa vào Chuỗi khóa của thiết bị này.';
 
   @override
   String get backupAutomaticActive =>
-      'Sao lưu tự động đang bật cho đến khi ứng dụng bị khóa hoặc khởi động lại.';
+      'Quá trình sao lưu sẽ tự động tiếp tục khi bạn mở khóa hoặc khởi động lại ứng dụng.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Không thể truy cập khóa sao lưu trong Chuỗi khóa. Hãy xác minh lại bản sao lưu thủ công.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Đã tắt sao lưu tự động. Hãy mở khóa Chuỗi khóa để xóa khóa đã lưu.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Đang kiểm tra Chuỗi khóa…';
 
   @override
   String get backupAutomaticFailed => 'Không thể cập nhật bản sao lưu tự động.';

@@ -650,11 +650,22 @@ class StringsTr extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Elle bir yedek oluştur veya mevcut bir manuel yedeği doğrula. Uygulama kilitlenene veya yeniden başlatılana kadar otomatik yedekleme açık kalır.';
+      'Denoti’nin anahtarı bu cihazın Anahtar Zinciri’ne kaydetmesi için manuel bir yedek oluştur veya mevcut yedeği doğrula.';
 
   @override
   String get backupAutomaticActive =>
-      'Otomatik yedekleme, uygulama kilitlenene veya yeniden başlatılana kadar açık.';
+      'Uygulamanın kilidini açtığında veya uygulamayı yeniden başlattığında yedekleme otomatik olarak devam eder.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Anahtar Zinciri’ndeki yedekleme anahtarına erişilemiyor. Manuel yedeği tekrar doğrula.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Otomatik yedekleme kapalı. Kayıtlı anahtarı silmek için Anahtar Zinciri’nin kilidini aç.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Anahtar Zinciri kontrol ediliyor…';
 
   @override
   String get backupAutomaticFailed => 'Otomatik yedek güncellenemedi.';

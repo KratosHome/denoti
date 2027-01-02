@@ -22,19 +22,24 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
   _RestoreStep _step = _RestoreStep.restoring;
   _AutomaticBackups? _automatic;
 
-  _AutomaticBackups? automaticFor(ProtectionController access) {
+  void _attachBackups() {
     final store = widget.store;
-    if (store == null) return null;
-    return _automatic ??= _AutomaticBackups(store, access);
+    final access = ProtectionScope.of(context);
+    if (_automatic?.store == store && _automatic?.access == access) return;
+    _automatic?.dispose();
+    _automatic = store == null ? null : _AutomaticBackups(store, access);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachBackups();
   }
 
   @override
   void didUpdateWidget(JournalRestoreHost oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.store != widget.store) {
-      _automatic?.dispose();
-      _automatic = null;
-    }
+    if (oldWidget.store != widget.store) _attachBackups();
   }
 
   bool start(_ImportFile file, String password) {
@@ -46,7 +51,7 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
         (_file != null && _step != _RestoreStep.password)) {
       return false;
     }
-    _automatic?.stop();
+    _automatic?.pauseForRestore();
     setState(() {
       _file = file;
       _step = _RestoreStep.restoring;
@@ -95,6 +100,7 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
     if (!mounted) return;
     setState(() => _file = null);
     store.journalRestored();
+    _automatic?.finishRestore();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -107,6 +113,7 @@ class _JournalRestoreHostState extends State<JournalRestoreHost> {
     if (_step == _RestoreStep.restoring) return;
     unawaited(_discardImport(_file!.id));
     setState(() => _file = null);
+    _automatic?.finishRestore();
   }
 
   @override

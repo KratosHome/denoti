@@ -653,11 +653,22 @@ class StringsIt extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Crea o verifica un backup manuale per attivare i backup automatici fino al blocco o al riavvio dell’app.';
+      'Crea o verifica un backup manuale per consentire a Denoti di salvare la chiave nel portachiavi di questo dispositivo.';
 
   @override
   String get backupAutomaticActive =>
-      'I backup automatici sono attivi fino al blocco o al riavvio dell’app.';
+      'I backup riprendono automaticamente quando sblocchi o riavvii l’app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Impossibile accedere alla chiave del backup nel portachiavi. Verifica di nuovo il backup manuale.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'I backup automatici sono disattivati. Sblocca il portachiavi per rimuovere la chiave salvata.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Verifica del portachiavi…';
 
   @override
   String get backupAutomaticFailed =>

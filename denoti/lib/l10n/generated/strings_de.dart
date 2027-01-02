@@ -657,11 +657,22 @@ class StringsDe extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Erstelle oder prüfe ein manuelles Backup. Damit aktivierst du automatische Backups, bis die App gesperrt oder neu gestartet wird.';
+      'Erstelle oder prüfe ein manuelles Backup, damit Denoti den Schlüssel im Schlüsselbund dieses Geräts speichern kann.';
 
   @override
   String get backupAutomaticActive =>
-      'Automatische Backups sind aktiv, bis die App gesperrt oder neu gestartet wird.';
+      'Nach dem Entsperren oder Neustart der App werden Backups automatisch fortgesetzt.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Kein Zugriff auf den Backup-Schlüssel im Schlüsselbund. Prüfe das manuelle Backup erneut.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatische Backups sind aus. Entsperre den Schlüsselbund, um den gespeicherten Schlüssel zu entfernen.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Schlüsselbund wird geprüft…';
 
   @override
   String get backupAutomaticFailed =>

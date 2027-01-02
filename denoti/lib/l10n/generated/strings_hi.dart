@@ -649,11 +649,22 @@ class StringsHi extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'मैन्युअल बैकअप बनाएँ या उसकी जाँच करें। इसके बाद, ऐप लॉक या रीस्टार्ट होने तक बैकअप अपने आप बनेंगे।';
+      'मैन्युअल बैकअप बनाएँ या उसकी जाँच करें, ताकि Denoti इस डिवाइस की कीचेन में कुंजी सेव कर सके।';
 
   @override
   String get backupAutomaticActive =>
-      'ऐप लॉक या रीस्टार्ट होने तक बैकअप अपने आप बनते रहेंगे।';
+      'ऐप अनलॉक या रीस्टार्ट करने पर बैकअप अपने आप फिर से बनने लगेंगे।';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'कीचेन में बैकअप की कुंजी का ऐक्सेस नहीं मिल रहा है। मैन्युअल बैकअप की फिर से जाँच करें।';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'अपने आप बैकअप बनाना बंद है। सहेजी गई कुंजी हटाने के लिए कीचेन अनलॉक करें।';
+
+  @override
+  String get backupAutomaticKeyPending => 'कीचेन की जाँच हो रही है…';
 
   @override
   String get backupAutomaticFailed => 'अपने आप बना बैकअप अपडेट नहीं हो सका।';

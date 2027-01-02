@@ -644,11 +644,22 @@ class StringsAr extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'أنشئ نسخة احتياطية يدوية أو تحقّق منها لتفعيل النسخ التلقائي حتى قفل التطبيق أو إعادة تشغيله.';
+      'أنشئ نسخة احتياطية يدوية أو تحقّق منها ليحفظ Denoti المفتاح في سلسلة مفاتيح هذا الجهاز.';
 
   @override
   String get backupAutomaticActive =>
-      'النسخ التلقائي مفعّل حتى قفل التطبيق أو إعادة تشغيله.';
+      'يُستأنف النسخ الاحتياطي تلقائيًا بعد فتح قفل التطبيق أو إعادة تشغيله.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'تعذّر الوصول إلى مفتاح النسخة الاحتياطية في سلسلة المفاتيح. تحقّق من النسخة اليدوية مجددًا.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'أُوقف النسخ الاحتياطي التلقائي. افتح قفل سلسلة المفاتيح لإزالة المفتاح المحفوظ.';
+
+  @override
+  String get backupAutomaticKeyPending => 'جارٍ التحقّق من سلسلة المفاتيح…';
 
   @override
   String get backupAutomaticFailed =>

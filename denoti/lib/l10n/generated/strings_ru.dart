@@ -650,11 +650,22 @@ class StringsRu extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Создай или проверь копию вручную, чтобы включить автоматическое копирование до блокировки или перезапуска приложения.';
+      'Создай или проверь копию вручную, чтобы Denoti сохранил ключ в связке ключей этого устройства.';
 
   @override
   String get backupAutomaticActive =>
-      'Автоматическое копирование включено до блокировки или перезапуска приложения.';
+      'После разблокировки или перезапуска приложения копирование возобновится автоматически.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Нет доступа к ключу резервной копии в связке ключей. Ещё раз проверь копию, созданную вручную.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Автоматические копии отключены. Разблокируй Связку ключей, чтобы удалить сохранённый ключ.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Проверяем связку ключей…';
 
   @override
   String get backupAutomaticFailed =>

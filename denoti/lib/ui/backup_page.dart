@@ -6,7 +6,7 @@ Future<void> showJournalBackup(BuildContext context) async {
   if (access.blocked) return;
   final automatic = context
       .findAncestorStateOfType<_JournalRestoreHostState>()
-      ?.automaticFor(access);
+      ?._automatic;
   if (automatic == null) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
@@ -472,8 +472,13 @@ class _AutomaticBackupPreferenceState
       }
       if (mounted || next != null) automatic.preferenceChanged(result);
       _requested = result;
-    } on Object {
-      _failed = true;
+    } on Object catch (error) {
+      if (error is PlatformException && error.code == 'keyRemoval') {
+        automatic.preferenceChanged(false, pendingRemoval: true);
+        _requested = false;
+      } else {
+        _failed = true;
+      }
     } finally {
       if (mounted) setState(() => _pending = false);
     }
@@ -539,9 +544,11 @@ class _AutomaticBackupPreferenceState
                             ],
                           ),
                           Text(s.backupAutomaticHint, style: _body(context)),
-                          if (value)
+                          if (value && !automatic.keyFailed)
                             Text(
-                              automatic.active
+                              automatic.checkingKey
+                                  ? s.backupAutomaticKeyPending
+                                  : automatic.active
                                   ? s.backupAutomaticActive
                                   : s.backupAutomaticUnlock,
                               style: _body(context)
@@ -560,6 +567,14 @@ class _AutomaticBackupPreferenceState
               ],
             ),
           if (automatic.saving) const LinearProgressIndicator(),
+          if (automatic.removalFailed) ...[
+            _error(context, s.backupAutomaticKeyRemovalError),
+            TextButton(
+              onPressed: canChange ? _update : null,
+              child: Text(s.retry),
+            ),
+          ],
+          if (automatic.keyFailed) _error(context, s.backupAutomaticKeyError),
           if (automatic.failed) ...[
             _error(context, s.backupAutomaticFailed),
             if (automatic.active)

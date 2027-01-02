@@ -654,11 +654,22 @@ class StringsId extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Buat atau verifikasi cadangan manual untuk mengaktifkan pencadangan otomatis hingga aplikasi terkunci atau dimulai ulang.';
+      'Buat atau verifikasi cadangan manual agar Denoti dapat menyimpan kunci di Rantai Kunci perangkat ini.';
 
   @override
   String get backupAutomaticActive =>
-      'Pencadangan otomatis aktif hingga aplikasi terkunci atau dimulai ulang.';
+      'Pencadangan otomatis dilanjutkan saat aplikasi dibuka kuncinya atau dimulai ulang.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Kunci cadangan di Rantai Kunci tidak dapat diakses. Verifikasi ulang cadangan manual.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Pencadangan otomatis nonaktif. Buka kunci Rantai Kunci untuk menghapus kunci yang tersimpan.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Memeriksa Rantai Kunci…';
 
   @override
   String get backupAutomaticFailed => 'Cadangan otomatis gagal diperbarui.';

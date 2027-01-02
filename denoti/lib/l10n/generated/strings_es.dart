@@ -654,11 +654,22 @@ class StringsEs extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Crea o verifica una copia manual para activar las copias automáticas hasta que la app se bloquee o se reinicie.';
+      'Crea o verifica una copia manual para que Denoti guarde la clave en el llavero de este dispositivo.';
 
   @override
   String get backupAutomaticActive =>
-      'Las copias automáticas estarán activas hasta que la app se bloquee o se reinicie.';
+      'Las copias se reanudan automáticamente al desbloquear o reiniciar la app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'No se puede acceder a la clave de la copia en el llavero. Vuelve a verificar la copia manual.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Las copias automáticas están desactivadas. Desbloquea el llavero para eliminar la clave guardada.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Comprobando el llavero…';
 
   @override
   String get backupAutomaticFailed =>

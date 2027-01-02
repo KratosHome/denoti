@@ -656,11 +656,22 @@ class StringsNl extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Maak of controleer een handmatige back-up om automatische back-ups in te schakelen totdat de app wordt vergrendeld of opnieuw wordt gestart.';
+      'Maak of controleer een handmatige back-up zodat Denoti de sleutel in de sleutelhanger van dit apparaat kan bewaren.';
 
   @override
   String get backupAutomaticActive =>
-      'Automatische back-ups zijn actief totdat de app wordt vergrendeld of opnieuw wordt gestart.';
+      'Back-ups worden automatisch hervat als je de app ontgrendelt of opnieuw start.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Geen toegang tot de back-upsleutel in de sleutelhanger. Controleer de handmatige back-up opnieuw.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatische reservekopieën zijn uitgeschakeld. Ontgrendel de sleutelhanger om de bewaarde sleutel te verwijderen.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Sleutelhanger controleren…';
 
   @override
   String get backupAutomaticFailed =>

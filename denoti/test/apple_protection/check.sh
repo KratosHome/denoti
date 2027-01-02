@@ -13,8 +13,9 @@ xcrun swiftc "${flags[@]}" -module-name FlutterMacOS -emit-module -emit-object \
 xcrun swiftc "${flags[@]}" -I "$work" "$source" "$here/ProtectionTests.swift" "$work/FlutterMacOS.o" -o "$work/check"
 # Refuse to run if the linker chose a real Keychain or LA entry point.
 xcrun nm -u "$work/check" > "$work/imports"
-if grep -E 'SecItem(Add|CopyMatching|Delete|Update)|SecKeychain(Get|Set)UserInteractionAllowed|LAContext|SecRandomCopyBytes' "$work/imports"; then
+if grep -E 'SecItem(Add|CopyMatching|Delete|Update)|SecKeychain(Get|Set)UserInteractionAllowed|LAContext|SecRandomCopyBytes|SecTaskCopyValueForEntitlement' "$work/imports"; then
   echo 'Unsafe mock resolution. Test binary will not be run.' >&2
   exit 1
 fi
 "$work/check"
+"$work/check" --protected

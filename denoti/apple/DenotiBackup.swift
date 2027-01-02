@@ -17,11 +17,21 @@ struct DenotiBackup {
   private var archive: URL { folder.appendingPathComponent("Journal.denoti") }
   private var automatic: URL { folder.appendingPathComponent("Automatic.denoti") }
 
-  // Only a verified manual copy can authorize this in-memory session.
+  // Only a verified manual copy can authorize an automatic backup.
   struct Session: Sendable {
     fileprivate let header: Data
     fileprivate let secret: SymmetricKey
     fileprivate let fingerprint: SHA256.Digest
+
+    // Keychain record v1. Recover the salt from the matching manual file.
+    fileprivate static let version: UInt8 = 1
+    fileprivate static let keySize = SymmetricKeySize.bits256.bitCount / 8
+    var keychainData: Data {
+      var data = Data([Self.version])
+      data.append(contentsOf: fingerprint)
+      secret.withUnsafeBytes { data.append(contentsOf: $0) }
+      return data
+    }
   }
 
   // V1: authenticated magic + version + 16-byte salt, then CryptoKit nonce, ciphertext and tag.
@@ -111,6 +121,24 @@ struct DenotiBackup {
   func verifySession(password: String) throws -> (date: Date, session: Session) {
     try Self.validate(password)
     return try verify(archive, password: password, expected: nil)
+  }
+
+  func resumeSession(from data: Data) throws -> Session {
+    guard data.count == 1 + SHA256.byteCount + Session.keySize, data.first == Session.version,
+      try lastModified() != nil
+    else { throw DenotiBackupError.stale }
+    do {
+      let (bytes, _) = try encrypted(archive)
+      let fingerprint = SHA256.hash(data: bytes)
+      guard data.dropFirst().starts(with: fingerprint) else { throw DenotiBackupError.stale }
+      let secret = SymmetricKey(data: data.suffix(Session.keySize))
+      _ = try Self.inspect(bytes, secret: secret, expected: nil)
+      return Session(header: bytes.prefix(Self.headerSize), secret: secret, fingerprint: fingerprint)
+    } catch DenotiBackupError.unavailable {
+      throw DenotiBackupError.unavailable
+    } catch {
+      throw DenotiBackupError.stale
+    }
   }
 
   func export(expected: Int64) throws -> DenotiBackupExport {

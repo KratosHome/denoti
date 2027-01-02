@@ -653,11 +653,22 @@ class StringsPl extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Utwórz lub sprawdź ręczną kopię zapasową, aby włączyć automatyczne kopie do czasu zablokowania lub ponownego uruchomienia aplikacji.';
+      'Utwórz lub sprawdź ręczną kopię zapasową, aby Denoti mogło zapisać klucz w pęku kluczy tego urządzenia.';
 
   @override
   String get backupAutomaticActive =>
-      'Automatyczne kopie są włączone do czasu zablokowania lub ponownego uruchomienia aplikacji.';
+      'Po odblokowaniu lub ponownym uruchomieniu aplikacji tworzenie kopii zostanie automatycznie wznowione.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Brak dostępu do klucza kopii zapasowej w pęku kluczy. Sprawdź ponownie ręczną kopię zapasową.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Kopie automatyczne są wyłączone. Odblokuj pęk kluczy, aby usunąć zapisany klucz.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Sprawdzanie pęku kluczy…';
 
   @override
   String get backupAutomaticFailed =>

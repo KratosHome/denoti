@@ -646,11 +646,22 @@ class StringsTh extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'สร้างหรือตรวจสอบข้อมูลสำรองด้วยตนเองเพื่อเปิดการสำรองข้อมูลอัตโนมัติจนกว่าแอปจะล็อกหรือเริ่มทำงานใหม่';
+      'สร้างหรือตรวจสอบข้อมูลสำรองด้วยตนเองเพื่อให้ Denoti บันทึกกุญแจไว้ในพวงกุญแจของอุปกรณ์นี้';
 
   @override
   String get backupAutomaticActive =>
-      'การสำรองข้อมูลอัตโนมัติเปิดอยู่จนกว่าแอปจะล็อกหรือเริ่มทำงานใหม่';
+      'การสำรองข้อมูลจะดำเนินต่อโดยอัตโนมัติเมื่อปลดล็อกหรือเปิดแอปใหม่';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'เข้าถึงกุญแจสำรองข้อมูลในพวงกุญแจไม่ได้ โปรดตรวจสอบข้อมูลสำรองที่สร้างด้วยตนเองอีกครั้ง';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'ปิดการสำรองข้อมูลอัตโนมัติแล้ว ปลดล็อคพวงกุญแจเพื่อลบกุญแจที่บันทึกไว้';
+
+  @override
+  String get backupAutomaticKeyPending => 'กำลังตรวจสอบพวงกุญแจ…';
 
   @override
   String get backupAutomaticFailed => 'อัปเดตข้อมูลสำรองอัตโนมัติไม่ได้';

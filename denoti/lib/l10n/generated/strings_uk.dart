@@ -648,11 +648,22 @@ class StringsUk extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Створи або перевір ручну копію, щоб увімкнути автоматичне копіювання до блокування або перезапуску застосунку.';
+      'Створи або перевір ручну копію, щоб Denoti зберіг ключ у В’язці ключів цього пристрою.';
 
   @override
   String get backupAutomaticActive =>
-      'Автоматичне копіювання активне до блокування або перезапуску застосунку.';
+      'Після розблокування або перезапуску застосунку копіювання відновиться автоматично.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Немає доступу до ключа резервної копії у В’язці ключів. Перевір ручну копію ще раз.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Автоматичні копії вимкнено. Розблокуй В’язку ключів, щоб видалити збережений ключ.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Перевіряємо В’язку ключів…';
 
   @override
   String get backupAutomaticFailed => 'Не вдалося оновити автоматичну копію.';

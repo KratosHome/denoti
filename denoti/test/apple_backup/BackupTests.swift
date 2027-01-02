@@ -310,13 +310,27 @@ struct BackupTests {
     let missing = try backup.lastAutomaticModified()
     precondition(missing == nil)
     try expectFailure(.stale) { try backup.exportAutomatic(expected: 123) }
+    let record = session.keychainData
+    precondition(record.count == 65 && record.range(of: Data(passphrase.utf8)) == nil)
+    let reopened = DenotiBackup(directory: backup.directory)
+    for malformed in [Data(), record.dropLast(), record + Data([0])] {
+      try expectFailure(.stale) { try reopened.resumeSession(from: malformed) }
+    }
+    for index in [0, 1, record.count - 1] {
+      var corrupted = record
+      corrupted[index] ^= 1
+      try expectFailure(.stale) { try reopened.resumeSession(from: corrupted) }
+    }
+    let resumed = try reopened.resumeSession(from: record)
+    precondition(resumed.keychainData == record)
     try Data("interrupted".utf8).write(to: pending)
-    _ = try backup.createAutomatic(session: session) { true }
+    _ = try reopened.createAutomatic(session: resumed) { true }
     let first = try Data(contentsOf: file)
     precondition(!files.fileExists(atPath: pending.path))
     exec("INSERT INTO entries VALUES ('2026-12-21', 5, 'new automatic marker')")
     let next = try backup.verifySession(password: passphrase)
-    let date = try backup.createAutomatic(session: next.session) { true }
+    let verified = try reopened.resumeSession(from: next.session.keychainData)
+    let date = try reopened.createAutomatic(session: verified) { true }
     let modified = try backup.lastAutomaticModified()
     precondition(date == modified)
     let stamp = Int64(date.timeIntervalSince1970 * 1000)
@@ -338,7 +352,10 @@ struct BackupTests {
     let preserved = try Data(contentsOf: original)
     precondition(preserved == manual)
     try first.write(to: original)
+    try expectFailure(.stale) { try reopened.resumeSession(from: record) }
     try expectFailure(.stale) { try backup.createAutomatic(session: session) { true } }
+    try files.removeItem(at: original)
+    try expectFailure(.stale) { try reopened.resumeSession(from: record) }
     try manual.write(to: original)
     let previous = try Data(contentsOf: file)
     precondition(previous == exported.data && !files.fileExists(atPath: pending.path))

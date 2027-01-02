@@ -14,6 +14,12 @@ private final class AutomaticBackupPermit: @unchecked Sendable {
   private let lock = NSLock()
   private var valid = true
 
+  var isValid: Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return valid
+  }
+
   func cancel() {
     lock.lock()
     valid = false
@@ -37,11 +43,16 @@ final class DenotiBackupChannel: NSObject {
   // verification off the platform thread and serialize replacements.
   private static let queue = DispatchQueue(label: "app.denoti.journal.backup", qos: .userInitiated)
   private static let automaticBackupKey = "app.denoti.journal.automaticBackupRequested"
+  // Only non-secret state belongs here. False means deletion needs a retry.
+  private static let enrolledKey = "app.denoti.journal.automaticBackupEnrolled"
+  private static let deadlineKey = "app.denoti.journal.automaticBackupDeadline"
   private static let windows = NSHashTable<DenotiBackupChannel>.weakObjects()
   private let defaults: UserDefaults
   private var permit = AutomaticBackupPermit()
   private var session: DenotiBackup.Session?
   private var automaticRequested: Bool { defaults.bool(forKey: Self.automaticBackupKey) }
+  private var enrolled: Bool? { defaults.object(forKey: Self.enrolledKey) as? Bool }
+  private var deadline: Int64 { (defaults.object(forKey: Self.deadlineKey) as? NSNumber)?.int64Value ?? 0 }
 
   #if os(iOS)
   typealias Host = UIViewController
@@ -83,15 +94,34 @@ final class DenotiBackupChannel: NSObject {
       }
       if method == "getAutomaticBackupRequested" {
         guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        if self.enrolled == false { return self.clearKey(reply) }
         return reply(self.automaticRequested)
       }
       if method == "setAutomaticBackupRequested" {
         guard let requested = call.arguments as? NSNumber,
               CFGetTypeID(requested) == CFBooleanGetTypeID()
         else { return reply(Self.failure(DenotiBackupError.unavailable)) }
-        if !requested.boolValue { Self.endAllAutomaticSessions() }
+        if requested.boolValue && self.enrolled == false {
+          return reply(FlutterError(code: "keyRemoval", message: nil, details: nil))
+        }
         self.defaults.set(requested.boolValue, forKey: Self.automaticBackupKey)
+        if !requested.boolValue {
+          Self.endAllAutomaticSessions()
+          return self.clearKey(reply)
+        }
         return reply(self.automaticRequested)
+      }
+      if method == "resumeAutomaticSession" {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        return self.resumeAutomaticSession(reply)
+      }
+      if method == "scheduleAutomaticBackup" {
+        guard let number = call.arguments as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              let deadline = call.arguments as? Int64, deadline > 0,
+              self.automaticRequested, self.session != nil
+        else { return reply(Self.failure(DenotiBackupError.stale)) }
+        self.defaults.set(deadline, forKey: Self.deadlineKey)
+        return reply(nil)
       }
       if method == "createAutomatic" {
         guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
@@ -148,19 +178,69 @@ final class DenotiBackupChannel: NSObject {
       Self.queue.async { [input] in
         do {
           let (stamp, session) = try Self.perform(method, arguments: input, arm: arm)
+          // A successful manual operation remains successful if Keychain is locked.
+          let saved = session.map { value in
+            permit.isValid && (try? DenotiBackupVault().save(value.keychainData)) != nil
+          } ?? false
           DispatchQueue.main.async {
-            if let session {
+            if let session, let stamp {
               guard self.permit === permit, self.automaticRequested
               else { return reply(Self.failure(DenotiBackupError.stale)) }
               self.endAutomaticSession()
-              self.session = session
+              if saved {
+                self.defaults.set(true, forKey: Self.enrolledKey)
+                self.session = session
+              }
+              return reply(["modified": stamp, "keySaved": saved] as [String: Any])
             } else if method == "create" {
-              self.endAutomaticSession()
+              Self.endAllAutomaticSessions()
+              if self.enrolled != nil { self.clearKey() }
             }
             reply(stamp)
           }
         } catch {
           DispatchQueue.main.async { reply(Self.failure(error)) }
+        }
+      }
+    }
+  }
+
+  private func clearKey(_ reply: FlutterResult? = nil) {
+    defaults.set(false, forKey: Self.enrolledKey)
+    defaults.removeObject(forKey: Self.deadlineKey)
+    Self.queue.async {
+      let removed = (try? DenotiBackupVault().clear()) != nil
+      DispatchQueue.main.async {
+        if removed {
+          if self.enrolled == false { self.defaults.removeObject(forKey: Self.enrolledKey) }
+          reply?(self.automaticRequested)
+        } else {
+          reply?(FlutterError(code: "keyRemoval", message: nil, details: nil))
+        }
+      }
+    }
+  }
+
+  private func resumeAutomaticSession(_ reply: @escaping FlutterResult) {
+    guard automaticRequested, enrolled == true else { return reply(nil) }
+    let permit = self.permit
+    Self.queue.async {
+      let restored = Result { () throws -> DenotiBackup.Session? in
+        guard permit.isValid, let data = try DenotiBackupVault().read() else { return nil }
+        return try Self.archive().resumeSession(from: data)
+      }
+      DispatchQueue.main.async {
+        guard self.permit === permit, self.automaticRequested, self.enrolled == true
+        else { return reply(nil) }
+        switch restored {
+        case .success(let session):
+          self.session = session
+          reply(session == nil ? nil : self.deadline)
+        case .failure(DenotiBackupError.stale):
+          self.endAutomaticSession()
+          reply(nil)
+        case .failure:
+          reply(FlutterError(code: "keychain", message: nil, details: nil))
         }
       }
     }
@@ -179,10 +259,16 @@ final class DenotiBackupChannel: NSObject {
   private func createAutomatic(_ reply: @escaping FlutterResult) {
     guard automaticRequested, let session else { return reply(Self.failure(DenotiBackupError.stale)) }
     let permit = self.permit
+    let scheduled = deadline
     Self.queue.async {
       do {
         let date = try permit.save(session, to: Self.archive())
-        DispatchQueue.main.async { reply(Int64(date.timeIntervalSince1970 * 1000)) }
+        DispatchQueue.main.async {
+          if self.permit === permit && self.deadline == scheduled {
+            self.defaults.removeObject(forKey: Self.deadlineKey)
+          }
+          reply(Int64(date.timeIntervalSince1970 * 1000))
+        }
       } catch {
         DispatchQueue.main.async {
           if case DenotiBackupError.stale = error, self.permit === permit { self.endAutomaticSession() }
@@ -347,6 +433,7 @@ final class DenotiBackupChannel: NSObject {
         self.restoring = false
         switch result {
         case .success:
+          if self.enrolled != nil { self.clearKey() }
           self.selection = nil
           self.finish(true)
         case .failure(DenotiBackupError.invalidPassword):

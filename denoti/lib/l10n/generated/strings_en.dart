@@ -650,11 +650,22 @@ class StringsEn extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      'Create or verify a manual backup to start automatic backups until the app locks or restarts.';
+      'Create or verify a manual backup so Denoti can save the key in this device’s Keychain.';
 
   @override
   String get backupAutomaticActive =>
-      'Automatic backups are active until the app locks or restarts.';
+      'Backups resume automatically when you unlock or restart the app.';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'Can’t access the backup key in Keychain. Verify the manual backup again.';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      'Automatic backups are off. Unlock Keychain to remove the saved key.';
+
+  @override
+  String get backupAutomaticKeyPending => 'Checking Keychain…';
 
   @override
   String get backupAutomaticFailed => 'Couldn’t update the automatic backup.';

@@ -623,10 +623,21 @@ class StringsJa extends Strings {
 
   @override
   String get backupAutomaticUnlock =>
-      '手動バックアップを作成または検証すると、アプリがロックまたは再起動されるまで自動バックアップが有効になります。';
+      '手動バックアップを作成または検証すると、Denoti がこのデバイスのキーチェーンに鍵を保存します。';
 
   @override
-  String get backupAutomaticActive => 'アプリがロックまたは再起動されるまで自動バックアップは有効です。';
+  String get backupAutomaticActive => 'アプリのロックを解除するか再起動すると、バックアップが自動的に再開します。';
+
+  @override
+  String get backupAutomaticKeyError =>
+      'キーチェーンのバックアップ用の鍵にアクセスできません。手動バックアップをもう一度検証してください。';
+
+  @override
+  String get backupAutomaticKeyRemovalError =>
+      '自動バックアップはオフです。保存したキーを削除するには、キーチェーンのロックを解除してください。';
+
+  @override
+  String get backupAutomaticKeyPending => 'キーチェーンを確認中…';
 
   @override
   String get backupAutomaticFailed => '自動バックアップを更新できませんでした。';

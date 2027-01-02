@@ -109,7 +109,6 @@ class WorkTimerButton extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: context.palette.surface,
       constraints: const BoxConstraints(maxWidth: 520),
       builder: (_) => _TimerSheet(
         store: store,

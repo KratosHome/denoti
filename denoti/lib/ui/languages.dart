@@ -32,7 +32,6 @@ Future<void> chooseLanguage(BuildContext context) async {
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 480),
     showDragHandle: true,
-    backgroundColor: context.palette.raised,
     builder: (_) => const _LanguagePicker(),
   );
   if (!context.mounted || selection == null) return;

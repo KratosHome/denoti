@@ -8,7 +8,13 @@ Future<T?> _actions<T>(
   required String details,
   Widget? footer,
   required List<
-    ({T result, String key, String label, IconData icon, Color color})
+    ({
+      T result,
+      String key,
+      String label,
+      IconData icon,
+      Color Function(AppPalette) color,
+    })
   >
   options,
 }) {
@@ -18,7 +24,6 @@ Future<T?> _actions<T>(
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: context.palette.surface,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (context) => SafeArea(
       top: false,
@@ -60,12 +65,15 @@ Future<T?> _actions<T>(
                       ),
                     ListTile(
                       key: ValueKey(option.key),
-                      leading: Icon(option.icon, color: option.color),
+                      leading: Icon(
+                        option.icon,
+                        color: option.color(context.palette),
+                      ),
                       title: Text(
                         option.label,
                         style: context._title.copyWith(
                           fontSize: 16,
-                          color: option.color,
+                          color: option.color(context.palette),
                         ),
                       ),
                       onTap: () => Navigator.pop(context, option.result),
@@ -107,21 +115,21 @@ Future<_Action?> _chooseAction(
         key: 'plan-action-edit',
         label: s.planEdit,
         icon: Icons.edit_outlined,
-        color: context.palette.accent,
+        color: (p) => p.accent,
       ),
       (
         result: _Action.notes,
         key: 'plan-action-notes',
         label: s.notesForTask,
         icon: Icons.note_alt_outlined,
-        color: context.palette.accent,
+        color: (p) => p.accent,
       ),
       (
         result: _Action.remove,
         key: 'plan-action-remove',
         label: s.planRemove,
         icon: Icons.delete_outline_rounded,
-        color: context.palette.danger,
+        color: (p) => p.danger,
       ),
     ],
   );
@@ -139,14 +147,14 @@ Future<bool?> _chooseScope(BuildContext context, bool remove) {
         key: 'plan-scope-one',
         label: s.planOnlyThis,
         icon: Icons.event_outlined,
-        color: context.palette.accent,
+        color: (p) => p.accent,
       ),
       (
         result: false,
         key: 'plan-scope-future',
         label: s.planFollowing,
         icon: Icons.repeat_rounded,
-        color: context.palette.accent,
+        color: (p) => p.accent,
       ),
     ],
   );

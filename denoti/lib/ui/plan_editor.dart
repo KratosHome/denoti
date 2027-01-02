@@ -836,7 +836,6 @@ Future<String?> _pickPlanArea(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 560),
-    backgroundColor: context.palette.surface,
     builder: (context) => SafeArea(
       top: false,
       child: ListView(

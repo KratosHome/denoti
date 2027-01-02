@@ -83,7 +83,6 @@ Future<T?> _sheet<T>(
     showDragHandle: true,
     enableDrag: !scrolls,
     constraints: const BoxConstraints(maxWidth: 520),
-    backgroundColor: context.palette.background,
     builder: (context) {
       // The reorderable manager has no inputs. Only its nested editor needs
       // room for the keyboard.
@@ -104,7 +103,7 @@ Future<T?> _sheet<T>(
             IconButton.filledTonal(
               tooltip: Strings.of(context).close,
               style: IconButton.styleFrom(
-                backgroundColor: context.palette.surface,
+                backgroundColor: context.palette.raised,
                 foregroundColor: context.palette.muted,
               ),
               onPressed: () => Navigator.pop(context),
@@ -220,7 +219,7 @@ class _AreaPickerState extends State<_AreaPicker> {
           ),
         ),
         Material(
-          color: context.palette.surface,
+          color: context.palette.raised,
           borderRadius: BorderRadius.circular(context.palette.radius),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -732,7 +731,7 @@ class _AreaEditorState extends State<_AreaEditor> {
       errorText: error,
       errorMaxLines: 3,
       filled: true,
-      fillColor: context.palette.surface,
+      fillColor: context.palette.field,
       border: border(context.palette.border),
       enabledBorder: border(context.palette.border),
       focusedBorder: border(context.palette.accent),

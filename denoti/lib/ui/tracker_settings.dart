@@ -40,7 +40,6 @@ Future<void> showTrackerSettings(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 540),
-    backgroundColor: context.palette.background,
     builder: (_) => _TrackerEditor(store, onChanged),
   );
   if (setup == true && context.mounted) {

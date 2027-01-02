@@ -246,7 +246,6 @@ Future<void> _showExport(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: context.palette.surface,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (_) => _MarkdownExport(
       file: MarkdownFile.fromNote(title: note.title, body: note.body),

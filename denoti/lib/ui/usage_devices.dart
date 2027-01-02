@@ -153,6 +153,7 @@ class _UsageDevicesState extends State<UsageDevices> {
             firstDate: first,
             lastDate: last,
             initialDate: last,
+            currentDate: widget.today,
           );
     if (day == null || !mounted || !active()) return;
     final ms = sync.localScreenSummary?.days[usageDayNumber(day)];

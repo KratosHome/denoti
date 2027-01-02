@@ -111,7 +111,6 @@ class NoteLinksBar extends StatelessWidget {
     final s = Strings.of(context);
     final next = await showModalBottomSheet<NoteLinks>(
       context: context,
-      backgroundColor: context.palette.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       useSafeArea: true,
       isScrollControlled: true,

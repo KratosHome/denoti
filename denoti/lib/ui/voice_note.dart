@@ -27,7 +27,6 @@ Future<VoiceClip?> showVoiceNote(
     useSafeArea: true,
     enableDrag: false,
     constraints: const BoxConstraints(maxWidth: 540),
-    backgroundColor: context.palette.background,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(context.palette.radius),

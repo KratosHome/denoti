@@ -127,8 +127,8 @@ Future<bool> _deleteFolder(BuildContext context, NoteFolder folder) async {
               key: const ValueKey('folder-confirm-delete'),
               onPressed: () => Navigator.pop(dialog, true),
               child: Text(
-                MaterialLocalizations.of(context).deleteButtonTooltip,
-                style: TextStyle(color: context.palette.danger),
+                MaterialLocalizations.of(dialog).deleteButtonTooltip,
+                style: TextStyle(color: dialog.palette.danger),
               ),
             ),
           ],
@@ -169,7 +169,6 @@ Future<_Destination?> _pickFolder(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: context.palette.surface,
     constraints: const BoxConstraints(maxWidth: 550),
     builder: (sheet) => StatefulBuilder(
       builder: (context, refresh) {

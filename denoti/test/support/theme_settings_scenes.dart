@@ -3,16 +3,34 @@ import 'package:denoti/ui/goals.dart';
 import 'package:denoti/ui/settings_page.dart';
 import 'package:denoti/ui/sync_status.dart';
 import 'package:denoti/ui/tracker_settings.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../audit_fixture.dart';
+import 'screenshot_fixture.dart';
 import 'theme_navigation.dart';
 
 /// Starts and ends on the settings tab. Dismiss every edit without saving.
 Future<void> captureSettingsScenes(WidgetTester t, CaptureScene capture) async {
   await t.openScene('settings-support');
   await capture('support', 'form');
+  const picker = MethodChannel('app.denoti.journal/support_screenshot');
+  final messenger = t.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(picker, (call) async {
+    expect(call.method, 'pick');
+    return supportJpeg();
+  });
+  try {
+    await t.openScene('support-screenshot-add');
+    await t.openScene('support-screenshot-preview');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await capture('support-screenshot', 'preview');
+    await t.openScene('support-screenshot-close');
+    await t.openScene('support-screenshot-remove');
+  } finally {
+    messenger.setMockMethodCallHandler(picker, null);
+  }
   await t.openScene('support-back');
 
   await t.openScene('settings-account');

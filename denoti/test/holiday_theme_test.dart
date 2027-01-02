@@ -206,6 +206,52 @@ void main() {
     await t.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('Open task actions follow a holiday change in both directions', (
+    t,
+  ) async {
+    final day = DateTime(2027, 7, 15);
+    JournalClock.debugNow = day;
+    final store = JournalStore.memory()
+      ..markStarted()
+      ..setLanguage('uk')
+      ..setHolidayCalendarRegion('UA');
+    addTearDown(store.close);
+    final id = store.addPlan(
+      PlanDraft(title: 'Прогулянка', start: day, minutes: 540),
+    );
+    await t.pumpWidget(Denoti(store: store));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('tab-1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(ValueKey('plan-open-$id')));
+    await t.pumpAndSettle();
+
+    final sheet = t.element(find.byType(BottomSheet));
+    for (final enabled in [true, false]) {
+      store.setHolidayThemesEnabled(enabled);
+      await t.pumpAndSettle();
+      final palette = enabled
+          ? holidayPalettes[Holiday.ukraineStatehood]!
+          : AppTheme.orbit;
+      expect(t.element(find.byType(BottomSheet)), same(sheet));
+      expect(
+        t.widget<BottomSheet>(find.byType(BottomSheet)).backgroundColor,
+        palette.surface,
+      );
+      for (final (action, color) in [
+        ('edit', palette.accent),
+        ('remove', palette.danger),
+      ]) {
+        final tile = t.widget<ListTile>(
+          find.byKey(ValueKey('plan-action-$action')),
+        );
+        expect((tile.leading! as Icon).color, color);
+        expect((tile.title! as Text).style!.color, color);
+      }
+    }
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'A skipped midnight and native time changes refresh an open dialog',
     (t) async {
@@ -227,7 +273,15 @@ void main() {
       await t.tap(find.byKey(const ValueKey('welcome-language')));
       await t.pumpAndSettle();
       final dialog = t.element(find.byType(BottomSheet));
-      expect(dialog.palette, AppTheme.orbit);
+      void expectSheet(AppPalette palette) {
+        expect(dialog.palette, palette);
+        expect(
+          t.widget<BottomSheet>(find.byType(BottomSheet)).backgroundColor,
+          palette.surface,
+        );
+      }
+
+      expectSheet(AppTheme.orbit);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -236,14 +290,14 @@ void main() {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
-      expect(dialog.palette, AppTheme.shchedryk);
+      expectSheet(AppTheme.shchedryk);
       await _changeClock(t, DateTime(2027, 1, 2));
-      expect(dialog.palette, AppTheme.orbit);
+      expectSheet(AppTheme.orbit);
       await _changeClock(t, DateTime(2027, 1, 1, 23, 59, 58));
-      expect(dialog.palette, AppTheme.shchedryk);
+      expectSheet(AppTheme.shchedryk);
       JournalClock.debugNow = DateTime(2027, 1, 2);
       await t.pump(const Duration(seconds: 2));
-      expect(dialog.palette, AppTheme.orbit);
+      expectSheet(AppTheme.orbit);
       expect(t.element(find.byType(BottomSheet)), same(dialog));
       await t.pumpWidget(const SizedBox.shrink());
     },

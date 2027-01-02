@@ -1,8 +1,10 @@
 import 'dart:ui' as ui;
 
+import 'package:denoti/data/journal_store.dart' show AreaScale;
 import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/area_style.dart' show ratingColor;
 import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/tabs.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -56,6 +58,22 @@ void main() {
       await t.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  test('Selected heart rating labels contrast with their tinted card', () {
+    for (final p in [...AppTheme.standard, ...holidayPalettes.values]) {
+      for (final rating in [1, 2]) {
+        final text = ratingColor(p, AreaScale.hearts, rating);
+        final fill = Color.alphaBlend(text.withValues(alpha: .12), p.surface);
+        final a = text.computeLuminance() + .05;
+        final b = fill.computeLuminance() + .05;
+        expect(
+          a > b ? a / b : b / a,
+          greaterThanOrEqualTo(4.5),
+          reason: '${p.headerAsset} / heart rating $rating',
+        );
+      }
+    }
+  });
 
   for (final (width, title, scale, fontSize) in const [
     (390.0, 'Мій день', 2.0, 32.0),

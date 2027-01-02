@@ -47,12 +47,12 @@ void main() {
       final store = JournalStore.memory()
         ..markStarted()
         ..setLanguage('uk')
-        ..setThemeKey(theme.name)
         ..setTrackerSettings(const TrackerSettings(cycle: true));
       addTearDown(store.close);
-      await t.pumpWidget(Denoti(store: store));
+      await t.pumpWidget(Denoti(store: store, activePalette: theme));
       await t.pumpAndSettle();
 
+      expect(t.element(_key('mood-1')).palette, same(theme));
       final idle = t.fill('mood-1');
       final colors = <Color>[];
       for (var score = 1; score <= 5; score++) {

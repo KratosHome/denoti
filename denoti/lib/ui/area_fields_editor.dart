@@ -60,7 +60,6 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 520),
-      backgroundColor: context.palette.background,
       builder: (_) => _FieldSheet(
         areaName: widget.areaName.trim(),
         fields: widget.fields,
@@ -311,7 +310,7 @@ class _FieldSheetState extends State<_FieldSheet> {
       errorText: error,
       errorMaxLines: 3,
       filled: true,
-      fillColor: context.palette.surface,
+      fillColor: context.palette.field,
       enabledBorder: border(context.palette.border),
       focusedBorder: border(context.palette.accent),
       errorBorder: border(context.palette.danger),
@@ -380,7 +379,7 @@ class _FieldSheetState extends State<_FieldSheet> {
     };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.palette.surface,
+        color: context.palette.raised,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Padding(
@@ -450,7 +449,7 @@ class _FieldSheetState extends State<_FieldSheet> {
               key: const ValueKey('field-cancel'),
               tooltip: s.close,
               style: IconButton.styleFrom(
-                backgroundColor: context.palette.surface,
+                backgroundColor: context.palette.raised,
                 foregroundColor: context.palette.muted,
               ),
               onPressed: () => Navigator.pop(context),

@@ -16,7 +16,6 @@ Future<DayAction?> chooseDayAction(
   final s = Strings.of(context);
   return showModalBottomSheet<DayAction>(
     context: context,
-    backgroundColor: context.palette.background,
     showDragHandle: true,
     isScrollControlled: true,
     useSafeArea: true,

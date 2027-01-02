@@ -52,7 +52,6 @@ Future<void> _sheet(BuildContext context, String title, Widget child) =>
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 520),
-      backgroundColor: context.palette.background,
       builder: (context) => SafeArea(
         top: false,
         child: Padding(
@@ -73,7 +72,7 @@ Future<void> _sheet(BuildContext context, String title, Widget child) =>
                   ),
                   IconButton.filledTonal(
                     style: IconButton.styleFrom(
-                      backgroundColor: context.palette.surface,
+                      backgroundColor: context.palette.raised,
                       foregroundColor: context.palette.muted,
                     ),
                     tooltip: Strings.of(context).close,

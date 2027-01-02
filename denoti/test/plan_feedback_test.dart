@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/task_color.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 Finder _key(String name) => find.byKey(ValueKey(name));
 
 void main() {
-  for (final theme in AppTheme.values) {
-    testWidgets('${theme.name} keeps task feedback on the label and ring', (
+  for (final theme in [...AppTheme.standard, ...holidayPalettes.values]) {
+    testWidgets('${theme.headerAsset} limits feedback to label and ring', (
       t,
     ) async {
       t.view.devicePixelRatio = 1;
@@ -21,8 +22,7 @@ void main() {
       final today = DateUtils.dateOnly(DateTime.now());
       final store = JournalStore.memory()
         ..markStarted()
-        ..setLanguage('uk')
-        ..setThemeKey(theme.name);
+        ..setLanguage('uk');
       addTearDown(store.close);
       final color = theme.light ? 0xffc2b0ff : null;
       final accent = color == null ? theme.mint : taskTint(color, theme);
@@ -39,7 +39,7 @@ void main() {
       await t.pumpWidget(
         RepaintBoundary(
           key: boundary,
-          child: Denoti(store: store),
+          child: Denoti(store: store, activePalette: theme),
         ),
       );
       await t.pumpAndSettle();
@@ -49,6 +49,7 @@ void main() {
       final open = _key('plan-open-$id');
       final toggle = _key('plan-toggle-$id');
       final label = find.descendant(of: open, matching: find.text('План'));
+      expect(t.element(open).palette, same(theme));
       final rect = t.getRect(open);
       final center = t.getCenter(toggle);
       expect(t.getSize(toggle).shortestSide, greaterThanOrEqualTo(48));

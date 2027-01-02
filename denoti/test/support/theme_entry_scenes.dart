@@ -54,10 +54,14 @@ Future<void> captureEntryScenes(
       _ => true,
     },
   );
-  messenger.setMockMethodCallHandler(backup, (call) async {
-    if (call.method != 'lastModified') throw UnsupportedError(call.method);
-    return null;
-  });
+  messenger.setMockMethodCallHandler(
+    backup,
+    (call) async => switch (call.method) {
+      'getAutomaticBackupRequested' => false,
+      'lastModified' || 'lastAutomaticModified' => null,
+      _ => throw UnsupportedError(call.method),
+    },
+  );
 
   void setLock(bool enabled) {
     messenger.setMockMethodCallHandler(protectionChannel, (call) async {
@@ -99,6 +103,11 @@ Future<void> captureEntryScenes(
     await t.openScene('storage-backup');
     expect(sceneKey('protection-backup-repeat'), findsOneWidget);
     await capture('backup', 'create');
+    final automatic = sceneKey('backup-automatic');
+    await Scrollable.ensureVisible(t.element(automatic), alignment: .5);
+    await t.pumpAndSettle();
+    expect(automatic.hitTestable(), findsOneWidget);
+    await capture('backup', 'automatic');
     await t.pumpWidget(const SizedBox.shrink());
 
     setLock(true);

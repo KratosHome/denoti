@@ -55,7 +55,6 @@ class _NoteToolbar extends StatelessWidget {
         : '';
     final format = await showModalBottomSheet<NoteFormat>(
       context: context,
-      backgroundColor: context.palette.surface,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,

@@ -117,6 +117,7 @@ Future<void> captureUsageScenes(
       deviceId: '00000000-0000-4000-8000-000000000002',
       peers: () => ['00000000-0000-4000-8000-000000000003'],
       supportsAppRules: (_) => true,
+      supportsScreenTime: (_) => true,
       seal: (_, _, _) async => Uint8List(40),
     );
     try {
@@ -159,6 +160,19 @@ Future<void> captureUsageScenes(
       );
       await capture('app-rule-delete', 'confirm');
       await t.closeScene();
+      if (ios) {
+        await open('app-time-devices');
+        await open('usage-share');
+        await open('usage-enter');
+        expect(sceneKey('usage-hours'), findsOneWidget);
+        await capture('phone-usage-time', 'enter');
+        await t.closeScene();
+        await open('app-time-week');
+        await open('usage-enter');
+        expect(find.byType(DatePickerDialog), findsOneWidget);
+        await capture('phone-usage-date', 'week');
+        await t.closeScene();
+      }
       await t.closeScene();
       await popped;
     } finally {

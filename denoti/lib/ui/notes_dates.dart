@@ -391,11 +391,9 @@ Future<DateTime?> pickNotesDate(
 }) {
   FocusScope.of(context).unfocus();
   final calendar = _NotesCalendar(day, markedDays);
-  final background = context.palette.surface;
   if (MediaQuery.sizeOf(context).width < 600) {
     return showModalBottomSheet<DateTime>(
       context: context,
-      backgroundColor: background,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
@@ -404,10 +402,7 @@ Future<DateTime?> pickNotesDate(
   }
   return showDialog<DateTime>(
     context: context,
-    builder: (_) => Dialog(
-      backgroundColor: background,
-      child: SizedBox(width: 416, child: calendar),
-    ),
+    builder: (_) => Dialog(child: SizedBox(width: 416, child: calendar)),
   );
 }
 

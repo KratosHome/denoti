@@ -749,7 +749,7 @@ class _Calendar extends StatelessWidget {
                 e.value.scale,
                 e.value.rating,
                 number,
-                areaColor(e.key, context.palette),
+                day == selected ? color : areaColor(e.key, context.palette),
               ),
             if (points.length > 3)
               Icon(Icons.add_rounded, size: 12, color: color),

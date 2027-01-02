@@ -1,8 +1,10 @@
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/stats_ai.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -616,6 +618,9 @@ void main() {
   testWidgets(
     'Explicit week and multi-area calendar do not leak other journal content',
     (t) async {
+      store
+        ..setHolidayBirthday((month: today.month, day: today.day))
+        ..setHolidayThemesEnabled(true);
       await open(t, size: const Size(1064, 804));
       await t.choose('stats-period');
       await t.choose('stats-period-week');
@@ -632,12 +637,17 @@ void main() {
       expect(_key('calendar-area-love'), findsNothing);
       expect(find.text('private text'), findsNothing);
       final marks = _key('calendar-mark-2026-12-27');
-      for (final score in ['3', '4']) {
-        expect(
-          find.descendant(of: marks, matching: find.text(score)),
-          findsOneWidget,
-        );
-      }
+      final palette = holidayPalettes[Holiday.birthday]!;
+      expect(t.element(marks).palette, same(palette));
+      Color? scoreColor(String score) => t
+          .widget<Text>(find.descendant(of: marks, matching: find.text(score)))
+          .style
+          ?.color;
+      expect(scoreColor('3'), palette.onAccent);
+      expect(scoreColor('4'), palette.onAccent);
+      await t.choose('calendar-day-2026-12-26');
+      expect(scoreColor('3'), palette.blue);
+      expect(scoreColor('4'), palette.mint);
       await t.choose('stats-ai');
       expect(
         t.widget<StatsAiView>(find.byType(StatsAiView)).snapshot.totals.tasks,

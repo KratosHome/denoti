@@ -617,7 +617,6 @@ class _AccountPageState extends State<AccountPage> {
       isScrollControlled: true,
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 560),
-      backgroundColor: context.palette.surface,
       builder: (_) => _SyncCategories(initial: initial),
     );
     if (!mounted || selected == null || setEquals(initial, selected)) return;

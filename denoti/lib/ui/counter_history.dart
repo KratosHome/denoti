@@ -39,7 +39,6 @@ Future<void> showCounterHistory(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 520),
-    backgroundColor: context.palette.background,
     builder: (context) => SafeArea(
       top: false,
       child: Padding(
@@ -63,7 +62,7 @@ Future<void> showCounterHistory(
                   tooltip: s.close,
                   onPressed: () => Navigator.pop(context),
                   style: IconButton.styleFrom(
-                    backgroundColor: context.palette.surface,
+                    backgroundColor: context.palette.raised,
                     foregroundColor: context.palette.muted,
                   ),
                   icon: const Icon(Icons.close_rounded, size: 20),
@@ -177,7 +176,6 @@ class _HistoryState extends State<_History> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: context.palette.background,
       constraints: const BoxConstraints(maxWidth: 520),
       builder: (context) => _CounterEditor(
         day: day,
@@ -417,7 +415,7 @@ class _HistoryState extends State<_History> {
         ),
         const SizedBox(height: 12),
         Material(
-          color: context.palette.surface,
+          color: context.palette.raised,
           borderRadius: BorderRadius.circular(16),
           child: ListTile(
             key: const ValueKey('counter-edit'),

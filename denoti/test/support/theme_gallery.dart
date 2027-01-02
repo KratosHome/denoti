@@ -68,7 +68,12 @@ class ThemeGallery {
       );
       // The platform-specific usage controls have different native hosts.
       final otherPlatform = platform == 'macOS'
-          ? {'app-filter', ...healthSceneIds}
+          ? {
+              'app-filter',
+              'phone-usage-date',
+              'phone-usage-time',
+              ...healthSceneIds,
+            }
           : {'app-devices'};
       expect(
         reference!.map((file) => file.split('--').first).toSet(),

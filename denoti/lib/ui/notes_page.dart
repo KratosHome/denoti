@@ -406,7 +406,6 @@ class _NotesPageState extends State<NotesPage> {
         useSafeArea: true,
         showDragHandle: true,
         constraints: const BoxConstraints(maxWidth: 560),
-        backgroundColor: context.palette.surface,
         builder: (_) => _AreaChooser(areas: areas, counts: counts),
       );
       if (!mounted || area == null) return;

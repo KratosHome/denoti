@@ -12,7 +12,6 @@ Future<void> showOlderDrafts(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: context.palette.raised,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheet) => SafeArea(
       top: false,
@@ -62,7 +61,6 @@ Future<void> _viewDraft(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: context.palette.raised,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheet) => SafeArea(
       top: false,

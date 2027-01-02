@@ -301,7 +301,6 @@ class _AreaCardState extends State<AreaCard> {
           isScrollControlled: true,
           showDragHandle: true,
           constraints: const BoxConstraints(maxWidth: 560),
-          backgroundColor: context.palette.background,
           builder: (_) => _AreaEditor(
             area: card.area,
             day: card.day,

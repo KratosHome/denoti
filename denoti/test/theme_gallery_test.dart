@@ -124,6 +124,15 @@ void main() {
             await t.pump();
             expect(context().palette, palette, reason: id);
             expect(context().selectedTheme, theme, reason: id);
+            final material = Theme.of(context());
+            expect(
+              material.scaffoldBackgroundColor,
+              palette.background,
+              reason: id,
+            );
+            expect(material.colorScheme.primary, palette.accent, reason: id);
+            expect(material.colorScheme.surface, palette.surface, reason: id);
+            expect(material.colorScheme.onSurface, palette.text, reason: id);
             for (final picker in t.widgetList<CalendarDatePicker>(
               find.byType(CalendarDatePicker),
             )) {
@@ -212,6 +221,13 @@ void main() {
           await tap(_key('theme-tab-holidays'));
           await capture('theme-picker', 'holidays');
           if (holidays) {
+            await tap(_key('holiday-birthday'));
+            await capture('theme-picker', 'birthday');
+            await tap(_key('birthday-month'));
+            await capture('theme-picker', 'birthday-month');
+            await t.binding.handlePopRoute();
+            await t.pumpAndSettle();
+            await tap(_key('theme-back'));
             await tap(_key('holiday-calendar'));
             await capture('theme-picker', 'regions');
             await tap(_key('holiday-region-UA'));

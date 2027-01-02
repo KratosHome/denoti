@@ -11,6 +11,7 @@ const healthSceneIds = {
   'health-preview',
   'health-date',
   'health-options',
+  'health-auto-remove',
   'health-clear',
 };
 
@@ -62,4 +63,14 @@ Future<void> captureStatsHealthScenes(
   await t.closeScene();
   await t.openScene('health-workouts');
   await capture('health-preview', 'workouts');
+  await t.closeScene();
+
+  // Seed a connected category without requesting access or starting an import.
+  store.setHealthImportSettings('local', sleep: false, workouts: true);
+  await t.openScene('settings-health');
+  await t.openScene('health-workouts');
+  await t.openScene('health-connect');
+  expect(sceneKey('health-auto-confirm'), findsOneWidget);
+  await capture('health-auto-remove', 'workouts');
+  await t.closeScene();
 }

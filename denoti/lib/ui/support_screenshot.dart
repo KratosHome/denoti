@@ -27,11 +27,10 @@ class _ScreenshotPreviewState extends State<_ScreenshotPreview> {
 
   void _open(Uint8List bytes) {
     final s = Strings.of(context);
-    final p = context.palette;
     showDialog<void>(
       context: context,
       builder: (context) => Dialog.fullscreen(
-        backgroundColor: p.surface,
+        backgroundColor: context.palette.surface,
         child: SafeArea(
           child: Column(
             children: [

@@ -13,7 +13,6 @@ Future<void> showAnalyticsSettings(
   useSafeArea: true,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 540),
-  backgroundColor: context.palette.raised,
   builder: (_) => _AnalyticsSettings(store, origin),
 );
 
@@ -121,7 +120,7 @@ class _AnalyticsSettingsState extends State<_AnalyticsSettings> {
                 ),
               ),
             Material(
-              color: context.palette.surface,
+              color: context.palette.raised,
               borderRadius: BorderRadius.circular(16),
               clipBehavior: Clip.antiAlias,
               child: SwitchListTile.adaptive(

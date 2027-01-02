@@ -2248,7 +2248,7 @@ const holidayPalettes = <Holiday, AppPalette>{
     danger: Color(0xffffa3a2),
     sky: Color(0xff074365),
     green: Color(0xffb0eaa7),
-    red: Color(0xffff9a99),
+    red: Color(0xffffa4a2),
     coral: Color(0xffffb18c),
   ),
   Holiday.fathersDay: AppPalette(

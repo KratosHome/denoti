@@ -254,7 +254,6 @@ Future<T?> _statsModal<T>(BuildContext context, Widget content) =>
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 580),
-      backgroundColor: context.palette.surface,
       builder: (sheet) => SafeArea(top: false, child: content),
     );
 

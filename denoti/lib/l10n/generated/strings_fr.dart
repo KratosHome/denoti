@@ -645,6 +645,21 @@ class StringsFr extends Strings {
   String get backupTitle => 'Sauvegarde chiffrée';
 
   @override
+  String get backupAutomatic => 'Sauvegardes automatiques';
+
+  @override
+  String get backupAutomaticHint =>
+      'Ce choix est enregistré uniquement sur cet appareil. Pour le moment, crée tes sauvegardes manuellement.';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Impossible de charger cette préférence.';
+
+  @override
+  String get backupAutomaticError =>
+      'Impossible d’enregistrer ton choix. Réessaie.';
+
+  @override
   String get backupIntro =>
       'La sauvegarde comprend les entrées de ton journal, tes notes vocales et tes dessins. Tu peux la créer et la vérifier sans te connecter.';
 

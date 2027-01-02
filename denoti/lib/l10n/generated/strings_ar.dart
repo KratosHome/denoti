@@ -636,6 +636,19 @@ class StringsAr extends Strings {
   String get backupTitle => 'نسخة احتياطية مشفّرة';
 
   @override
+  String get backupAutomatic => 'النسخ الاحتياطي التلقائي';
+
+  @override
+  String get backupAutomaticHint =>
+      'يُحفظ هذا الاختيار على هذا الجهاز فقط. في الوقت الحالي، عليك إنشاء النسخ الاحتياطية يدويًا.';
+
+  @override
+  String get backupAutomaticReadError => 'تعذّر تحميل هذا الإعداد.';
+
+  @override
+  String get backupAutomaticError => 'تعذّر حفظ اختيارك. حاول مرة أخرى.';
+
+  @override
   String get backupIntro =>
       'تشمل النسخة الاحتياطية تدويناتك وملاحظاتك الصوتية ورسوماتك. يمكنك إنشاؤها والتحقق منها دون تسجيل الدخول.';
 

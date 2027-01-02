@@ -615,6 +615,19 @@ class StringsJa extends Strings {
   String get backupTitle => '暗号化されたバックアップ';
 
   @override
+  String get backupAutomatic => '自動バックアップ';
+
+  @override
+  String get backupAutomaticHint =>
+      'この設定はこのデバイスにのみ保存されます。現時点では手動でバックアップを作成してください。';
+
+  @override
+  String get backupAutomaticReadError => '設定を読み込めませんでした。';
+
+  @override
+  String get backupAutomaticError => '設定を保存できませんでした。もう一度お試しください。';
+
+  @override
   String get backupIntro => 'バックアップには日記の記録、音声メモ、手描きの絵が含まれます。ログインせずに作成・検証できます。';
 
   @override

@@ -640,6 +640,20 @@ class StringsUk extends Strings {
   String get backupTitle => 'Зашифрована копія';
 
   @override
+  String get backupAutomatic => 'Автоматичні копії';
+
+  @override
+  String get backupAutomaticHint =>
+      'Цей вибір зберігається лише на цьому пристрої. Поки що копії потрібно створювати вручну.';
+
+  @override
+  String get backupAutomaticReadError => 'Не вдалося завантажити налаштування.';
+
+  @override
+  String get backupAutomaticError =>
+      'Не вдалося зберегти вибір. Спробуй ще раз.';
+
+  @override
   String get backupIntro =>
       'Копія містить записи щоденника, голосові записи й малюнки. Створити й перевірити її можна без входу в акаунт.';
 

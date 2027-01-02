@@ -92,11 +92,37 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
   }
 
   static func main() async {
+    let suite = "app.denoti.tests.backup.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
     let messenger = Messenger()
-    let channel = DenotiBackupChannel()
+    let channel = DenotiBackupChannel(defaults: defaults)
     let window = NSWindow()
     defer { withExtendedLifetime(window) {} }
     channel.register(messenger, host: window)
+
+    func expectFlag(_ result: Any?, _ expected: Bool) {
+      let value = result as! NSNumber
+      precondition(CFGetTypeID(value) == CFBooleanGetTypeID() && value.boolValue == expected)
+    }
+    let read = "getAutomaticBackupRequested", write = "setAutomaticBackupRequested"
+    expectFlag(await messenger.call(read), false)
+    expect(await messenger.call(read, false), "unavailable")
+    for invalid in [nil, 0, 1, 1.0, "true", ["requested": true]] as [Any?] {
+      expect(await messenger.call(write, invalid), "unavailable")
+    }
+    precondition(defaults.persistentDomain(forName: suite)?.isEmpty ?? true)
+    expectFlag(await messenger.call(write, true), true)
+    let other = Messenger()
+    let reopened = DenotiBackupChannel(defaults: UserDefaults(suiteName: suite)!)
+    reopened.register(other, host: window)
+    expectFlag(await other.call(read), true)
+    expect(await other.call(write, 0), "unavailable")
+    expectFlag(await messenger.call(read), true)
+    expectFlag(await other.call(write, false), false)
+    reopened.disconnect()
+    expectFlag(await messenger.call(read), false)
+    precondition(DenotiBackup.writes == 0 && DenotiBackupImport.commits == 0)
 
     func create(_ expected: Any) async -> Any? {
       await messenger.call("create", ["password": "test", "expected": expected])
@@ -188,6 +214,6 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
       channel.disconnect()
     }
     precondition(DenotiBackupImport.commits == 2)
-    print("Backup channel confirmation, retry, discard and commit checks passed")
+    print("Backup channel preference, confirmation, retry, discard and commit checks passed")
   }
 }

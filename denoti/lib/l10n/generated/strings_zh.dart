@@ -605,6 +605,18 @@ class StringsZh extends Strings {
   String get backupTitle => '加密备份';
 
   @override
+  String get backupAutomatic => '自动备份';
+
+  @override
+  String get backupAutomaticHint => '此设置仅保存在这台设备上。目前仍需手动创建备份。';
+
+  @override
+  String get backupAutomaticReadError => '无法加载此设置。';
+
+  @override
+  String get backupAutomaticError => '无法保存设置。请重试。';
+
+  @override
   String get backupIntro => '备份包含日记内容、语音笔记和绘画。无需登录即可创建和验证备份。';
 
   @override

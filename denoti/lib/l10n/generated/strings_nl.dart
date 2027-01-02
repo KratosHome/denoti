@@ -648,6 +648,21 @@ class StringsNl extends Strings {
   String get backupTitle => 'Versleutelde back-up';
 
   @override
+  String get backupAutomatic => 'Automatische back-ups';
+
+  @override
+  String get backupAutomaticHint =>
+      'Deze voorkeur wordt alleen op dit apparaat opgeslagen. Maak voorlopig handmatig back-ups.';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Deze voorkeur kon niet worden geladen.';
+
+  @override
+  String get backupAutomaticError =>
+      'Je voorkeur kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
   String get backupIntro =>
       'De back-up bevat je dagboekberichten, spraaknotities en tekeningen. Je kunt de back-up maken en controleren zonder in te loggen.';
 

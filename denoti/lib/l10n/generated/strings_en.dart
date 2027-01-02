@@ -642,6 +642,20 @@ class StringsEn extends Strings {
   String get backupTitle => 'Encrypted backup';
 
   @override
+  String get backupAutomatic => 'Automatic backups';
+
+  @override
+  String get backupAutomaticHint =>
+      'This preference is saved only on this device. For now, create backups manually.';
+
+  @override
+  String get backupAutomaticReadError => 'Couldn’t load this preference.';
+
+  @override
+  String get backupAutomaticError =>
+      'Couldn’t save your preference. Try again.';
+
+  @override
   String get backupIntro =>
       'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.';
 

@@ -388,9 +388,130 @@ class _BackupPageState extends State<_BackupPage> {
                 ),
               ],
             ],
+            if (!replacing) ...[
+              const SizedBox(height: 24),
+              _AutomaticBackupPreference(enabled: !_busy),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AutomaticBackupPreference extends StatefulWidget {
+  const _AutomaticBackupPreference({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  State<_AutomaticBackupPreference> createState() =>
+      _AutomaticBackupPreferenceState();
+}
+
+class _AutomaticBackupPreferenceState
+    extends State<_AutomaticBackupPreference> {
+  bool? _requested;
+  bool _pending = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _update();
+  }
+
+  Future<void> _update([bool? next]) async {
+    if (_pending) return;
+    setState(() {
+      _pending = true;
+      _failed = false;
+    });
+    try {
+      final result = await _backupChannel.invokeMethod<bool>(
+        next == null
+            ? 'getAutomaticBackupRequested'
+            : 'setAutomaticBackupRequested',
+        next,
+      );
+      if (result == null || (next != null && result != next)) {
+        throw const FormatException();
+      }
+      _requested = result;
+    } on Object {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _pending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final access = ProtectionScope.of(context);
+    final canChange =
+        widget.enabled && !_pending && !access.busy && !access.blocked;
+    final value = _requested;
+    final title = Text(
+      s.backupAutomatic,
+      style: _heading(context)
+          .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+    );
+    return _Panel(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (value != null)
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SwitchListTile.adaptive(
+                      key: const ValueKey('backup-automatic'),
+                      title: title,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      activeTrackColor: context.palette.accent,
+                      value: value,
+                      onChanged: canChange ? _update : null,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: Text(s.backupAutomaticHint, style: _body(context)),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Padding(padding: const EdgeInsets.all(16), child: title),
+            if (_pending && value == null) const LinearProgressIndicator(),
+            if (_failed) ...[
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    value == null
+                        ? s.backupAutomaticReadError
+                        : s.backupAutomaticError,
+                    style: _body(context)
+                        .copyWith(color: context.palette.danger),
+                  ),
+                ),
+              ),
+              if (value == null)
+                TextButton(
+                  onPressed: canChange ? _update : null,
+                  child: Text(s.retry),
+                )
+              else
+                const SizedBox(height: 14),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }

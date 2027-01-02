@@ -614,6 +614,18 @@ class StringsKo extends Strings {
   String get backupTitle => '암호화된 백업';
 
   @override
+  String get backupAutomatic => '자동 백업';
+
+  @override
+  String get backupAutomaticHint => '이 설정은 이 기기에만 저장돼요. 현재는 백업을 직접 만들어야 해요.';
+
+  @override
+  String get backupAutomaticReadError => '설정을 불러오지 못했어요.';
+
+  @override
+  String get backupAutomaticError => '설정을 저장하지 못했어요. 다시 시도하세요.';
+
+  @override
   String get backupIntro =>
       '백업에는 일기, 음성 메모와 그림이 포함돼요. 로그인하지 않고도 백업을 만들고 확인할 수 있어요.';
 

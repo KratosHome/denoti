@@ -645,6 +645,21 @@ class StringsPt extends Strings {
   String get backupTitle => 'Backup criptografado';
 
   @override
+  String get backupAutomatic => 'Backups automáticos';
+
+  @override
+  String get backupAutomaticHint =>
+      'Essa preferência é salva apenas neste dispositivo. Por enquanto, faça os backups manualmente.';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Não foi possível carregar essa preferência.';
+
+  @override
+  String get backupAutomaticError =>
+      'Não foi possível salvar sua preferência. Tente de novo.';
+
+  @override
   String get backupIntro =>
       'O backup inclui as entradas do diário, as notas de voz e os desenhos. Você pode criar e verificar o backup sem entrar na conta.';
 

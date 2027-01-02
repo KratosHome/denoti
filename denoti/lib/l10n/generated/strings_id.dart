@@ -646,6 +646,19 @@ class StringsId extends Strings {
   String get backupTitle => 'Cadangan terenkripsi';
 
   @override
+  String get backupAutomatic => 'Pencadangan otomatis';
+
+  @override
+  String get backupAutomaticHint =>
+      'Pilihan ini hanya disimpan di perangkat ini. Untuk saat ini, buat cadangan secara manual.';
+
+  @override
+  String get backupAutomaticReadError => 'Gagal memuat pengaturan ini.';
+
+  @override
+  String get backupAutomaticError => 'Pilihanmu gagal disimpan. Coba lagi.';
+
+  @override
   String get backupIntro =>
       'Cadangan berisi entri jurnal, catatan suara, dan gambar. Kamu bisa membuat dan memeriksanya tanpa masuk ke akun.';
 

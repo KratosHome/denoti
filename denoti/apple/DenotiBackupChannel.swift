@@ -13,6 +13,8 @@ final class DenotiBackupChannel: NSObject {
   // All windows share one archive. Keep SQLite, password derivation and
   // verification off the platform thread and serialize replacements.
   private static let queue = DispatchQueue(label: "app.denoti.journal.backup", qos: .userInitiated)
+  private static let automaticBackupKey = "app.denoti.journal.automaticBackupRequested"
+  private let defaults: UserDefaults
 
   #if os(iOS)
   typealias Host = UIViewController
@@ -29,6 +31,11 @@ final class DenotiBackupChannel: NSObject {
   private var selection: (id: String, file: DenotiBackupImport, previewed: Bool)?
   private var restoring = false
 
+  init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
+    super.init()
+  }
+
   func register(_ messenger: FlutterBinaryMessenger, host: Host) {
     self.host = host
     let bridge = FlutterMethodChannel(
@@ -39,6 +46,17 @@ final class DenotiBackupChannel: NSObject {
       let arguments = call.arguments as? [String: Any]
       guard let self, !self.restoring else {
         return reply(FlutterError(code: "busy", message: nil, details: nil))
+      }
+      if method == "getAutomaticBackupRequested" {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        return reply(self.defaults.bool(forKey: Self.automaticBackupKey))
+      }
+      if method == "setAutomaticBackupRequested" {
+        guard let requested = call.arguments as? NSNumber,
+              CFGetTypeID(requested) == CFBooleanGetTypeID()
+        else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        self.defaults.set(requested.boolValue, forKey: Self.automaticBackupKey)
+        return reply(self.defaults.bool(forKey: Self.automaticBackupKey))
       }
       if method == "discardImport" {
         guard arguments?.count == 1, let id = arguments?["id"] as? String,

@@ -642,6 +642,20 @@ class StringsRu extends Strings {
   String get backupTitle => 'Зашифрованная копия';
 
   @override
+  String get backupAutomatic => 'Автоматические копии';
+
+  @override
+  String get backupAutomaticHint =>
+      'Этот выбор сохраняется только на этом устройстве. Пока копии нужно создавать вручную.';
+
+  @override
+  String get backupAutomaticReadError => 'Не удалось загрузить настройку.';
+
+  @override
+  String get backupAutomaticError =>
+      'Не удалось сохранить выбор. Попробуй ещё раз.';
+
+  @override
   String get backupIntro =>
       'В копию входят записи дневника, голосовые записи и рисунки. Создать и проверить её можно без входа в аккаунт.';
 

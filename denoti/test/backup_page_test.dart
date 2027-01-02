@@ -71,17 +71,108 @@ void main() {
   );
   late List<MethodCall> calls;
   late Future<Object?> Function(MethodCall) handle;
+  late bool requested;
+  late Future<bool> Function() readPreference;
+  late Future<bool> Function(bool) writePreference;
   setUp(() {
     calls = [];
+    requested = false;
+    readPreference = () async => requested;
+    writePreference = (value) async => requested = value;
     handle = (call) async => call.method == 'lastModified' ? null : date;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'getAutomaticBackupRequested') {
+        expect(call.arguments, isNull);
+        return readPreference();
+      }
+      if (call.method == 'setAutomaticBackupRequested') {
+        return writePreference(call.arguments as bool);
+      }
       calls.add(call);
       return handle(call);
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   });
+
+  final automatic = keyed('backup-automatic');
+  SwitchListTile preference(WidgetTester t) =>
+      t.widget<SwitchListTile>(automatic);
+
+  testWidgets(
+    'Automatic backup preference survives reopening without touching the archive',
+    (t) async {
+      final s = await t.openStorage(size: passwordWindow);
+      for (final value in [false, true, false]) {
+        await t.choose(keyed('storage-backup'));
+        expect(preference(t).value, value);
+        expect(find.text(s.backupAutomaticHint), findsOneWidget);
+        expect(find.text(s.backupSuccess), findsNothing);
+        if (calls.length < 3) {
+          await t.choose(automatic);
+          expect(preference(t).value, !value);
+          expect(requested, !value);
+        }
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+      expect(calls.map((c) => c.method), List.filled(3, 'lastModified'));
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Automatic backup read failure allows retry and manual export', (
+    t,
+  ) async {
+    handle = (_) async => date;
+    readPreference = () async => throw PlatformException(code: 'unavailable');
+    final s = await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupAutomaticReadError), findsOneWidget);
+    expect(automatic, findsNothing);
+    expect(find.text(s.backupExport), findsOneWidget);
+    readPreference = () async => true;
+    await t.choose(find.text(s.retry));
+    expect(preference(t).value, isTrue);
+    expect(find.text(s.backupAutomaticReadError), findsNothing);
+    expect(calls.single.method, 'lastModified');
+  });
+
+  testWidgets(
+    'Automatic backup write is exclusive and a failure keeps the saved choice',
+    (t) async {
+      final pending = Completer<bool>();
+      var writes = 0;
+      requested = true;
+      writePreference = (value) {
+        writes++;
+        expect(value, isFalse);
+        return pending.future;
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      await t.ensureVisible(automatic);
+      await t.pumpAndSettle();
+      await t.tap(automatic);
+      await t.pump();
+      expect(preference(t).onChanged, isNull);
+      await t.tap(automatic);
+      expect(writes, 1);
+      pending.completeError(
+        PlatformException(code: 'unavailable', message: 'private'),
+      );
+      await t.pumpAndSettle();
+      expect(preference(t).value, isTrue);
+      expect(find.text(s.backupAutomaticError), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      writePreference = (value) async => requested = value;
+      await t.choose(automatic);
+      expect(preference(t).value, isFalse);
+      expect(find.text(s.backupAutomaticError), findsNothing);
+      expect(calls.single.method, 'lastModified');
+    },
+  );
 
   for (final replace in [false, true]) {
     testWidgets(

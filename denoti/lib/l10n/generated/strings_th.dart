@@ -638,6 +638,19 @@ class StringsTh extends Strings {
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
 
   @override
+  String get backupAutomatic => 'สำรองข้อมูลอัตโนมัติ';
+
+  @override
+  String get backupAutomaticHint =>
+      'การตั้งค่านี้จะบันทึกไว้ในอุปกรณ์นี้เท่านั้น ตอนนี้คุณยังต้องสำรองข้อมูลด้วยตนเอง';
+
+  @override
+  String get backupAutomaticReadError => 'โหลดการตั้งค่านี้ไม่ได้';
+
+  @override
+  String get backupAutomaticError => 'บันทึกการตั้งค่าไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
   String get backupIntro =>
       'ข้อมูลสำรองประกอบด้วยบันทึกประจำวัน โน้ตเสียง และภาพวาด คุณสร้างและตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้';
 

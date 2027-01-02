@@ -639,6 +639,20 @@ class StringsBn extends Strings {
   String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';
 
   @override
+  String get backupAutomatic => 'স্বয়ংক্রিয় ব্যাকআপ';
+
+  @override
+  String get backupAutomaticHint =>
+      'এই সেটিং শুধু এই ডিভাইসে সংরক্ষিত থাকে। আপাতত নিজে ব্যাকআপ তৈরি করুন।';
+
+  @override
+  String get backupAutomaticReadError => 'এই সেটিং লোড করা যায়নি।';
+
+  @override
+  String get backupAutomaticError =>
+      'আপনার পছন্দ সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get backupIntro =>
       'ব্যাকআপে আপনার ডায়েরির লেখা, ভয়েস নোট ও আঁকা ছবি থাকে। সাইন ইন না করেই ব্যাকআপ তৈরি ও যাচাই করতে পারেন।';
 

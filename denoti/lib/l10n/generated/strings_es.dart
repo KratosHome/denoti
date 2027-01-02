@@ -646,6 +646,20 @@ class StringsEs extends Strings {
   String get backupTitle => 'Copia de seguridad cifrada';
 
   @override
+  String get backupAutomatic => 'Copias automáticas';
+
+  @override
+  String get backupAutomaticHint =>
+      'Esta preferencia solo se guarda en este dispositivo. Por ahora, crea las copias de seguridad manualmente.';
+
+  @override
+  String get backupAutomaticReadError => 'No se pudo cargar esta preferencia.';
+
+  @override
+  String get backupAutomaticError =>
+      'No se pudo guardar tu preferencia. Vuelve a intentarlo.';
+
+  @override
   String get backupIntro =>
       'La copia de seguridad incluye las entradas del diario, las notas de voz y los dibujos. Puedes crearla y verificarla sin iniciar sesión.';
 

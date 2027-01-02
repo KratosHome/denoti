@@ -641,6 +641,20 @@ class StringsHi extends Strings {
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
 
   @override
+  String get backupAutomatic => 'अपने आप बैकअप';
+
+  @override
+  String get backupAutomaticHint =>
+      'यह सेटिंग सिर्फ़ इस डिवाइस पर सेव होती है। फ़िलहाल बैकअप मैन्युअल रूप से बनाएँ।';
+
+  @override
+  String get backupAutomaticReadError => 'यह सेटिंग लोड नहीं हो सकी।';
+
+  @override
+  String get backupAutomaticError =>
+      'आपकी पसंद सेव नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
   String get backupIntro =>
       'बैकअप में आपकी डायरी की प्रविष्टियाँ, वॉइस नोट और चित्र शामिल हैं। आप साइन इन किए बिना बैकअप बना सकते हैं और उसकी जाँच कर सकते हैं।';
 

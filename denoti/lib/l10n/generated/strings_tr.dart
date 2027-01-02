@@ -642,6 +642,19 @@ class StringsTr extends Strings {
   String get backupTitle => 'Şifreli yedek';
 
   @override
+  String get backupAutomatic => 'Otomatik yedekleme';
+
+  @override
+  String get backupAutomaticHint =>
+      'Bu tercih yalnızca bu cihazda kaydedilir. Şimdilik yedekleri elle oluştur.';
+
+  @override
+  String get backupAutomaticReadError => 'Bu tercih yüklenemedi.';
+
+  @override
+  String get backupAutomaticError => 'Tercihin kaydedilemedi. Tekrar dene.';
+
+  @override
   String get backupIntro =>
       'Yedek, günlük kayıtlarını, sesli notları ve çizimleri içerir. Oturum açmadan yedek oluşturabilir ve doğrulayabilirsin.';
 

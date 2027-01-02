@@ -645,6 +645,21 @@ class StringsPl extends Strings {
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';
 
   @override
+  String get backupAutomatic => 'Automatyczne kopie zapasowe';
+
+  @override
+  String get backupAutomaticHint =>
+      'Ten wybór jest zapisywany tylko na tym urządzeniu. Na razie twórz kopie zapasowe ręcznie.';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Nie udało się wczytać tego ustawienia.';
+
+  @override
+  String get backupAutomaticError =>
+      'Nie udało się zapisać wyboru. Spróbuj ponownie.';
+
+  @override
   String get backupIntro =>
       'Kopia zapasowa zawiera wpisy w dzienniku, nagrania głosowe i rysunki. Możesz ją utworzyć i sprawdzić bez logowania.';
 

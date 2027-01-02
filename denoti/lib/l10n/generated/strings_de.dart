@@ -649,6 +649,21 @@ class StringsDe extends Strings {
   String get backupTitle => 'Verschlüsseltes Backup';
 
   @override
+  String get backupAutomatic => 'Automatische Backups';
+
+  @override
+  String get backupAutomaticHint =>
+      'Diese Einstellung wird nur auf diesem Gerät gespeichert. Erstelle Backups vorerst manuell.';
+
+  @override
+  String get backupAutomaticReadError =>
+      'Diese Einstellung konnte nicht geladen werden.';
+
+  @override
+  String get backupAutomaticError =>
+      'Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
   String get backupIntro =>
       'Das Backup enthält deine Tagebucheinträge, Sprachnotizen und Zeichnungen. Du kannst es ohne Anmeldung erstellen und prüfen.';
 

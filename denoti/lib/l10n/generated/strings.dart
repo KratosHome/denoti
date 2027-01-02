@@ -1288,6 +1288,30 @@ abstract class Strings {
   /// **'Encrypted backup'**
   String get backupTitle;
 
+  /// No description provided for @backupAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get backupAutomatic;
+
+  /// No description provided for @backupAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This preference is saved only on this device. For now, create backups manually.'**
+  String get backupAutomaticHint;
+
+  /// No description provided for @backupAutomaticReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this preference.'**
+  String get backupAutomaticReadError;
+
+  /// No description provided for @backupAutomaticError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your preference. Try again.'**
+  String get backupAutomaticError;
+
   /// No description provided for @backupIntro.
   ///
   /// In en, this message translates to:

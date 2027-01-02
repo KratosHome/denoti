@@ -645,6 +645,20 @@ class StringsVi extends Strings {
   String get backupTitle => 'Bản sao lưu được mã hóa';
 
   @override
+  String get backupAutomatic => 'Sao lưu tự động';
+
+  @override
+  String get backupAutomaticHint =>
+      'Lựa chọn này chỉ được lưu trên thiết bị này. Hiện tại, bạn cần tạo bản sao lưu theo cách thủ công.';
+
+  @override
+  String get backupAutomaticReadError => 'Không thể tải tùy chọn này.';
+
+  @override
+  String get backupAutomaticError =>
+      'Không thể lưu lựa chọn của bạn. Hãy thử lại.';
+
+  @override
   String get backupIntro =>
       'Bản sao lưu gồm các mục nhật ký, ghi chú thoại và hình vẽ. Bạn có thể tạo và kiểm tra bản sao lưu mà không cần đăng nhập.';
 

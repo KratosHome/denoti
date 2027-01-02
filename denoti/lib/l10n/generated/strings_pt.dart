@@ -2405,6 +2405,22 @@ class StringsPt extends Strings {
   String get holidayUkraineTrinity => 'Pentecostes';
 
   @override
+  String get holidayIvanKupala => 'Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Dia do Estado Ucraniano';
+
+  @override
+  String get holidayUkraineFlag => 'Dia da Bandeira Nacional da Ucrânia';
+
+  @override
+  String get holidayUkraineDefenders =>
+      'Dia dos Defensores e das Defensoras da Ucrânia';
+
+  @override
+  String get holidayUkraineArmedForces => 'Dia das Forças Armadas da Ucrânia';
+
+  @override
   String get holidayBirthday => 'Aniversário';
 
   @override

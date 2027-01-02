@@ -4528,6 +4528,36 @@ abstract class Strings {
   /// **'Pentecost'**
   String get holidayUkraineTrinity;
 
+  /// No description provided for @holidayIvanKupala.
+  ///
+  /// In en, this message translates to:
+  /// **'Ivan Kupala'**
+  String get holidayIvanKupala;
+
+  /// No description provided for @holidayUkraineStatehood.
+  ///
+  /// In en, this message translates to:
+  /// **'Ukrainian Statehood Day'**
+  String get holidayUkraineStatehood;
+
+  /// No description provided for @holidayUkraineFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'National Flag Day of Ukraine'**
+  String get holidayUkraineFlag;
+
+  /// No description provided for @holidayUkraineDefenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Defenders of Ukraine Day'**
+  String get holidayUkraineDefenders;
+
+  /// No description provided for @holidayUkraineArmedForces.
+  ///
+  /// In en, this message translates to:
+  /// **'Armed Forces Day of Ukraine'**
+  String get holidayUkraineArmedForces;
+
   /// No description provided for @holidayBirthday.
   ///
   /// In en, this message translates to:

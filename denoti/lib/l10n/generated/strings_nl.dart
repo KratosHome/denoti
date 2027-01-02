@@ -2416,6 +2416,22 @@ class StringsNl extends Strings {
   String get holidayUkraineTrinity => 'Pinksteren';
 
   @override
+  String get holidayIvanKupala => 'Ivan Koepala';
+
+  @override
+  String get holidayUkraineStatehood => 'Dag van de Oekraïense staat';
+
+  @override
+  String get holidayUkraineFlag => 'Dag van de nationale vlag van Oekraïne';
+
+  @override
+  String get holidayUkraineDefenders => 'Dag van de verdedigers van Oekraïne';
+
+  @override
+  String get holidayUkraineArmedForces =>
+      'Dag van de Oekraïense strijdkrachten';
+
+  @override
   String get holidayBirthday => 'Verjaardag';
 
   @override

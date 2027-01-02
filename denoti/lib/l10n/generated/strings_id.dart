@@ -2404,6 +2404,21 @@ class StringsId extends Strings {
   String get holidayUkraineTrinity => 'Pentakosta';
 
   @override
+  String get holidayIvanKupala => 'Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Hari Kenegaraan Ukraina';
+
+  @override
+  String get holidayUkraineFlag => 'Hari Bendera Nasional Ukraina';
+
+  @override
+  String get holidayUkraineDefenders => 'Hari Pembela Ukraina';
+
+  @override
+  String get holidayUkraineArmedForces => 'Hari Angkatan Bersenjata Ukraina';
+
+  @override
   String get holidayBirthday => 'Ulang tahun';
 
   @override

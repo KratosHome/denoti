@@ -2387,6 +2387,21 @@ class StringsUk extends Strings {
   String get holidayUkraineTrinity => 'Трійця';
 
   @override
+  String get holidayIvanKupala => 'Івана Купала';
+
+  @override
+  String get holidayUkraineStatehood => 'День Української Державності';
+
+  @override
+  String get holidayUkraineFlag => 'День Державного Прапора України';
+
+  @override
+  String get holidayUkraineDefenders => 'День захисників і захисниць України';
+
+  @override
+  String get holidayUkraineArmedForces => 'День Збройних Сил України';
+
+  @override
   String get holidayBirthday => 'День народження';
 
   @override

@@ -2305,6 +2305,21 @@ class StringsKo extends Strings {
   String get holidayUkraineTrinity => '성령 강림절';
 
   @override
+  String get holidayIvanKupala => '이반 쿠팔라 축제';
+
+  @override
+  String get holidayUkraineStatehood => '우크라이나 국가의 날';
+
+  @override
+  String get holidayUkraineFlag => '우크라이나 국기의 날';
+
+  @override
+  String get holidayUkraineDefenders => '우크라이나 수호자의 날';
+
+  @override
+  String get holidayUkraineArmedForces => '우크라이나 국군의 날';
+
+  @override
   String get holidayBirthday => '생일';
 
   @override

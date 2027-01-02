@@ -105,6 +105,11 @@ extension HolidayLabel on Holiday {
     Holiday.worldMeditationDay => s.holidayWorldMeditationDay,
     Holiday.ukraineUnity => s.holidayUkraineUnity,
     Holiday.ukraineTrinity => s.holidayUkraineTrinity,
+    Holiday.ivanKupala => s.holidayIvanKupala,
+    Holiday.ukraineStatehood => s.holidayUkraineStatehood,
+    Holiday.ukraineFlag => s.holidayUkraineFlag,
+    Holiday.ukraineDefenders => s.holidayUkraineDefenders,
+    Holiday.ukraineArmedForces => s.holidayUkraineArmedForces,
     Holiday.birthday => s.holidayBirthday,
   };
 }

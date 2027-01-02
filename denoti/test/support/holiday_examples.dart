@@ -9,7 +9,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.vyshyvanka: (region: 'UA', date: DateTime(2027, 5, 20)),
   Holiday.ukraineConstitution: (region: 'UA', date: DateTime(2027, 6, 28)),
   Holiday.ukraineIndependence: (region: 'UA', date: DateTime(2027, 8, 24)),
-  Holiday.saintNicholas: (region: 'UA', date: DateTime(2027, 12, 6)),
+  // The Armed Forces theme takes over on December 6.
+  Holiday.saintNicholas: (region: 'UA', date: DateTime(2027, 12, 5)),
   Holiday.springFestival: (region: 'CN', date: DateTime(2027, 2, 6)),
   Holiday.seollal: (region: 'KR', date: DateTime(2027, 2, 7)),
   Holiday.tet: (region: 'VN', date: DateTime(2027, 2, 6)),
@@ -74,9 +75,9 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   // Visual tests use dates when each palette is active. Coffee and Music
   // are both celebrated on October 1, which is also Smile Day in 2027.
   Holiday.worldTourismDay: (region: 'UA', date: DateTime(2027, 9, 27)),
-  Holiday.internationalCoffeeDay: (region: 'UA', date: DateTime(2027, 9, 30)),
-  Holiday.worldSmileDay: (region: 'UA', date: DateTime(2027, 10, 1)),
-  Holiday.internationalMusicDay: (region: 'UA', date: DateTime(2027, 10, 2)),
+  Holiday.internationalCoffeeDay: (region: 'US', date: DateTime(2027, 9, 30)),
+  Holiday.worldSmileDay: (region: 'US', date: DateTime(2027, 10, 1)),
+  Holiday.internationalMusicDay: (region: 'US', date: DateTime(2027, 10, 2)),
   Holiday.worldAnimalDay: (region: 'UA', date: DateTime(2027, 10, 4)),
   Holiday.worldKindnessDay: (region: 'UA', date: DateTime(2027, 11, 13)),
   Holiday.internationalMensDay: (region: 'UA', date: DateTime(2027, 11, 19)),
@@ -103,4 +104,9 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.worldMeditationDay: (region: 'UA', date: DateTime(2027, 12, 21)),
   Holiday.ukraineUnity: (region: 'UA', date: DateTime(2027, 1, 22)),
   Holiday.ukraineTrinity: (region: 'UA', date: DateTime(2027, 6, 20)),
+  Holiday.ivanKupala: (region: 'UA', date: DateTime(2027, 6, 24)),
+  Holiday.ukraineStatehood: (region: 'UA', date: DateTime(2027, 7, 15)),
+  Holiday.ukraineFlag: (region: 'UA', date: DateTime(2027, 8, 23)),
+  Holiday.ukraineDefenders: (region: 'UA', date: DateTime(2027, 10, 1)),
+  Holiday.ukraineArmedForces: (region: 'UA', date: DateTime(2027, 12, 6)),
 };

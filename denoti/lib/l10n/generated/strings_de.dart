@@ -2417,6 +2417,22 @@ class StringsDe extends Strings {
   String get holidayUkraineTrinity => 'Pfingsten';
 
   @override
+  String get holidayIvanKupala => 'Iwan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Tag der ukrainischen Staatlichkeit';
+
+  @override
+  String get holidayUkraineFlag => 'Tag der Nationalflagge der Ukraine';
+
+  @override
+  String get holidayUkraineDefenders =>
+      'Tag der Verteidigerinnen und Verteidiger der Ukraine';
+
+  @override
+  String get holidayUkraineArmedForces => 'Tag der Streitkräfte der Ukraine';
+
+  @override
   String get holidayBirthday => 'Geburtstag';
 
   @override

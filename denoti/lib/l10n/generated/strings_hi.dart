@@ -2392,6 +2392,21 @@ class StringsHi extends Strings {
   String get holidayUkraineTrinity => 'पिन्तेकुस्त';
 
   @override
+  String get holidayIvanKupala => 'इवान कुपाला';
+
+  @override
+  String get holidayUkraineStatehood => 'यूक्रेनी राज्यत्व दिवस';
+
+  @override
+  String get holidayUkraineFlag => 'यूक्रेन का राष्ट्रीय ध्वज दिवस';
+
+  @override
+  String get holidayUkraineDefenders => 'यूक्रेन के रक्षकों का दिवस';
+
+  @override
+  String get holidayUkraineArmedForces => 'यूक्रेन का सशस्त्र बल दिवस';
+
+  @override
   String get holidayBirthday => 'जन्मदिन';
 
   @override

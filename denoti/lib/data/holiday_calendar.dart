@@ -162,10 +162,14 @@ class _Event {
 
   // Coffee and Music share October 1. Give Coffee the lead-in and Music
   // the day itself and after. Smile takes the date if it is also Friday.
-  int? _octoberPriority(int day) => switch (rule.holiday) {
+  int? _sameDatePriority(int day) => switch (rule.holiday) {
     Holiday.internationalCoffeeDay => day < start ? 2 : 1,
     Holiday.worldSmileDay => day == start ? 3 : 0,
     Holiday.internationalMusicDay => day < start ? 1 : 2,
+    // Both fall on December 6. Keep St Nicholas until the eve, then
+    // switch to Armed Forces Day for the rest of the shared window.
+    Holiday.saintNicholas => day < start ? 2 : 1,
+    Holiday.ukraineArmedForces => day < start ? 1 : 2,
     _ => null,
   };
 
@@ -178,8 +182,8 @@ class _Event {
       return specificity > other.specificity;
     }
     if (start == other.start) {
-      final priority = _octoberPriority(day);
-      final otherPriority = other._octoberPriority(day);
+      final priority = _sameDatePriority(day);
+      final otherPriority = other._sameDatePriority(day);
       if (priority != null &&
           otherPriority != null &&
           priority != otherPriority) {

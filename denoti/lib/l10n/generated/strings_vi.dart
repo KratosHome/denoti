@@ -2393,6 +2393,21 @@ class StringsVi extends Strings {
   String get holidayUkraineTrinity => 'Lễ Chúa Thánh Thần Hiện Xuống';
 
   @override
+  String get holidayIvanKupala => 'Lễ hội Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Ngày Nhà nước Ukraina';
+
+  @override
+  String get holidayUkraineFlag => 'Ngày Quốc kỳ Ukraina';
+
+  @override
+  String get holidayUkraineDefenders => 'Ngày những người bảo vệ Ukraina';
+
+  @override
+  String get holidayUkraineArmedForces => 'Ngày Lực lượng Vũ trang Ukraina';
+
+  @override
   String get holidayBirthday => 'Sinh nhật';
 
   @override

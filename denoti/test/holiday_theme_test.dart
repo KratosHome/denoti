@@ -352,6 +352,11 @@ void main() {
     Holiday.worldMeditationDay,
     Holiday.ukraineUnity,
     Holiday.ukraineTrinity,
+    Holiday.ivanKupala,
+    Holiday.ukraineStatehood,
+    Holiday.ukraineFlag,
+    Holiday.ukraineDefenders,
+    Holiday.ukraineArmedForces,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -385,6 +390,11 @@ void main() {
         const children = Holiday.worldChildrensDay;
         const meditation = Holiday.worldMeditationDay;
         const trinity = Holiday.ukraineTrinity;
+        const kupala = Holiday.ivanKupala;
+        const statehood = Holiday.ukraineStatehood;
+        const flag = Holiday.ukraineFlag;
+        const defenders = Holiday.ukraineDefenders;
+        const armedForces = Holiday.ukraineArmedForces;
         final (before, firstDay, lastDay, after) = switch (holiday) {
           Holiday.womensDay || Holiday.nyepi => (null, 1, 12, patrick),
           patrick => (Holiday.womensDay, 13, 18, happiness),
@@ -399,33 +409,37 @@ void main() {
           Holiday.eidAlAdha => (family, 21, day + 5, oceans),
           oceans => (null, 1, 13, trinity),
           fathers || trinity => (oceans, 14, 20, yoga),
-          yoga => (trinity, 21, 24, Holiday.ukraineConstitution),
-          Holiday.ukraineConstitution => (yoga, 25, day + 7, null),
+          yoga => (trinity, 21, 22, kupala),
+          kupala => (yoga, 23, 25, Holiday.ukraineConstitution),
+          Holiday.ukraineConstitution => (kupala, 26, day + 7, null),
           Holiday.italyRepublic => (null, day - 7, 4, oceans),
           Holiday.portugalDay || Holiday.dragonBoat => (oceans, 9, 14, fathers),
           Holiday.canadaDay => (yoga, day - 5, day + 7, null),
           Holiday.usIndependence => (yoga, day - 6, day + 7, null),
           Holiday.belgiumNationalDay => (null, day - 7, 25, friendship),
           Holiday.marineDay => (null, day - 7, 24, friendship),
-          friendship => (null, 23, day + 4, cats),
-          cats => (friendship, 4, day + 7, null),
+          statehood => (null, 8, 22, friendship),
+          friendship => (statehood, 23, day + 4, cats),
+          cats => (friendship, 4, day + 7, flag),
           Holiday.songkran => (health, 10, 18, earth),
           Holiday.bengaliNewYear => (health, 11, 17, earth),
           Holiday.mountainDay => (cats, 10, 18, dogs),
           Holiday.ferragosto ||
           Holiday.indiaIndependence => (cats, 12, 20, dogs),
           Holiday.indonesiaIndependence => (cats, 13, 21, dogs),
-          Holiday.ukraineIndependence => (null, 17, 24, dogs),
+          flag => (cats, 16, 23, Holiday.ukraineIndependence),
+          Holiday.ukraineIndependence => (flag, 24, 24, dogs),
           dogs => (Holiday.ukraineIndependence, 25, day + 7, null),
           Holiday.brazilIndependence => (dogs, 1, 13, peace),
           Holiday.midAutumn || Holiday.chuseok => (null, 8, 17, peace),
           Holiday.mexicoIndependence => (null, 9, 18, peace),
           peace => (null, 14, 23, tourism),
-          tourism => (peace, 24, 28, coffee),
+          tourism => (peace, 24, 28, defenders),
+          defenders => (tourism, day - 2, 2, animals),
           coffee => (tourism, 29, 30, smile),
           smile => (coffee, 1, 1, music),
           music => (smile, 2, 2, animals),
-          animals => (music, 3, 6, mentalHealth),
+          animals => (defenders, 3, 6, mentalHealth),
           mentalHealth => (animals, 7, 17, null),
           Holiday.germanUnity => (smile, 2, 3, animals),
           Holiday.durgaPuja => (animals, 6, 8, mentalHealth),
@@ -437,8 +451,9 @@ void main() {
           children => (men, 20, 27, null),
           Holiday.thanksgiving => (children, 23, day + 7, null),
           Holiday.uaeUnion => (children, day - 6, 9, null),
-          Holiday.saintNicholas => (null, day - 7, 13, meditation),
-          meditation => (Holiday.saintNicholas, 14, 22, Holiday.christmas),
+          Holiday.saintNicholas => (null, day - 6, 5, armedForces),
+          armedForces => (Holiday.saintNicholas, 6, 13, meditation),
+          meditation => (armedForces, 14, 22, Holiday.christmas),
           _ => (null, day - 7, day + 7, null),
         };
         final (phone, mac) = await _syncedJournals();
@@ -621,6 +636,13 @@ void main() {
     (
       'UA',
       Holiday.saintNicholas,
+      Holiday.ukraineArmedForces,
+      DateTime(2026, 12, 6),
+      DateTime(2027, 1, 9),
+    ),
+    (
+      'UA',
+      Holiday.ukraineArmedForces,
       Holiday.worldMeditationDay,
       DateTime(2026, 12, 14),
       DateTime(2027, 1, 9),
@@ -697,13 +719,20 @@ void main() {
     ),
     (
       'UA',
+      Holiday.ukraineDefenders,
+      Holiday.worldSmileDay,
+      DateTime(2026, 10, 2),
+      DateTime(2026, 10, 18),
+    ),
+    (
+      'US',
       Holiday.internationalCoffeeDay,
       Holiday.internationalMusicDay,
       DateTime(2026, 10, 1),
       DateTime(2026, 10, 18),
     ),
     (
-      'UA',
+      'US',
       Holiday.internationalMusicDay,
       Holiday.worldSmileDay,
       DateTime(2026, 10, 2),

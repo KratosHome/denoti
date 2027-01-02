@@ -2395,6 +2395,21 @@ class StringsRu extends Strings {
   String get holidayUkraineTrinity => 'Троица';
 
   @override
+  String get holidayIvanKupala => 'Ивана Купала';
+
+  @override
+  String get holidayUkraineStatehood => 'День Украинской Государственности';
+
+  @override
+  String get holidayUkraineFlag => 'День Государственного Флага Украины';
+
+  @override
+  String get holidayUkraineDefenders => 'День защитников и защитниц Украины';
+
+  @override
+  String get holidayUkraineArmedForces => 'День Вооружённых Сил Украины';
+
+  @override
   String get holidayBirthday => 'День рождения';
 
   @override

@@ -2412,6 +2412,23 @@ class StringsEs extends Strings {
   String get holidayUkraineTrinity => 'Pentecostés';
 
   @override
+  String get holidayIvanKupala => 'Iván Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Día de la Estatalidad de Ucrania';
+
+  @override
+  String get holidayUkraineFlag => 'Día de la Bandera Nacional de Ucrania';
+
+  @override
+  String get holidayUkraineDefenders =>
+      'Día de los Defensores y las Defensoras de Ucrania';
+
+  @override
+  String get holidayUkraineArmedForces =>
+      'Día de las Fuerzas Armadas de Ucrania';
+
+  @override
   String get holidayBirthday => 'Cumpleaños';
 
   @override

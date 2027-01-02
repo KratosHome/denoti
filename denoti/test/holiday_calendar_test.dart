@@ -111,7 +111,7 @@ void main() {
       (
         'UA',
         DateTime.utc(2027, 8, 24),
-        Holiday.ukraineIndependence,
+        Holiday.ukraineFlag,
         Holiday.internationalDogDay,
         DateTime.utc(2027, 9, 3),
       ),
@@ -145,6 +145,20 @@ void main() {
       ),
       (
         'UA',
+        DateTime.utc(2027, 12, 6),
+        Holiday.saintNicholas,
+        Holiday.ukraineArmedForces,
+        DateTime.utc(2028, 1, 9),
+      ),
+      (
+        'UA',
+        DateTime.utc(2027, 10, 1),
+        Holiday.ukraineDefenders,
+        Holiday.ukraineDefenders,
+        DateTime.utc(2027, 10, 18),
+      ),
+      (
+        'US',
         DateTime.utc(2027, 10, 1),
         Holiday.internationalCoffeeDay,
         Holiday.internationalMusicDay,
@@ -295,10 +309,10 @@ void main() {
     },
   );
 
-  test('Seven autumn palettes take consecutive turns in Ukraine in 2027', () {
-    final ua = calendar('UA');
+  test('Seven autumn palettes take consecutive turns in the US in 2027', () {
+    final us = calendar('US');
     final back = DateTime.utc(2027, 10, 18);
-    expect(ua.resolve(DateTime(2027, 9, 13, 23, 59)), (
+    expect(us.resolve(DateTime(2027, 9, 13, 23, 59)), (
       active: null,
       next: Holiday.internationalPeaceDay,
       nextChange: DateTime.utc(2027, 9, 14),
@@ -346,12 +360,12 @@ void main() {
         start,
         change.subtract(const Duration(minutes: 1)),
       ]) {
-        final current = ua.resolve(moment);
+        final current = us.resolve(moment);
         expect(current, (active: holiday, next: next, nextChange: change));
-        expect(ua.baseReturnDate(current), back);
+        expect(us.baseReturnDate(current), back);
       }
     }
-    expect(ua.resolve(back).active, isNull);
+    expect(us.resolve(back).active, isNull);
   });
 
   test('October 1 ties depend on installed themes and ignore rule order', () {
@@ -565,8 +579,8 @@ void main() {
       expect(ua.celebration(Holiday.internationalYogaDay, date), date);
       expect(ua.resolve(date), (
         active: Holiday.fathersDay,
-        next: Holiday.ukraineConstitution,
-        nextChange: DateTime.utc(2026, 6, 25),
+        next: Holiday.ivanKupala,
+        nextChange: DateTime.utc(2026, 6, 23),
       ));
     }
     final yoga = calendar('UA', {Holiday.internationalYogaDay});
@@ -574,13 +588,14 @@ void main() {
   });
 
   test(
-    'In Ukraine Yoga Day follows Trinity before Constitution Day in 2027',
+    'Ukraine switches from Trinity to Yoga, Kupala and Constitution Day',
     () {
       final ua = calendar('UA');
       final back = DateTime.utc(2027, 7, 6);
       for (final (first, active, next, change) in const [
         (14, Holiday.ukraineTrinity, Holiday.internationalYogaDay, 21),
-        (21, Holiday.internationalYogaDay, Holiday.ukraineConstitution, 25),
+        (21, Holiday.internationalYogaDay, Holiday.ivanKupala, 23),
+        (23, Holiday.ivanKupala, Holiday.ukraineConstitution, 26),
       ]) {
         for (final moment in [
           DateTime(2027, 6, first),
@@ -595,7 +610,7 @@ void main() {
           expect(ua.baseReturnDate(schedule), back);
         }
       }
-      expect(ua.resolve(DateTime(2027, 6, 25)), (
+      expect(ua.resolve(DateTime(2027, 6, 26)), (
         active: Holiday.ukraineConstitution,
         next: null,
         nextChange: back,
@@ -607,7 +622,7 @@ void main() {
   test('Friendship Day bridges regional July themes and Cat Day', () {
     final august = DateTime.utc(2027, 8, 16);
     for (final (region, previous, first, back) in [
-      ('UA', null, 23, august),
+      ('UA', Holiday.ukraineStatehood, 23, DateTime.utc(2027, 9, 3)),
       // In Japan Mountain Day bridges Cat Day and Dog Day.
       ('JP', Holiday.marineDay, 25, DateTime.utc(2027, 9, 3)),
       ('BE', Holiday.belgiumNationalDay, 26, august),
@@ -731,6 +746,12 @@ void main() {
       ),
       (
         'UA',
+        Holiday.ukraineDefenders,
+        Holiday.worldSmileDay,
+        DateTime.utc(2027, 10, 1),
+      ),
+      (
+        'UA',
         Holiday.vyshyvanka,
         Holiday.internationalFamilyDay,
         DateTime.utc(2025, 5, 15),
@@ -760,43 +781,53 @@ void main() {
     },
   );
 
-  test('Ukrainian Independence Day hands over to Dog Day on August 25', () {
-    final ua = calendar('UA');
-    expect(ua.resolve(DateTime(2027, 8, 15, 23, 59)), (
-      active: Holiday.internationalCatDay,
-      next: null,
-      nextChange: DateTime.utc(2027, 8, 16),
-    ));
-    expect(ua.resolve(DateTime(2027, 8, 16)), (
-      active: null,
-      next: Holiday.ukraineIndependence,
-      nextChange: DateTime.utc(2027, 8, 17),
-    ));
-    final back = DateTime.utc(2027, 9, 3);
-    for (final moment in [
-      DateTime(2027, 8, 17),
-      DateTime(2027, 8, 24, 23, 59),
-    ]) {
-      final schedule = ua.resolve(moment);
-      expect(schedule, (
-        active: Holiday.ukraineIndependence,
-        next: Holiday.internationalDogDay,
-        nextChange: DateTime.utc(2027, 8, 25),
+  test(
+    'Ukraine goes from Cat to Flag, Independence and Dog Day without gaps',
+    () {
+      final ua = calendar('UA');
+      expect(ua.resolve(DateTime(2027, 8, 15, 23, 59)), (
+        active: Holiday.internationalCatDay,
+        next: Holiday.ukraineFlag,
+        nextChange: DateTime.utc(2027, 8, 16),
       ));
-      expect(ua.baseReturnDate(schedule), back);
-    }
-    for (final moment in [
-      DateTime(2027, 8, 25),
-      DateTime(2027, 9, 2, 23, 59),
-    ]) {
-      expect(ua.resolve(moment), (
-        active: Holiday.internationalDogDay,
-        next: null,
-        nextChange: back,
-      ));
-    }
-    expect(ua.resolve(back).active, isNull);
-  });
+      final back = DateTime.utc(2027, 9, 3);
+      for (final moment in [
+        DateTime(2027, 8, 16),
+        DateTime(2027, 8, 23, 23, 59),
+      ]) {
+        final schedule = ua.resolve(moment);
+        expect(schedule, (
+          active: Holiday.ukraineFlag,
+          next: Holiday.ukraineIndependence,
+          nextChange: DateTime.utc(2027, 8, 24),
+        ));
+        expect(ua.baseReturnDate(schedule), back);
+      }
+      for (final moment in [
+        DateTime(2027, 8, 24),
+        DateTime(2027, 8, 24, 23, 59),
+      ]) {
+        final schedule = ua.resolve(moment);
+        expect(schedule, (
+          active: Holiday.ukraineIndependence,
+          next: Holiday.internationalDogDay,
+          nextChange: DateTime.utc(2027, 8, 25),
+        ));
+        expect(ua.baseReturnDate(schedule), back);
+      }
+      for (final moment in [
+        DateTime(2027, 8, 25),
+        DateTime(2027, 9, 2, 23, 59),
+      ]) {
+        expect(ua.resolve(moment), (
+          active: Holiday.internationalDogDay,
+          next: null,
+          nextChange: back,
+        ));
+      }
+      expect(ua.resolve(back).active, isNull);
+    },
+  );
 
   test(
     'British calendars hand regional holidays over to international ones',
@@ -1593,6 +1624,11 @@ void main() {
       Holiday.saintNicholas,
       Holiday.ukraineUnity,
       Holiday.ukraineTrinity,
+      Holiday.ivanKupala,
+      Holiday.ukraineStatehood,
+      Holiday.ukraineFlag,
+      Holiday.ukraineDefenders,
+      Holiday.ukraineArmedForces,
     ]) {
       final day = holidayExamples[holiday]!.date;
       expect(ua.resolve(day).active, holiday);
@@ -1600,7 +1636,10 @@ void main() {
         final overlap = switch (holiday) {
           Holiday.vyshyvanka => Holiday.internationalFamilyDay,
           Holiday.ukraineTrinity => Holiday.fathersDay,
+          Holiday.ukraineFlag ||
           Holiday.ukraineIndependence => Holiday.internationalDogDay,
+          Holiday.ukraineDefenders => Holiday.worldSmileDay,
+          Holiday.ivanKupala => Holiday.internationalYogaDay,
           Holiday.ukraineConstitution when region == 'US' =>
             Holiday.usIndependence,
           Holiday.ukraineConstitution => Holiday.internationalYogaDay,
@@ -1681,8 +1720,8 @@ void main() {
     );
   });
 
-  test('All 93 IDs have rules, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 93);
+  test('All 98 IDs have rules, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 98);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -1799,6 +1838,65 @@ void main() {
     expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
   });
 
+  test('Ukrainian holidays keep fixed dates across calendar years', () {
+    final ua = calendar('UA');
+    for (final year in [2026, 2027, 2028]) {
+      for (final (holiday, month, day) in const [
+        (Holiday.ivanKupala, 6, 24),
+        (Holiday.ukraineStatehood, 7, 15),
+        (Holiday.ukraineFlag, 8, 23),
+        (Holiday.ukraineDefenders, 10, 1),
+        (Holiday.ukraineArmedForces, 12, 6),
+        (Holiday.saintNicholas, 12, 6),
+      ]) {
+        final date = DateTime.utc(year, month, day);
+        expect(ua.celebration(holiday, DateTime(year)), date);
+        if (holiday != Holiday.saintNicholas) {
+          expect(ua.resolve(date).active, holiday);
+        }
+      }
+    }
+  });
+
+  test(
+    'St Nicholas gives way to Armed Forces Day only when both are available',
+    () {
+      const saint = Holiday.saintNicholas;
+      const forces = Holiday.ukraineArmedForces;
+      for (final rules in [holidayCatalog, holidayCatalog.reversed]) {
+        for (final (available, before, after) in const [
+          ({saint, forces}, saint, forces),
+          ({saint}, saint, saint),
+          ({forces}, forces, forces),
+        ]) {
+          final ua = HolidayCalendar(
+            region: 'UA',
+            available: available,
+            catalog: rules,
+          );
+          final end = DateTime.utc(2027, 12, 14);
+          for (final moment in [
+            DateTime(2027, 11, 29),
+            DateTime(2027, 12, 5, 23, 59),
+          ]) {
+            final schedule = ua.resolve(moment);
+            expect(schedule, (
+              active: before,
+              next: before == after ? null : after,
+              nextChange: before == after ? end : DateTime.utc(2027, 12, 6),
+            ));
+            expect(ua.baseReturnDate(schedule), end);
+          }
+          expect(ua.resolve(DateTime(2027, 12, 6)), (
+            active: after,
+            next: null,
+            nextChange: end,
+          ));
+        }
+      }
+    },
+  );
+
   test('Meditation Day leads into Christmas and New Year until Jan 9', () {
     for (final region in [null, 'UA', 'US']) {
       final local = calendar(region);
@@ -1806,7 +1904,7 @@ void main() {
       final first = DateTime.utc(2026, 12, 14);
       final before = local.resolve(DateTime(2026, 12, 13, 23, 59));
       expect(before, (
-        active: region == 'UA' ? Holiday.saintNicholas : null,
+        active: region == 'UA' ? Holiday.ukraineArmedForces : null,
         next: Holiday.worldMeditationDay,
         nextChange: first,
       ));

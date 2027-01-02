@@ -2271,6 +2271,21 @@ class StringsZh extends Strings {
   String get holidayUkraineTrinity => '圣灵降临节';
 
   @override
+  String get holidayIvanKupala => '伊万·库帕拉节';
+
+  @override
+  String get holidayUkraineStatehood => '乌克兰国家日';
+
+  @override
+  String get holidayUkraineFlag => '乌克兰国旗日';
+
+  @override
+  String get holidayUkraineDefenders => '乌克兰保卫者日';
+
+  @override
+  String get holidayUkraineArmedForces => '乌克兰武装部队日';
+
+  @override
   String get holidayBirthday => '生日';
 
   @override

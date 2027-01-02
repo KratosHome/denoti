@@ -2302,6 +2302,21 @@ class StringsJa extends Strings {
   String get holidayUkraineTrinity => '聖霊降臨祭';
 
   @override
+  String get holidayIvanKupala => 'イワン・クパーラ祭';
+
+  @override
+  String get holidayUkraineStatehood => 'ウクライナ国家の日';
+
+  @override
+  String get holidayUkraineFlag => 'ウクライナ国旗の日';
+
+  @override
+  String get holidayUkraineDefenders => 'ウクライナ防衛者の日';
+
+  @override
+  String get holidayUkraineArmedForces => 'ウクライナ軍の日';
+
+  @override
   String get holidayBirthday => '誕生日';
 
   @override

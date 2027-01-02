@@ -2371,6 +2371,21 @@ class StringsAr extends Strings {
   String get holidayUkraineTrinity => 'عيد العنصرة';
 
   @override
+  String get holidayIvanKupala => 'إيفان كوبالا';
+
+  @override
+  String get holidayUkraineStatehood => 'يوم الدولة الأوكرانية';
+
+  @override
+  String get holidayUkraineFlag => 'يوم العلم الوطني الأوكراني';
+
+  @override
+  String get holidayUkraineDefenders => 'يوم المدافعين والمدافعات عن أوكرانيا';
+
+  @override
+  String get holidayUkraineArmedForces => 'يوم القوات المسلحة الأوكرانية';
+
+  @override
   String get holidayBirthday => 'عيد ميلادك';
 
   @override

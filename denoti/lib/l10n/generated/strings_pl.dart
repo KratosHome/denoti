@@ -2403,6 +2403,21 @@ class StringsPl extends Strings {
   String get holidayUkraineTrinity => 'Zielone Świątki';
 
   @override
+  String get holidayIvanKupala => 'Noc Kupały';
+
+  @override
+  String get holidayUkraineStatehood => 'Dzień Państwowości Ukraińskiej';
+
+  @override
+  String get holidayUkraineFlag => 'Dzień Flagi Państwowej Ukrainy';
+
+  @override
+  String get holidayUkraineDefenders => 'Dzień Obrońców i Obrończyń Ukrainy';
+
+  @override
+  String get holidayUkraineArmedForces => 'Dzień Sił Zbrojnych Ukrainy';
+
+  @override
   String get holidayBirthday => 'Urodziny';
 
   @override

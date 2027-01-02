@@ -2373,6 +2373,21 @@ class StringsTh extends Strings {
   String get holidayUkraineTrinity => 'วันเพนเทคอสต์';
 
   @override
+  String get holidayIvanKupala => 'เทศกาลอีวาน คูปาลา';
+
+  @override
+  String get holidayUkraineStatehood => 'วันความเป็นรัฐของยูเครน';
+
+  @override
+  String get holidayUkraineFlag => 'วันธงชาติยูเครน';
+
+  @override
+  String get holidayUkraineDefenders => 'วันผู้พิทักษ์ยูเครน';
+
+  @override
+  String get holidayUkraineArmedForces => 'วันกองทัพยูเครน';
+
+  @override
   String get holidayBirthday => 'วันเกิด';
 
   @override

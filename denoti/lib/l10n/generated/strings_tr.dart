@@ -2387,6 +2387,21 @@ class StringsTr extends Strings {
   String get holidayUkraineTrinity => 'Pentekost';
 
   @override
+  String get holidayIvanKupala => 'İvan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Ukrayna Devlet Günü';
+
+  @override
+  String get holidayUkraineFlag => 'Ukrayna Ulusal Bayrak Günü';
+
+  @override
+  String get holidayUkraineDefenders => 'Ukrayna Savunucuları Günü';
+
+  @override
+  String get holidayUkraineArmedForces => 'Ukrayna Silahlı Kuvvetler Günü';
+
+  @override
   String get holidayBirthday => 'Doğum günü';
 
   @override

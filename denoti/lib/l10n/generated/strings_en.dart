@@ -2392,6 +2392,21 @@ class StringsEn extends Strings {
   String get holidayUkraineTrinity => 'Pentecost';
 
   @override
+  String get holidayIvanKupala => 'Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Ukrainian Statehood Day';
+
+  @override
+  String get holidayUkraineFlag => 'National Flag Day of Ukraine';
+
+  @override
+  String get holidayUkraineDefenders => 'Defenders of Ukraine Day';
+
+  @override
+  String get holidayUkraineArmedForces => 'Armed Forces Day of Ukraine';
+
+  @override
   String get holidayBirthday => 'Birthday';
 
   @override

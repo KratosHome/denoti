@@ -2389,6 +2389,21 @@ class StringsBn extends Strings {
   String get holidayUkraineTrinity => 'পেন্টেকস্ট';
 
   @override
+  String get holidayIvanKupala => 'ইভান কুপালা';
+
+  @override
+  String get holidayUkraineStatehood => 'ইউক্রেনের রাষ্ট্রীয় সত্তা দিবস';
+
+  @override
+  String get holidayUkraineFlag => 'ইউক্রেনের জাতীয় পতাকা দিবস';
+
+  @override
+  String get holidayUkraineDefenders => 'ইউক্রেনের রক্ষকদের দিবস';
+
+  @override
+  String get holidayUkraineArmedForces => 'ইউক্রেনের সশস্ত্র বাহিনী দিবস';
+
+  @override
   String get holidayBirthday => 'জন্মদিন';
 
   @override

@@ -2352,6 +2352,19 @@ class StringsPl extends Strings {
   String get holidayInternationalMensDay => 'Międzynarodowy Dzień Mężczyzn';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'Międzynarodowy Dzień Szczęścia';
+
+  @override
+  String get holidayWorldHealthDay => 'Światowy Dzień Zdrowia';
+
+  @override
+  String get holidayEarthDay => 'Dzień Ziemi';
+
+  @override
+  String get holidayWorldBookDay => 'Światowy Dzień Książki';
+
+  @override
   String get holidayBirthday => 'Urodziny';
 
   @override

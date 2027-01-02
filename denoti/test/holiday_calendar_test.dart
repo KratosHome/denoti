@@ -127,6 +127,13 @@ void main() {
       ),
       (
         'UA',
+        DateTime.utc(2027, 4, 22),
+        Holiday.earthDay,
+        Holiday.worldBookDay,
+        DateTime.utc(2027, 5, 10),
+      ),
+      (
+        'UA',
         DateTime.utc(2027),
         Holiday.newYear,
         Holiday.newYear,
@@ -165,9 +172,9 @@ void main() {
     );
     final march = ua.resolve(DateTime(2027, 3, 8));
     expect(march.next, Holiday.saintPatrick);
-    expect(ua.baseReturnDate(march), DateTime.utc(2027, 4, 9));
+    expect(ua.baseReturnDate(march), DateTime.utc(2027, 5, 10));
     expect(ua.resolve(DateTime(2027, 3, 25)), (
-      active: Holiday.aprilFools,
+      active: Holiday.internationalHappinessDay,
       next: Holiday.birthday,
       nextChange: DateTime.utc(2027, 3, 26),
     ));
@@ -420,7 +427,11 @@ void main() {
   test('International dates apply with or without a selected region', () {
     for (final (holiday, month, day) in const [
       (Holiday.saintPatrick, 3, 17),
+      (Holiday.internationalHappinessDay, 3, 20),
       (Holiday.aprilFools, 4, 1),
+      (Holiday.worldHealthDay, 4, 7),
+      (Holiday.earthDay, 4, 22),
+      (Holiday.worldBookDay, 4, 23),
       (Holiday.internationalCatDay, 8, 8),
       (Holiday.internationalDogDay, 8, 26),
     ]) {
@@ -453,11 +464,11 @@ void main() {
   });
 
   test(
-    'Easter splits the two spring themes only in the western calendar in 2027',
+    'Western Easter fits between Happiness Day and April Fools’ Day in 2027',
     () {
-      for (final (region, next, day) in const [
-        ('UA', Holiday.aprilFools, 25),
-        ('PL', Holiday.easter, 23),
+      for (final (region, next, day, back) in const [
+        ('UA', Holiday.aprilFools, 26, 10),
+        ('PL', Holiday.easter, 24, 11),
       ]) {
         final local = calendar(region);
         expect(local.resolve(DateTime(2027, 3, 12, 23, 59)), (
@@ -468,15 +479,20 @@ void main() {
         final patrick = local.resolve(DateTime(2027, 3, 13));
         expect(patrick, (
           active: Holiday.saintPatrick,
+          next: Holiday.internationalHappinessDay,
+          nextChange: DateTime.utc(2027, 3, 19),
+        ));
+        expect(local.resolve(DateTime(2027, 3, 19)), (
+          active: Holiday.internationalHappinessDay,
           next: next,
           nextChange: DateTime.utc(2027, 3, day),
         ));
-        expect(local.baseReturnDate(patrick), DateTime.utc(2027, 4, 9));
+        expect(local.baseReturnDate(patrick), DateTime.utc(2027, 5, back));
         expect(local.resolve(DateTime(2027, 3, day)).active, next);
         expect(local.resolve(DateTime(2027, 3, 30)), (
           active: Holiday.aprilFools,
-          next: null,
-          nextChange: DateTime.utc(2027, 4, 9),
+          next: Holiday.worldHealthDay,
+          nextChange: DateTime.utc(2027, 4, 4),
         ));
       }
       expect(calendar('PL').resolve(DateTime(2027, 3, 29, 23, 59)), (
@@ -486,6 +502,59 @@ void main() {
       ));
     },
   );
+
+  test('Easter can interrupt Health Day before Earth Day takes over', () {
+    for (final (year, next, day) in const [
+      (2026, Holiday.easter, 10),
+      (2027, Holiday.earthDay, 15),
+    ]) {
+      final ua = calendar('UA');
+      expect(ua.resolve(DateTime(year, 4, 4)), (
+        active: Holiday.worldHealthDay,
+        next: next,
+        nextChange: DateTime.utc(year, 4, day),
+      ));
+      expect(ua.resolve(DateTime(year, 4, day)).active, next);
+      expect(ua.resolve(DateTime(year, 4, 22, 23, 59)), (
+        active: Holiday.earthDay,
+        next: Holiday.worldBookDay,
+        nextChange: DateTime.utc(year, 4, 23),
+      ));
+    }
+  });
+
+  test('Regional dates win ties without hiding international cards', () {
+    for (final (region, holiday, international, date) in [
+      (
+        'AE',
+        Holiday.eidAlFitr,
+        Holiday.internationalHappinessDay,
+        DateTime.utc(2026, 3, 20),
+      ),
+      (
+        'GB-ENG',
+        Holiday.saintGeorge,
+        Holiday.worldBookDay,
+        DateTime.utc(2027, 4, 23),
+      ),
+      (
+        'TR',
+        Holiday.turkeyChildren,
+        Holiday.worldBookDay,
+        DateTime.utc(2027, 4, 23),
+      ),
+    ]) {
+      final local = calendar(region);
+      expect(local.celebration(holiday, date), date);
+      expect(local.celebration(international, date), date);
+      expect(local.resolve(date).active, holiday);
+      expect(
+        calendar(region, {international}).resolve(date).active,
+        international,
+      );
+      expect(calendar(null).resolve(date).active, international);
+    }
+  });
 
   test(
     'Easter wins a same-day tie while April Fools remains in the picker',
@@ -540,9 +609,9 @@ void main() {
   test(
     'British calendars hand regional holidays over to international ones',
     () {
-      for (final (region, local, international, month, day, change) in [
-        ('GB-WLS', Holiday.saintDavid, Holiday.womensDay, 3, 1, 5),
-        ('GB-ENG', Holiday.saintGeorge, Holiday.labourDay, 4, 23, 27),
+      for (final (region, local, international, month, day, lead, change) in [
+        ('GB-WLS', Holiday.saintDavid, Holiday.womensDay, 3, 1, 7, 5),
+        ('GB-ENG', Holiday.saintGeorge, Holiday.labourDay, 4, 23, 0, 27),
       ]) {
         final date = DateTime.utc(2027, month, day);
         final handover = DateTime.utc(2027, month, change);
@@ -550,7 +619,7 @@ void main() {
         expect(calendar('GB').celebration(local, date), isNull);
         expect(selected.celebration(local, date), date);
         for (final moment in [
-          date.subtract(const Duration(days: 7)),
+          date.subtract(Duration(days: lead)),
           handover.subtract(const Duration(minutes: 1)),
         ]) {
           expect(selected.resolve(moment), (
@@ -566,8 +635,12 @@ void main() {
 
   test('Ukraine switches from Labour Day to Easter without a gap in 2027', () {
     final ua = calendar('UA');
-    expect(ua.resolve(DateTime(2027, 4, 23, 23, 59)).active, isNull);
-    expect(ua.resolve(DateTime(2027, 4, 24)), (
+    expect(ua.resolve(DateTime(2027, 4, 23)), (
+      active: Holiday.worldBookDay,
+      next: Holiday.labourDay,
+      nextChange: DateTime.utc(2027, 4, 27),
+    ));
+    expect(ua.resolve(DateTime(2027, 4, 27)), (
       active: Holiday.labourDay,
       next: Holiday.easter,
       nextChange: DateTime.utc(2027, 5, 2),
@@ -586,12 +659,16 @@ void main() {
       final installed = holidayExamples.keys.toSet();
       final egypt = calendar('EG', installed);
       for (final (monday, change, next) in [
-        (DateTime.utc(2026, 4, 13), DateTime.utc(2026, 4, 21), null),
+        (
+          DateTime.utc(2026, 4, 13),
+          DateTime.utc(2026, 4, 18),
+          Holiday.earthDay,
+        ),
         (DateTime.utc(2027, 5, 3), DateTime.utc(2027, 5, 11), null),
         (
           DateTime.utc(2028, 4, 17),
-          DateTime.utc(2028, 4, 24),
-          Holiday.labourDay,
+          DateTime.utc(2028, 4, 20),
+          Holiday.earthDay,
         ),
       ]) {
         final sunday = monday.subtract(const Duration(days: 1));
@@ -667,7 +744,7 @@ void main() {
       final bd = calendar('BD', holidayExamples.keys.toSet());
       for (final (year, first, transition, next) in const [
         (2026, 24, 29, Holiday.aprilFools),
-        (2027, 22, 27, Holiday.easter),
+        (2027, 23, 27, Holiday.easter),
       ]) {
         final before = bd.resolve(DateTime(year, 3, first - 1));
         expect(before.next, Holiday.bangladeshIndependence);
@@ -688,8 +765,8 @@ void main() {
       ));
       expect(bd.resolve(DateTime(2026, 4, 3)).active, Holiday.easter);
       expect(bd.resolve(DateTime(2027, 4, 5)), (
-        active: Holiday.aprilFools,
-        nextChange: DateTime.utc(2027, 4, 8),
+        active: Holiday.worldHealthDay,
+        nextChange: DateTime.utc(2027, 4, 11),
         next: Holiday.bengaliNewYear,
       ));
     },
@@ -721,16 +798,16 @@ void main() {
         bangladesh.celebration(newYear, DateTime(2028)),
         DateTime.utc(2028, 4, 14),
       );
-      for (final (local, back) in [(bangladesh, 22), (bengal, 23)]) {
+      for (final (local, handover) in [(bangladesh, 18), (bengal, 19)]) {
         expect(local.resolve(DateTime(2027, 4, 7, 23, 59)), (
-          active: Holiday.aprilFools,
+          active: Holiday.worldHealthDay,
           next: newYear,
-          nextChange: DateTime.utc(2027, 4, 8),
+          nextChange: DateTime.utc(2027, 4, 11),
         ));
-        expect(local.resolve(DateTime(2027, 4, 8)), (
+        expect(local.resolve(DateTime(2027, 4, 11)), (
           active: newYear,
-          next: null,
-          nextChange: DateTime.utc(2027, 4, back),
+          next: Holiday.earthDay,
+          nextChange: DateTime.utc(2027, 4, handover),
         ));
       }
     },
@@ -1006,13 +1083,13 @@ void main() {
     expect(mx.celebration(Holiday.brazilCarnival, date), isNull);
   });
 
-  test('Freedom Day takes over from Easter only in Portugal', () {
+  test('Freedom Day takes over from World Book Day only in Portugal', () {
     final installed = holidayExamples.keys.toSet();
     final pt = calendar('PT', installed);
     final es = calendar('ES', installed);
-    final handover = DateTime.utc(2025, 4, 23);
-    expect(pt.resolve(DateTime(2025, 4, 22)), (
-      active: Holiday.easter,
+    final handover = DateTime.utc(2025, 4, 24);
+    expect(pt.resolve(DateTime(2025, 4, 23)), (
+      active: Holiday.worldBookDay,
       next: Holiday.portugalFreedom,
       nextChange: handover,
     ));
@@ -1021,7 +1098,7 @@ void main() {
       next: Holiday.labourDay,
       nextChange: DateTime.utc(2025, 4, 28),
     ));
-    expect(es.resolve(handover).active, Holiday.easter);
+    expect(es.resolve(handover).active, Holiday.worldBookDay);
   });
 
   test('Spain and Portugal keep their own holidays in the picker', () {
@@ -1097,19 +1174,19 @@ void main() {
   });
 
   test(
-    "King's Day moves to Saturday and takes over from Easter at the midpoint",
+    "King's Day moves to Saturday and takes over from World Book Day in 2025",
     () {
       final nl = calendar('NL', holidayExamples.keys.toSet());
       expect(
         nl.celebration(Holiday.kingsDay, DateTime(2025)),
         DateTime.utc(2025, 4, 26),
       );
-      expect(nl.resolve(DateTime(2025, 4, 22, 23, 59)), (
-        active: Holiday.easter,
+      expect(nl.resolve(DateTime(2025, 4, 24, 23, 59)), (
+        active: Holiday.worldBookDay,
         next: Holiday.kingsDay,
-        nextChange: DateTime.utc(2025, 4, 23),
+        nextChange: DateTime.utc(2025, 4, 25),
       ));
-      expect(nl.resolve(DateTime(2025, 4, 23)), (
+      expect(nl.resolve(DateTime(2025, 4, 25)), (
         active: Holiday.kingsDay,
         next: Holiday.labourDay,
         nextChange: DateTime.utc(2025, 4, 29),
@@ -1203,11 +1280,16 @@ void main() {
     final india = calendar('IN', holidayExamples.keys.toSet());
     expect(india.resolve(DateTime(2027, 3, 16)), (
       active: Holiday.saintPatrick,
+      next: Holiday.internationalHappinessDay,
+      nextChange: DateTime.utc(2027, 3, 19),
+    ));
+    expect(india.resolve(DateTime(2027, 3, 19)), (
+      active: Holiday.internationalHappinessDay,
       next: Holiday.holi,
-      nextChange: DateTime.utc(2027, 3, 20),
+      nextChange: DateTime.utc(2027, 3, 22),
     ));
     for (final (holiday, month, first, day, next) in const [
-      (Holiday.holi, 3, 20, 26, Holiday.easter),
+      (Holiday.holi, 3, 22, 26, Holiday.easter),
       (Holiday.diwali, 10, 22, 30, Holiday.halloween),
     ]) {
       final date = holidayExamples[holiday]!.date;
@@ -1254,7 +1336,7 @@ void main() {
     );
     expect(
       calendar('VN', installed).resolve(DateTime(2027, 4, 13)).active,
-      isNull,
+      Holiday.worldHealthDay,
     );
   });
 
@@ -1323,8 +1405,8 @@ void main() {
     );
   });
 
-  test('All 77 IDs have rules, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 77);
+  test('All 81 IDs have rules, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 81);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -1390,24 +1472,37 @@ void main() {
 
   test('The next switch uses the winning theme, not the nominal end', () {
     final pl = calendar('PL');
-    for (var d = -6; d <= 11; d++) {
-      final schedule = pl.resolve(DateTime(2026, 5, d));
-      if (d <= 1) {
+    final labour = DateTime.utc(2026, 4, 27);
+    final constitution = DateTime.utc(2026, 5, 2);
+    final back = DateTime.utc(2026, 5, 11);
+    for (
+      var day = DateTime.utc(2026, 4, 23);
+      day.isBefore(back);
+      day = day.add(const Duration(days: 1))
+    ) {
+      final schedule = pl.resolve(day);
+      if (day.isBefore(labour)) {
+        expect(schedule, (
+          active: Holiday.worldBookDay,
+          nextChange: labour,
+          next: Holiday.labourDay,
+        ));
+      } else if (day.isBefore(constitution)) {
         expect(schedule, (
           active: Holiday.labourDay,
-          nextChange: DateTime.utc(2026, 5, 2),
+          nextChange: constitution,
           next: Holiday.polandConstitution,
         ));
-      } else if (d <= 10) {
+      } else {
         expect(schedule, (
           active: Holiday.polandConstitution,
-          nextChange: DateTime.utc(2026, 5, 11),
+          nextChange: back,
           next: null,
         ));
-      } else {
-        expect(schedule.active, isNull);
       }
+      expect(pl.baseReturnDate(schedule), back);
     }
+    expect(pl.resolve(back).active, isNull);
     // An installed international palette is never hidden by an unfinished one.
     expect(
       calendar('PL', {Holiday.labourDay}).resolve(DateTime(2026, 5, 3)).active,
@@ -1526,7 +1621,7 @@ void main() {
   test('National rules apply inside a subdivision but not vice versa', () {
     final april = DateTime(2027, 4, 23);
     expect(calendar('GB-ENG').resolve(april).active, Holiday.saintGeorge);
-    expect(calendar('GB-WLS').resolve(april).active, isNull);
+    expect(calendar('GB-WLS').resolve(april).active, Holiday.worldBookDay);
     expect(calendar('TR').resolve(april).active, Holiday.turkeyChildren);
     final june = DateTime(2027, 6, 24);
     expect(calendar('CA-QC').resolve(june).active, Holiday.quebecNationalDay);

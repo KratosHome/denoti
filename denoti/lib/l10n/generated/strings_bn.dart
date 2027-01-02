@@ -2341,6 +2341,18 @@ class StringsBn extends Strings {
   String get holidayInternationalMensDay => 'আন্তর্জাতিক পুরুষ দিবস';
 
   @override
+  String get holidayInternationalHappinessDay => 'আন্তর্জাতিক সুখ দিবস';
+
+  @override
+  String get holidayWorldHealthDay => 'বিশ্ব স্বাস্থ্য দিবস';
+
+  @override
+  String get holidayEarthDay => 'ধরিত্রী দিবস';
+
+  @override
+  String get holidayWorldBookDay => 'বিশ্ব বই দিবস';
+
+  @override
   String get holidayBirthday => 'জন্মদিন';
 
   @override

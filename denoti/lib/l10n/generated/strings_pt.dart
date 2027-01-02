@@ -2355,6 +2355,19 @@ class StringsPt extends Strings {
   String get holidayInternationalMensDay => 'Dia Internacional do Homem';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'Dia Internacional da Felicidade';
+
+  @override
+  String get holidayWorldHealthDay => 'Dia Mundial da Saúde';
+
+  @override
+  String get holidayEarthDay => 'Dia da Terra';
+
+  @override
+  String get holidayWorldBookDay => 'Dia Mundial do Livro';
+
+  @override
   String get holidayBirthday => 'Aniversário';
 
   @override

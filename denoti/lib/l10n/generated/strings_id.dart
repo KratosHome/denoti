@@ -2354,6 +2354,19 @@ class StringsId extends Strings {
   String get holidayInternationalMensDay => 'Hari Pria Internasional';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'Hari Kebahagiaan Internasional';
+
+  @override
+  String get holidayWorldHealthDay => 'Hari Kesehatan Sedunia';
+
+  @override
+  String get holidayEarthDay => 'Hari Bumi';
+
+  @override
+  String get holidayWorldBookDay => 'Hari Buku Sedunia';
+
+  @override
   String get holidayBirthday => 'Ulang tahun';
 
   @override

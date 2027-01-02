@@ -81,4 +81,11 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.worldKindnessDay: (region: 'UA', date: DateTime(2027, 11, 13)),
   Holiday.internationalMensDay: (region: 'UA', date: DateTime(2027, 11, 19)),
   Holiday.birthday: (region: 'UA', date: DateTime(2027, 6, 1)),
+  Holiday.internationalHappinessDay: (
+    region: 'UA',
+    date: DateTime(2027, 3, 20),
+  ),
+  Holiday.worldHealthDay: (region: 'UA', date: DateTime(2027, 4, 7)),
+  Holiday.earthDay: (region: 'UA', date: DateTime(2027, 4, 22)),
+  Holiday.worldBookDay: (region: 'UA', date: DateTime(2027, 4, 23)),
 };

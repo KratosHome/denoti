@@ -2365,6 +2365,19 @@ class StringsFr extends Strings {
   String get holidayInternationalMensDay => 'Journée internationale des hommes';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'Journée internationale du bonheur';
+
+  @override
+  String get holidayWorldHealthDay => 'Journée mondiale de la santé';
+
+  @override
+  String get holidayEarthDay => 'Jour de la Terre';
+
+  @override
+  String get holidayWorldBookDay => 'Journée mondiale du livre';
+
+  @override
   String get holidayBirthday => 'Anniversaire';
 
   @override

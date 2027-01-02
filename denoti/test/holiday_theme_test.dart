@@ -336,6 +336,10 @@ void main() {
     Holiday.worldAnimalDay,
     Holiday.worldKindnessDay,
     Holiday.internationalMensDay,
+    Holiday.internationalHappinessDay,
+    Holiday.worldHealthDay,
+    Holiday.earthDay,
+    Holiday.worldBookDay,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -347,6 +351,10 @@ void main() {
         const dogs = Holiday.internationalDogDay;
         const patrick = Holiday.saintPatrick;
         const fools = Holiday.aprilFools;
+        const happiness = Holiday.internationalHappinessDay;
+        const health = Holiday.worldHealthDay;
+        const earth = Holiday.earthDay;
+        const book = Holiday.worldBookDay;
         const tourism = Holiday.worldTourismDay;
         const coffee = Holiday.internationalCoffeeDay;
         const smile = Holiday.worldSmileDay;
@@ -356,10 +364,14 @@ void main() {
         const men = Holiday.internationalMensDay;
         final (before, firstDay, lastDay, after) = switch (holiday) {
           Holiday.womensDay || Holiday.nyepi => (null, 1, 12, patrick),
-          patrick => (Holiday.womensDay, 13, 24, fools),
-          fools => (patrick, day - 7, 8, null),
-          Holiday.songkran => (fools, 7, 22, null),
-          Holiday.bengaliNewYear => (fools, 8, 21, null),
+          patrick => (Holiday.womensDay, 13, 18, happiness),
+          happiness => (patrick, 19, 25, fools),
+          fools => (happiness, day - 6, 3, health),
+          health => (fools, 4, 14, earth),
+          earth => (health, 15, 22, book),
+          book => (earth, 23, 26, Holiday.labourDay),
+          Holiday.songkran => (health, 10, 18, earth),
+          Holiday.bengaliNewYear => (health, 11, 17, earth),
           Holiday.mountainDay => (cats, 10, 18, dogs),
           Holiday.ferragosto ||
           Holiday.indiaIndependence => (cats, 12, 20, dogs),
@@ -475,28 +487,28 @@ void main() {
       Holiday.valentinesDay,
       Holiday.saintDavid,
       DateTime(2027, 2, 22),
-      DateTime(2027, 4, 9),
+      DateTime(2027, 5, 9),
     ),
     (
       'GB-WLS',
       Holiday.saintDavid,
       Holiday.womensDay,
       DateTime(2027, 3, 5),
-      DateTime(2027, 4, 9),
+      DateTime(2027, 5, 9),
     ),
     (
       'AE',
       Holiday.womensDay,
       Holiday.saintPatrick,
       DateTime(2026, 3, 13),
-      DateTime(2026, 4, 13),
+      DateTime(2026, 5, 9),
     ),
     (
       'AE',
       Holiday.saintPatrick,
       Holiday.eidAlFitr,
       DateTime(2026, 3, 19),
-      DateTime(2026, 4, 13),
+      DateTime(2026, 5, 9),
     ),
     (
       'GB-ENG',
@@ -655,23 +667,30 @@ void main() {
     (
       'ID',
       Holiday.nyepi,
-      Holiday.eidAlFitr,
+      Holiday.internationalHappinessDay,
       DateTime(2026, 3, 20),
-      DateTime(2026, 4, 13),
+      DateTime(2026, 5, 9),
+    ),
+    (
+      'ID',
+      Holiday.internationalHappinessDay,
+      Holiday.eidAlFitr,
+      DateTime(2026, 3, 21),
+      DateTime(2026, 5, 9),
     ),
     (
       'ID',
       Holiday.eidAlFitr,
       Holiday.aprilFools,
       DateTime(2026, 3, 27),
-      DateTime(2026, 4, 13),
+      DateTime(2026, 5, 9),
     ),
     (
       'ID',
       Holiday.aprilFools,
       Holiday.easter,
       DateTime(2026, 4, 3),
-      DateTime(2026, 4, 13),
+      DateTime(2026, 5, 9),
     ),
     (
       'ID',
@@ -685,7 +704,7 @@ void main() {
       Holiday.bangladeshIndependence,
       Holiday.easter,
       DateTime(2027, 3, 27),
-      DateTime(2027, 4, 22),
+      DateTime(2027, 5, 9),
     ),
     (
       'EG',
@@ -737,19 +756,27 @@ void main() {
         ..setHolidayCalendarRegion('BD')
         ..setHolidayThemesEnabled(true);
       await mac.send(phone);
-      JournalClock.debugNow = DateTime(2027, 4, 21, 23, 59);
+      JournalClock.debugNow = DateTime(2027, 4, 17, 23, 59);
       await t.pumpWidget(Denoti(store: phone.store));
       await t.pumpAndSettle();
       final newYear = holidayPalettes[Holiday.bengaliNewYear]!;
       expect(_scope(t).activePalette, same(newYear));
-      await _changeClock(t, DateTime(2027, 4, 22));
-      expect(_scope(t).activePalette, AppTheme.matcha);
+      final earth = holidayPalettes[Holiday.earthDay]!;
+      await _changeClock(t, DateTime(2027, 4, 18));
+      expect(_scope(t).activePalette, same(earth));
       mac.store.setHolidayCalendarRegion('IN-WB');
       await mac.send(phone);
       await t.pumpAndSettle();
       expect(_scope(t).activePalette, same(newYear));
-      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 4, 23));
+      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 4, 19));
+      await _changeClock(t, DateTime(2027, 4, 19));
+      expect(_scope(t).activePalette, same(earth));
       await _changeClock(t, DateTime(2027, 4, 23));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.worldBookDay]),
+      );
+      await _changeClock(t, DateTime(2027, 5, 9));
       expect(_scope(t).activePalette, AppTheme.matcha);
       expect(phone.store.holidayCalendarRegion, 'IN-WB');
       expect(phone.store.holidayThemesEnabled, isTrue);
@@ -776,7 +803,11 @@ void main() {
         (3, 23, Holiday.holi),
         (3, 26, Holiday.easter),
         (3, 30, Holiday.aprilFools),
-        (4, 9, null),
+        (4, 9, Holiday.worldHealthDay),
+        (4, 15, Holiday.earthDay),
+        (4, 23, Holiday.worldBookDay),
+        (4, 27, Holiday.labourDay),
+        (5, 9, null),
         (10, 29, Holiday.diwali),
         (10, 30, Holiday.halloween),
         (11, 7, Holiday.worldKindnessDay),

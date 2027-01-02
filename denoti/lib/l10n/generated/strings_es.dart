@@ -2361,6 +2361,19 @@ class StringsEs extends Strings {
   String get holidayInternationalMensDay => 'Día Internacional del Hombre';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'Día Internacional de la Felicidad';
+
+  @override
+  String get holidayWorldHealthDay => 'Día Mundial de la Salud';
+
+  @override
+  String get holidayEarthDay => 'Día de la Tierra';
+
+  @override
+  String get holidayWorldBookDay => 'Día Mundial del Libro';
+
+  @override
   String get holidayBirthday => 'Cumpleaños';
 
   @override

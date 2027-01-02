@@ -4432,6 +4432,30 @@ abstract class Strings {
   /// **'International Men’s Day'**
   String get holidayInternationalMensDay;
 
+  /// No description provided for @holidayInternationalHappinessDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Happiness'**
+  String get holidayInternationalHappinessDay;
+
+  /// No description provided for @holidayWorldHealthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Health Day'**
+  String get holidayWorldHealthDay;
+
+  /// No description provided for @holidayEarthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth Day'**
+  String get holidayEarthDay;
+
+  /// No description provided for @holidayWorldBookDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Book Day'**
+  String get holidayWorldBookDay;
+
   /// No description provided for @holidayBirthday.
   ///
   /// In en, this message translates to:

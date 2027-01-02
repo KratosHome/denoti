@@ -2342,6 +2342,19 @@ class StringsEn extends Strings {
   String get holidayInternationalMensDay => 'International Men’s Day';
 
   @override
+  String get holidayInternationalHappinessDay =>
+      'International Day of Happiness';
+
+  @override
+  String get holidayWorldHealthDay => 'World Health Day';
+
+  @override
+  String get holidayEarthDay => 'Earth Day';
+
+  @override
+  String get holidayWorldBookDay => 'World Book Day';
+
+  @override
   String get holidayBirthday => 'Birthday';
 
   @override

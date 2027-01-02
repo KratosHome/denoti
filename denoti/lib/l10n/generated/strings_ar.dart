@@ -2323,6 +2323,18 @@ class StringsAr extends Strings {
   String get holidayInternationalMensDay => 'اليوم العالمي للرجل';
 
   @override
+  String get holidayInternationalHappinessDay => 'اليوم الدولي للسعادة';
+
+  @override
+  String get holidayWorldHealthDay => 'يوم الصحة العالمي';
+
+  @override
+  String get holidayEarthDay => 'يوم الأرض';
+
+  @override
+  String get holidayWorldBookDay => 'اليوم العالمي للكتاب';
+
+  @override
   String get holidayBirthday => 'عيد ميلادك';
 
   @override

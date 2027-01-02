@@ -81,6 +81,10 @@ enum Holiday {
   worldKindnessDay,
   internationalMensDay,
   birthday,
+  internationalHappinessDay,
+  worldHealthDay,
+  earthDay,
+  worldBookDay,
 }
 
 /// Civil dates use UTC midnight as a storage convention, never as an instant.
@@ -305,4 +309,9 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
   _fixed(Holiday.internationalMensDay, null, 11, 19),
   // Keep the palette discoverable even when the personal date is unset.
   HolidayRule.birthday(null),
+
+  _fixed(Holiday.internationalHappinessDay, null, 3, 20),
+  _fixed(Holiday.worldHealthDay, null, 4, 7),
+  _fixed(Holiday.earthDay, null, 4, 22),
+  _fixed(Holiday.worldBookDay, null, 4, 23),
 ]);

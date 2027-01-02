@@ -2396,6 +2396,118 @@ class StringsPl extends Strings {
   String get holidayWomensDay => 'Międzynarodowy Dzień Kobiet';
 
   @override
+  String get holidaySaintPatrick => 'Dzień Świętego Patryka';
+
+  @override
+  String get holidayAprilFools => 'Prima aprilis';
+
+  @override
+  String get holidayInternationalCatDay => 'Międzynarodowy Dzień Kota';
+
+  @override
+  String get holidayInternationalDogDay => 'Międzynarodowy Dzień Psa';
+
+  @override
+  String get holidayWorldTourismDay => 'Światowy Dzień Turystyki';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Międzynarodowy Dzień Kawy';
+
+  @override
+  String get holidayInternationalMusicDay => 'Międzynarodowy Dzień Muzyki';
+
+  @override
+  String get holidayWorldSmileDay => 'Światowy Dzień Uśmiechu';
+
+  @override
+  String get holidayWorldAnimalDay => 'Światowy Dzień Zwierząt';
+
+  @override
+  String get holidayWorldKindnessDay => 'Światowy Dzień Życzliwości';
+
+  @override
+  String get holidayInternationalMensDay => 'Międzynarodowy Dzień Mężczyzn';
+
+  @override
+  String get holidayInternationalHappinessDay =>
+      'Międzynarodowy Dzień Szczęścia';
+
+  @override
+  String get holidayWorldHealthDay => 'Światowy Dzień Zdrowia';
+
+  @override
+  String get holidayEarthDay => 'Dzień Ziemi';
+
+  @override
+  String get holidayWorldBookDay => 'Światowy Dzień Książki';
+
+  @override
+  String get holidayMothersDay => 'Dzień Matki';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Międzynarodowy Dzień Rodzin';
+
+  @override
+  String get holidayWorldOceansDay => 'Światowy Dzień Oceanów';
+
+  @override
+  String get holidayFathersDay => 'Dzień Ojca';
+
+  @override
+  String get holidayInternationalYogaDay => 'Międzynarodowy Dzień Jogi';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Międzynarodowy Dzień Przyjaźni';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Międzynarodowy Dzień Pokoju';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Światowy Dzień Zdrowia Psychicznego';
+
+  @override
+  String get holidayWorldChildrensDay => 'Światowy Dzień Dziecka';
+
+  @override
+  String get holidayWorldMeditationDay => 'Światowy Dzień Medytacji';
+
+  @override
+  String get holidayUkraineUnity => 'Dzień Jedności Ukrainy';
+
+  @override
+  String get holidayUkraineTrinity => 'Zielone Świątki';
+
+  @override
+  String get holidayIvanKupala => 'Noc Kupały';
+
+  @override
+  String get holidayUkraineStatehood => 'Dzień Państwowości Ukraińskiej';
+
+  @override
+  String get holidayUkraineFlag => 'Dzień Flagi Państwowej Ukrainy';
+
+  @override
+  String get holidayUkraineDefenders => 'Dzień Obrońców i Obrończyń Ukrainy';
+
+  @override
+  String get holidayUkraineArmedForces => 'Dzień Sił Zbrojnych Ukrainy';
+
+  @override
+  String get holidayBirthday => 'Urodziny';
+
+  @override
+  String get holidayBirthdaySet => 'Ustaw datę';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Zapisujemy tylko dzień i miesiąc. Motyw pojawi się na tym urządzeniu tylko w dniu Twoich urodzin.';
+
+  @override
+  String get holidayBirthdayRemove => 'Usuń datę';
+
+  @override
   String get language => 'Język';
 
   @override

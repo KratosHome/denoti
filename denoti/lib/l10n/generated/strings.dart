@@ -4498,6 +4498,222 @@ abstract class Strings {
   /// **'International Women’s Day'**
   String get holidayWomensDay;
 
+  /// No description provided for @holidaySaintPatrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Patrick’s Day'**
+  String get holidaySaintPatrick;
+
+  /// No description provided for @holidayAprilFools.
+  ///
+  /// In en, this message translates to:
+  /// **'April Fools’ Day'**
+  String get holidayAprilFools;
+
+  /// No description provided for @holidayInternationalCatDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Cat Day'**
+  String get holidayInternationalCatDay;
+
+  /// No description provided for @holidayInternationalDogDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Dog Day'**
+  String get holidayInternationalDogDay;
+
+  /// No description provided for @holidayWorldTourismDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Tourism Day'**
+  String get holidayWorldTourismDay;
+
+  /// No description provided for @holidayInternationalCoffeeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Coffee Day'**
+  String get holidayInternationalCoffeeDay;
+
+  /// No description provided for @holidayInternationalMusicDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Music Day'**
+  String get holidayInternationalMusicDay;
+
+  /// No description provided for @holidayWorldSmileDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Smile Day'**
+  String get holidayWorldSmileDay;
+
+  /// No description provided for @holidayWorldAnimalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Animal Day'**
+  String get holidayWorldAnimalDay;
+
+  /// No description provided for @holidayWorldKindnessDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Kindness Day'**
+  String get holidayWorldKindnessDay;
+
+  /// No description provided for @holidayInternationalMensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Men’s Day'**
+  String get holidayInternationalMensDay;
+
+  /// No description provided for @holidayInternationalHappinessDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Happiness'**
+  String get holidayInternationalHappinessDay;
+
+  /// No description provided for @holidayWorldHealthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Health Day'**
+  String get holidayWorldHealthDay;
+
+  /// No description provided for @holidayEarthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth Day'**
+  String get holidayEarthDay;
+
+  /// No description provided for @holidayWorldBookDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Book Day'**
+  String get holidayWorldBookDay;
+
+  /// No description provided for @holidayMothersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother’s Day'**
+  String get holidayMothersDay;
+
+  /// No description provided for @holidayInternationalFamilyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Families'**
+  String get holidayInternationalFamilyDay;
+
+  /// No description provided for @holidayWorldOceansDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Oceans Day'**
+  String get holidayWorldOceansDay;
+
+  /// No description provided for @holidayFathersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Father’s Day'**
+  String get holidayFathersDay;
+
+  /// No description provided for @holidayInternationalYogaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Yoga'**
+  String get holidayInternationalYogaDay;
+
+  /// No description provided for @holidayInternationalFriendshipDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Friendship'**
+  String get holidayInternationalFriendshipDay;
+
+  /// No description provided for @holidayInternationalPeaceDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Peace'**
+  String get holidayInternationalPeaceDay;
+
+  /// No description provided for @holidayWorldMentalHealthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Mental Health Day'**
+  String get holidayWorldMentalHealthDay;
+
+  /// No description provided for @holidayWorldChildrensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Children’s Day'**
+  String get holidayWorldChildrensDay;
+
+  /// No description provided for @holidayWorldMeditationDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Meditation Day'**
+  String get holidayWorldMeditationDay;
+
+  /// No description provided for @holidayUkraineUnity.
+  ///
+  /// In en, this message translates to:
+  /// **'Unity Day of Ukraine'**
+  String get holidayUkraineUnity;
+
+  /// No description provided for @holidayUkraineTrinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Pentecost'**
+  String get holidayUkraineTrinity;
+
+  /// No description provided for @holidayIvanKupala.
+  ///
+  /// In en, this message translates to:
+  /// **'Ivan Kupala'**
+  String get holidayIvanKupala;
+
+  /// No description provided for @holidayUkraineStatehood.
+  ///
+  /// In en, this message translates to:
+  /// **'Ukrainian Statehood Day'**
+  String get holidayUkraineStatehood;
+
+  /// No description provided for @holidayUkraineFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'National Flag Day of Ukraine'**
+  String get holidayUkraineFlag;
+
+  /// No description provided for @holidayUkraineDefenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Defenders of Ukraine Day'**
+  String get holidayUkraineDefenders;
+
+  /// No description provided for @holidayUkraineArmedForces.
+  ///
+  /// In en, this message translates to:
+  /// **'Armed Forces Day of Ukraine'**
+  String get holidayUkraineArmedForces;
+
+  /// No description provided for @holidayBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get holidayBirthday;
+
+  /// No description provided for @holidayBirthdaySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set date'**
+  String get holidayBirthdaySet;
+
+  /// No description provided for @holidayBirthdayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the month and day are saved. The theme appears on this device only on your birthday.'**
+  String get holidayBirthdayHint;
+
+  /// No description provided for @holidayBirthdayRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove date'**
+  String get holidayBirthdayRemove;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

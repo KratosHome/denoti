@@ -2365,6 +2365,115 @@ class StringsAr extends Strings {
   String get holidayWomensDay => 'اليوم العالمي للمرأة';
 
   @override
+  String get holidaySaintPatrick => 'عيد القديس باتريك';
+
+  @override
+  String get holidayAprilFools => 'كذبة أبريل';
+
+  @override
+  String get holidayInternationalCatDay => 'اليوم العالمي للقطط';
+
+  @override
+  String get holidayInternationalDogDay => 'اليوم العالمي للكلاب';
+
+  @override
+  String get holidayWorldTourismDay => 'يوم السياحة العالمي';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'اليوم العالمي للقهوة';
+
+  @override
+  String get holidayInternationalMusicDay => 'اليوم العالمي للموسيقى';
+
+  @override
+  String get holidayWorldSmileDay => 'اليوم العالمي للابتسامة';
+
+  @override
+  String get holidayWorldAnimalDay => 'اليوم العالمي للحيوان';
+
+  @override
+  String get holidayWorldKindnessDay => 'اليوم العالمي للطف';
+
+  @override
+  String get holidayInternationalMensDay => 'اليوم العالمي للرجل';
+
+  @override
+  String get holidayInternationalHappinessDay => 'اليوم الدولي للسعادة';
+
+  @override
+  String get holidayWorldHealthDay => 'يوم الصحة العالمي';
+
+  @override
+  String get holidayEarthDay => 'يوم الأرض';
+
+  @override
+  String get holidayWorldBookDay => 'اليوم العالمي للكتاب';
+
+  @override
+  String get holidayMothersDay => 'عيد الأم';
+
+  @override
+  String get holidayInternationalFamilyDay => 'اليوم الدولي للأسر';
+
+  @override
+  String get holidayWorldOceansDay => 'اليوم العالمي للمحيطات';
+
+  @override
+  String get holidayFathersDay => 'عيد الأب';
+
+  @override
+  String get holidayInternationalYogaDay => 'اليوم الدولي لليوغا';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'اليوم الدولي للصداقة';
+
+  @override
+  String get holidayInternationalPeaceDay => 'اليوم الدولي للسلام';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'اليوم العالمي للصحة النفسية';
+
+  @override
+  String get holidayWorldChildrensDay => 'اليوم العالمي للطفل';
+
+  @override
+  String get holidayWorldMeditationDay => 'اليوم العالمي للتأمل';
+
+  @override
+  String get holidayUkraineUnity => 'يوم وحدة أوكرانيا';
+
+  @override
+  String get holidayUkraineTrinity => 'عيد العنصرة';
+
+  @override
+  String get holidayIvanKupala => 'إيفان كوبالا';
+
+  @override
+  String get holidayUkraineStatehood => 'يوم الدولة الأوكرانية';
+
+  @override
+  String get holidayUkraineFlag => 'يوم العلم الوطني الأوكراني';
+
+  @override
+  String get holidayUkraineDefenders => 'يوم المدافعين والمدافعات عن أوكرانيا';
+
+  @override
+  String get holidayUkraineArmedForces => 'يوم القوات المسلحة الأوكرانية';
+
+  @override
+  String get holidayBirthday => 'عيد ميلادك';
+
+  @override
+  String get holidayBirthdaySet => 'تحديد التاريخ';
+
+  @override
+  String get holidayBirthdayHint =>
+      'نحفظ اليوم والشهر فقط. يظهر المظهر على هذا الجهاز في يوم ميلادك فقط.';
+
+  @override
+  String get holidayBirthdayRemove => 'إزالة التاريخ';
+
+  @override
   String get language => 'اللغة';
 
   @override

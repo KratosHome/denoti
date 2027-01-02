@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
@@ -311,7 +312,11 @@ void main() {
       t.view.devicePixelRatio = 3;
       t.view.physicalSize = const Size(1170, 2532);
       addTearDown(t.view.reset);
-      JournalStore.open(root)
+      final store = JournalStore.open(root);
+      if (holiday == Holiday.birthday) {
+        store.setHolidayBirthday((month: date.month, day: date.day));
+      }
+      store
         ..setThemeKey(AppTheme.matcha.name)
         ..setHolidayCalendarRegion(region)
         ..setHolidayThemesEnabled(true)

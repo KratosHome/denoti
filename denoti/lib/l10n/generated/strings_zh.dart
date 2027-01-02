@@ -2257,6 +2257,114 @@ class StringsZh extends Strings {
   String get holidayWomensDay => '国际妇女节';
 
   @override
+  String get holidaySaintPatrick => '圣帕特里克节';
+
+  @override
+  String get holidayAprilFools => '愚人节';
+
+  @override
+  String get holidayInternationalCatDay => '国际猫日';
+
+  @override
+  String get holidayInternationalDogDay => '国际狗狗日';
+
+  @override
+  String get holidayWorldTourismDay => '世界旅游日';
+
+  @override
+  String get holidayInternationalCoffeeDay => '国际咖啡日';
+
+  @override
+  String get holidayInternationalMusicDay => '国际音乐日';
+
+  @override
+  String get holidayWorldSmileDay => '世界微笑日';
+
+  @override
+  String get holidayWorldAnimalDay => '世界动物日';
+
+  @override
+  String get holidayWorldKindnessDay => '世界善意日';
+
+  @override
+  String get holidayInternationalMensDay => '国际男性节';
+
+  @override
+  String get holidayInternationalHappinessDay => '国际幸福日';
+
+  @override
+  String get holidayWorldHealthDay => '世界卫生日';
+
+  @override
+  String get holidayEarthDay => '地球日';
+
+  @override
+  String get holidayWorldBookDay => '世界读书日';
+
+  @override
+  String get holidayMothersDay => '母亲节';
+
+  @override
+  String get holidayInternationalFamilyDay => '国际家庭日';
+
+  @override
+  String get holidayWorldOceansDay => '世界海洋日';
+
+  @override
+  String get holidayFathersDay => '父亲节';
+
+  @override
+  String get holidayInternationalYogaDay => '国际瑜伽日';
+
+  @override
+  String get holidayInternationalFriendshipDay => '国际友谊日';
+
+  @override
+  String get holidayInternationalPeaceDay => '国际和平日';
+
+  @override
+  String get holidayWorldMentalHealthDay => '世界精神卫生日';
+
+  @override
+  String get holidayWorldChildrensDay => '世界儿童日';
+
+  @override
+  String get holidayWorldMeditationDay => '世界冥想日';
+
+  @override
+  String get holidayUkraineUnity => '乌克兰统一日';
+
+  @override
+  String get holidayUkraineTrinity => '圣灵降临节';
+
+  @override
+  String get holidayIvanKupala => '伊万·库帕拉节';
+
+  @override
+  String get holidayUkraineStatehood => '乌克兰国家日';
+
+  @override
+  String get holidayUkraineFlag => '乌克兰国旗日';
+
+  @override
+  String get holidayUkraineDefenders => '乌克兰保卫者日';
+
+  @override
+  String get holidayUkraineArmedForces => '乌克兰武装部队日';
+
+  @override
+  String get holidayBirthday => '生日';
+
+  @override
+  String get holidayBirthdaySet => '设置日期';
+
+  @override
+  String get holidayBirthdayHint => '只保存月和日。此设备仅在你生日当天显示该主题。';
+
+  @override
+  String get holidayBirthdayRemove => '移除日期';
+
+  @override
   String get language => '语言';
 
   @override

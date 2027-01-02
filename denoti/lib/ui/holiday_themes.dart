@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/holiday_calendar.dart';
 import '../data/holiday_catalog.dart';
+import '../data/preference_values.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'journal_clock.dart';
@@ -77,6 +78,39 @@ extension HolidayLabel on Holiday {
     Holiday.saintGeorge => s.holidaySaintGeorge,
     Holiday.womensDay => s.holidayWomensDay,
     Holiday.labourDay => s.holidayLabourDay,
+    Holiday.saintPatrick => s.holidaySaintPatrick,
+    Holiday.aprilFools => s.holidayAprilFools,
+    Holiday.internationalCatDay => s.holidayInternationalCatDay,
+    Holiday.internationalDogDay => s.holidayInternationalDogDay,
+    Holiday.worldTourismDay => s.holidayWorldTourismDay,
+    Holiday.internationalCoffeeDay => s.holidayInternationalCoffeeDay,
+    Holiday.worldSmileDay => s.holidayWorldSmileDay,
+    Holiday.internationalMusicDay => s.holidayInternationalMusicDay,
+    Holiday.worldAnimalDay => s.holidayWorldAnimalDay,
+    Holiday.worldKindnessDay => s.holidayWorldKindnessDay,
+    Holiday.internationalMensDay => s.holidayInternationalMensDay,
+    Holiday.internationalHappinessDay => s.holidayInternationalHappinessDay,
+    Holiday.worldHealthDay => s.holidayWorldHealthDay,
+    Holiday.earthDay => s.holidayEarthDay,
+    Holiday.worldBookDay => s.holidayWorldBookDay,
+    Holiday.mothersDay => s.holidayMothersDay,
+    Holiday.internationalFamilyDay => s.holidayInternationalFamilyDay,
+    Holiday.worldOceansDay => s.holidayWorldOceansDay,
+    Holiday.fathersDay => s.holidayFathersDay,
+    Holiday.internationalYogaDay => s.holidayInternationalYogaDay,
+    Holiday.internationalFriendshipDay => s.holidayInternationalFriendshipDay,
+    Holiday.internationalPeaceDay => s.holidayInternationalPeaceDay,
+    Holiday.worldMentalHealthDay => s.holidayWorldMentalHealthDay,
+    Holiday.worldChildrensDay => s.holidayWorldChildrensDay,
+    Holiday.worldMeditationDay => s.holidayWorldMeditationDay,
+    Holiday.ukraineUnity => s.holidayUkraineUnity,
+    Holiday.ukraineTrinity => s.holidayUkraineTrinity,
+    Holiday.ivanKupala => s.holidayIvanKupala,
+    Holiday.ukraineStatehood => s.holidayUkraineStatehood,
+    Holiday.ukraineFlag => s.holidayUkraineFlag,
+    Holiday.ukraineDefenders => s.holidayUkraineDefenders,
+    Holiday.ukraineArmedForces => s.holidayUkraineArmedForces,
+    Holiday.birthday => s.holidayBirthday,
   };
 }
 
@@ -86,16 +120,19 @@ class HolidayThemes {
   const HolidayThemes({
     this.enabled = false,
     this.region,
+    this.birthday,
     this.palettes = const {},
   });
 
   final bool enabled;
   final String? region;
+  final HolidayBirthday? birthday;
   final Map<Holiday, AppPalette> palettes;
 
   bool matches(HolidayThemes other) =>
       enabled == other.enabled &&
       region == other.region &&
+      birthday == other.birthday &&
       palettes == other.palettes;
 
   String? resolveRegion(String? automatic) =>
@@ -103,7 +140,7 @@ class HolidayThemes {
 }
 
 /// The journal and its modal routes share one local preview. It is never
-/// serialized with the two saved preferences or recomputed from a day entry.
+/// serialized with saved preferences or recomputed from a day entry.
 class HolidayControls extends InheritedWidget {
   const HolidayControls({
     super.key,
@@ -113,6 +150,7 @@ class HolidayControls extends InheritedWidget {
     required this.onPreview,
     required this.onEnabledChanged,
     required this.onRegionChanged,
+    required this.onBirthdayChanged,
     required super.child,
   });
 
@@ -122,6 +160,7 @@ class HolidayControls extends InheritedWidget {
   final ValueChanged<Holiday?> onPreview;
   final ValueChanged<bool> onEnabledChanged;
   final ValueChanged<String?> onRegionChanged;
+  final ValueChanged<HolidayBirthday?> onBirthdayChanged;
 
   String? get region => themes.resolveRegion(automaticRegion);
 
@@ -134,7 +173,8 @@ class HolidayControls extends InheritedWidget {
       oldWidget.automaticRegion != automaticRegion ||
       oldWidget.preview != preview ||
       oldWidget.onEnabledChanged != onEnabledChanged ||
-      oldWidget.onRegionChanged != onRegionChanged;
+      oldWidget.onRegionChanged != onRegionChanged ||
+      oldWidget.onBirthdayChanged != onBirthdayChanged;
 }
 
 /// Lives above the navigator, including onboarding and the lock screen.
@@ -145,6 +185,7 @@ class HolidayThemeBuilder extends StatefulWidget {
     required this.language,
     required this.onEnabledChanged,
     required this.onRegionChanged,
+    required this.onBirthdayChanged,
     required this.builder,
     required this.child,
   });
@@ -153,6 +194,7 @@ class HolidayThemeBuilder extends StatefulWidget {
   final String? language;
   final ValueChanged<bool> onEnabledChanged;
   final ValueChanged<String?> onRegionChanged;
+  final ValueChanged<HolidayBirthday?> onBirthdayChanged;
   final Widget Function(
     HolidaySchedule? schedule,
     Holiday? preview,
@@ -237,6 +279,7 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
     return HolidayCalendar(
       available: themes.palettes.keys.toSet(),
       region: themes.resolveRegion(_automaticRegion),
+      birthday: themes.birthday,
     ).resolve(now);
   }
 
@@ -256,6 +299,7 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
     onPreview: _setPreview,
     onEnabledChanged: widget.onEnabledChanged,
     onRegionChanged: widget.onRegionChanged,
+    onBirthdayChanged: widget.onBirthdayChanged,
     child: widget.builder(_schedule, _preview, widget.child),
   );
 

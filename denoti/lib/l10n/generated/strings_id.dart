@@ -2395,6 +2395,117 @@ class StringsId extends Strings {
   String get holidayWomensDay => 'Hari Perempuan Internasional';
 
   @override
+  String get holidaySaintPatrick => 'Hari Santo Patrick';
+
+  @override
+  String get holidayAprilFools => 'April Mop';
+
+  @override
+  String get holidayInternationalCatDay => 'Hari Kucing Internasional';
+
+  @override
+  String get holidayInternationalDogDay => 'Hari Anjing Internasional';
+
+  @override
+  String get holidayWorldTourismDay => 'Hari Pariwisata Sedunia';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Hari Kopi Internasional';
+
+  @override
+  String get holidayInternationalMusicDay => 'Hari Musik Internasional';
+
+  @override
+  String get holidayWorldSmileDay => 'Hari Senyum Sedunia';
+
+  @override
+  String get holidayWorldAnimalDay => 'Hari Hewan Sedunia';
+
+  @override
+  String get holidayWorldKindnessDay => 'Hari Kebaikan Sedunia';
+
+  @override
+  String get holidayInternationalMensDay => 'Hari Pria Internasional';
+
+  @override
+  String get holidayInternationalHappinessDay =>
+      'Hari Kebahagiaan Internasional';
+
+  @override
+  String get holidayWorldHealthDay => 'Hari Kesehatan Sedunia';
+
+  @override
+  String get holidayEarthDay => 'Hari Bumi';
+
+  @override
+  String get holidayWorldBookDay => 'Hari Buku Sedunia';
+
+  @override
+  String get holidayMothersDay => 'Hari Ibu';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Hari Keluarga Internasional';
+
+  @override
+  String get holidayWorldOceansDay => 'Hari Laut Sedunia';
+
+  @override
+  String get holidayFathersDay => 'Hari Ayah';
+
+  @override
+  String get holidayInternationalYogaDay => 'Hari Yoga Internasional';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Hari Persahabatan Internasional';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Hari Perdamaian Internasional';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'Hari Kesehatan Mental Sedunia';
+
+  @override
+  String get holidayWorldChildrensDay => 'Hari Anak Sedunia';
+
+  @override
+  String get holidayWorldMeditationDay => 'Hari Meditasi Sedunia';
+
+  @override
+  String get holidayUkraineUnity => 'Hari Persatuan Ukraina';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentakosta';
+
+  @override
+  String get holidayIvanKupala => 'Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Hari Kenegaraan Ukraina';
+
+  @override
+  String get holidayUkraineFlag => 'Hari Bendera Nasional Ukraina';
+
+  @override
+  String get holidayUkraineDefenders => 'Hari Pembela Ukraina';
+
+  @override
+  String get holidayUkraineArmedForces => 'Hari Angkatan Bersenjata Ukraina';
+
+  @override
+  String get holidayBirthday => 'Ulang tahun';
+
+  @override
+  String get holidayBirthdaySet => 'Atur tanggal';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Hanya tanggal dan bulan yang disimpan. Tema muncul di perangkat ini hanya pada hari ulang tahun Anda.';
+
+  @override
+  String get holidayBirthdayRemove => 'Hapus tanggal';
+
+  @override
   String get language => 'Bahasa';
 
   @override

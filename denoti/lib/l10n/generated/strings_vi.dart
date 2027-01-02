@@ -2387,6 +2387,115 @@ class StringsVi extends Strings {
   String get holidayWomensDay => 'Ngày Quốc tế Phụ nữ';
 
   @override
+  String get holidaySaintPatrick => 'Ngày Thánh Patrick';
+
+  @override
+  String get holidayAprilFools => 'Ngày Cá tháng Tư';
+
+  @override
+  String get holidayInternationalCatDay => 'Ngày Quốc tế Mèo';
+
+  @override
+  String get holidayInternationalDogDay => 'Ngày Quốc tế Chó';
+
+  @override
+  String get holidayWorldTourismDay => 'Ngày Du lịch thế giới';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Ngày Quốc tế Cà phê';
+
+  @override
+  String get holidayInternationalMusicDay => 'Ngày Quốc tế Âm nhạc';
+
+  @override
+  String get holidayWorldSmileDay => 'Ngày Nụ cười thế giới';
+
+  @override
+  String get holidayWorldAnimalDay => 'Ngày Động vật thế giới';
+
+  @override
+  String get holidayWorldKindnessDay => 'Ngày Tử tế Thế giới';
+
+  @override
+  String get holidayInternationalMensDay => 'Ngày Quốc tế Nam giới';
+
+  @override
+  String get holidayInternationalHappinessDay => 'Ngày Quốc tế Hạnh phúc';
+
+  @override
+  String get holidayWorldHealthDay => 'Ngày Sức khỏe Thế giới';
+
+  @override
+  String get holidayEarthDay => 'Ngày Trái Đất';
+
+  @override
+  String get holidayWorldBookDay => 'Ngày Sách Thế giới';
+
+  @override
+  String get holidayMothersDay => 'Ngày của Mẹ';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Ngày Quốc tế Gia đình';
+
+  @override
+  String get holidayWorldOceansDay => 'Ngày Đại dương Thế giới';
+
+  @override
+  String get holidayFathersDay => 'Ngày của Cha';
+
+  @override
+  String get holidayInternationalYogaDay => 'Ngày Quốc tế Yoga';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Ngày Quốc tế Hữu nghị';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Ngày Quốc tế Hòa bình';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'Ngày Sức khỏe Tâm thần Thế giới';
+
+  @override
+  String get holidayWorldChildrensDay => 'Ngày Trẻ em Thế giới';
+
+  @override
+  String get holidayWorldMeditationDay => 'Ngày Thiền Thế giới';
+
+  @override
+  String get holidayUkraineUnity => 'Ngày Thống nhất Ukraina';
+
+  @override
+  String get holidayUkraineTrinity => 'Lễ Chúa Thánh Thần Hiện Xuống';
+
+  @override
+  String get holidayIvanKupala => 'Lễ hội Ivan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Ngày Nhà nước Ukraina';
+
+  @override
+  String get holidayUkraineFlag => 'Ngày Quốc kỳ Ukraina';
+
+  @override
+  String get holidayUkraineDefenders => 'Ngày những người bảo vệ Ukraina';
+
+  @override
+  String get holidayUkraineArmedForces => 'Ngày Lực lượng Vũ trang Ukraina';
+
+  @override
+  String get holidayBirthday => 'Sinh nhật';
+
+  @override
+  String get holidayBirthdaySet => 'Đặt ngày';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Chỉ lưu ngày và tháng. Chủ đề chỉ xuất hiện trên thiết bị này vào ngày sinh nhật của bạn.';
+
+  @override
+  String get holidayBirthdayRemove => 'Xóa ngày';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

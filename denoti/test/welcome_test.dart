@@ -88,6 +88,26 @@ void main() {
     });
   }
 
+  testWidgets('Tourism artwork fades out on a physical pixel boundary', (
+    t,
+  ) async {
+    addTearDown(t.view.reset);
+    final store = JournalStore.memory()..setLanguage('uk');
+    addTearDown(store.close);
+    final palette = holidayPalettes[Holiday.worldTourismDay]!;
+    for (final ratio in [1.0, 2.0, 3.0]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(390, 844) * ratio;
+      t.view.padding = FakeViewPadding(top: 47 * ratio, bottom: 34 * ratio);
+      await t.pumpWidget(Denoti.launch(store: store, activePalette: palette));
+      await t.pumpAndSettle();
+      final view = MediaQuery.of(t.element(find.byType(WelcomePage)));
+      final art = find.image(WelcomePage.artwork(palette, view));
+      final bottom = t.getRect(art).bottom * ratio;
+      expect(bottom, closeTo(bottom.round(), .0001), reason: 'DPR $ratio');
+    }
+  });
+
   testWidgets('Arabic welcome keeps the sync disclosure above Start', (
     t,
   ) async {
@@ -177,6 +197,39 @@ void main() {
   for (final (language, size, holiday) in [
     ('ar', const Size(780, 520), Holiday.canadaDay),
     ('en', const Size(900, 510), Holiday.usIndependence),
+    ('uk', const Size(390, 844), Holiday.saintPatrick),
+    ('uk', const Size(940, 650), Holiday.aprilFools),
+    ('ar', const Size(780, 520), Holiday.internationalCatDay),
+    ('uk', const Size(320, 568), Holiday.internationalDogDay),
+    ('uk', const Size(390, 844), Holiday.worldTourismDay),
+    ('ar', const Size(780, 520), Holiday.internationalCoffeeDay),
+    ('uk', const Size(320, 568), Holiday.worldSmileDay),
+    ('uk', const Size(940, 650), Holiday.internationalMusicDay),
+    ('uk', const Size(390, 844), Holiday.worldAnimalDay),
+    ('ar', const Size(780, 520), Holiday.worldKindnessDay),
+    ('uk', const Size(320, 568), Holiday.internationalMensDay),
+    ('uk', const Size(940, 650), Holiday.birthday),
+    ('uk', const Size(320, 568), Holiday.internationalHappinessDay),
+    ('ar', const Size(780, 520), Holiday.worldHealthDay),
+    ('uk', const Size(390, 844), Holiday.earthDay),
+    ('uk', const Size(940, 650), Holiday.worldBookDay),
+    ('uk', const Size(390, 844), Holiday.mothersDay),
+    ('uk', const Size(320, 568), Holiday.internationalFamilyDay),
+    ('ar', const Size(780, 520), Holiday.worldOceansDay),
+    ('uk', const Size(940, 650), Holiday.fathersDay),
+    ('uk', const Size(390, 844), Holiday.internationalYogaDay),
+    ('uk', const Size(320, 568), Holiday.internationalFriendshipDay),
+    ('ar', const Size(780, 520), Holiday.internationalPeaceDay),
+    ('uk', const Size(940, 650), Holiday.worldMentalHealthDay),
+    ('uk', const Size(390, 844), Holiday.worldChildrensDay),
+    ('uk', const Size(320, 568), Holiday.worldMeditationDay),
+    ('ar', const Size(780, 520), Holiday.ukraineUnity),
+    ('uk', const Size(940, 650), Holiday.ukraineTrinity),
+    ('uk', const Size(320, 568), Holiday.ivanKupala),
+    ('uk', const Size(390, 844), Holiday.ukraineStatehood),
+    ('ar', const Size(780, 520), Holiday.ukraineFlag),
+    ('uk', const Size(940, 650), Holiday.ukraineDefenders),
+    ('uk', const Size(390, 844), Holiday.ukraineArmedForces),
   ]) {
     testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,
@@ -264,6 +317,12 @@ void main() {
           ..setHolidayCalendarRegion(example.region)
           ..setHolidayThemesEnabled(true)
           ..markStarted();
+        if (holiday == Holiday.birthday) {
+          store.setHolidayBirthday((
+            month: example.date.month,
+            day: example.date.day,
+          ));
+        }
         addTearDown(store.close);
         final palette = holidayPalettes[holiday]!;
         final portrait = find.image(

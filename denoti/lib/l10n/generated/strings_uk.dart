@@ -2380,6 +2380,116 @@ class StringsUk extends Strings {
   String get holidayWomensDay => 'Міжнародний жіночий день';
 
   @override
+  String get holidaySaintPatrick => 'День святого Патрика';
+
+  @override
+  String get holidayAprilFools => 'День сміху';
+
+  @override
+  String get holidayInternationalCatDay => 'Міжнародний день котів';
+
+  @override
+  String get holidayInternationalDogDay => 'Міжнародний день собак';
+
+  @override
+  String get holidayWorldTourismDay => 'Всесвітній день туризму';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Міжнародний день кави';
+
+  @override
+  String get holidayInternationalMusicDay => 'Міжнародний день музики';
+
+  @override
+  String get holidayWorldSmileDay => 'Всесвітній день усмішки';
+
+  @override
+  String get holidayWorldAnimalDay => 'Всесвітній день тварин';
+
+  @override
+  String get holidayWorldKindnessDay => 'Всесвітній день доброти';
+
+  @override
+  String get holidayInternationalMensDay => 'Міжнародний чоловічий день';
+
+  @override
+  String get holidayInternationalHappinessDay => 'Міжнародний день щастя';
+
+  @override
+  String get holidayWorldHealthDay => 'Всесвітній день здоров’я';
+
+  @override
+  String get holidayEarthDay => 'День Землі';
+
+  @override
+  String get holidayWorldBookDay => 'Всесвітній день книги';
+
+  @override
+  String get holidayMothersDay => 'День матері';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Міжнародний день сім’ї';
+
+  @override
+  String get holidayWorldOceansDay => 'Всесвітній день океанів';
+
+  @override
+  String get holidayFathersDay => 'День батька';
+
+  @override
+  String get holidayInternationalYogaDay => 'Міжнародний день йоги';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Міжнародний день дружби';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Міжнародний день миру';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Всесвітній день психічного здоров’я';
+
+  @override
+  String get holidayWorldChildrensDay => 'Всесвітній день дитини';
+
+  @override
+  String get holidayWorldMeditationDay => 'Всесвітній день медитації';
+
+  @override
+  String get holidayUkraineUnity => 'День Соборності України';
+
+  @override
+  String get holidayUkraineTrinity => 'Трійця';
+
+  @override
+  String get holidayIvanKupala => 'Івана Купала';
+
+  @override
+  String get holidayUkraineStatehood => 'День Української Державності';
+
+  @override
+  String get holidayUkraineFlag => 'День Державного Прапора України';
+
+  @override
+  String get holidayUkraineDefenders => 'День захисників і захисниць України';
+
+  @override
+  String get holidayUkraineArmedForces => 'День Збройних Сил України';
+
+  @override
+  String get holidayBirthday => 'День народження';
+
+  @override
+  String get holidayBirthdaySet => 'Вказати дату';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Зберігаємо лише день і місяць. Тема з’явиться на цьому пристрої тільки в день народження.';
+
+  @override
+  String get holidayBirthdayRemove => 'Прибрати дату';
+
+  @override
   String get language => 'Мова';
 
   @override

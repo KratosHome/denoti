@@ -2407,6 +2407,121 @@ class StringsNl extends Strings {
   String get holidayWomensDay => 'Internationale Vrouwendag';
 
   @override
+  String get holidaySaintPatrick => 'Sint-Patricksdag';
+
+  @override
+  String get holidayAprilFools => '1 april';
+
+  @override
+  String get holidayInternationalCatDay => 'Internationale Kattendag';
+
+  @override
+  String get holidayInternationalDogDay => 'Internationale Hondendag';
+
+  @override
+  String get holidayWorldTourismDay => 'Wereldtoerismedag';
+
+  @override
+  String get holidayInternationalCoffeeDay =>
+      'Internationale Dag van de Koffie';
+
+  @override
+  String get holidayInternationalMusicDay => 'Internationale Dag van de Muziek';
+
+  @override
+  String get holidayWorldSmileDay => 'Wereldglimlachdag';
+
+  @override
+  String get holidayWorldAnimalDay => 'Werelddierendag';
+
+  @override
+  String get holidayWorldKindnessDay => 'Werelddag van de Vriendelijkheid';
+
+  @override
+  String get holidayInternationalMensDay => 'Internationale Mannendag';
+
+  @override
+  String get holidayInternationalHappinessDay =>
+      'Internationale Dag van het Geluk';
+
+  @override
+  String get holidayWorldHealthDay => 'Wereldgezondheidsdag';
+
+  @override
+  String get holidayEarthDay => 'Dag van de Aarde';
+
+  @override
+  String get holidayWorldBookDay => 'Wereldboekendag';
+
+  @override
+  String get holidayMothersDay => 'Moederdag';
+
+  @override
+  String get holidayInternationalFamilyDay =>
+      'Internationale Dag van het Gezin';
+
+  @override
+  String get holidayWorldOceansDay => 'Wereldoceanendag';
+
+  @override
+  String get holidayFathersDay => 'Vaderdag';
+
+  @override
+  String get holidayInternationalYogaDay => 'Internationale Yogadag';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Internationale Dag van de Vriendschap';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Internationale Dag van de Vrede';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Werelddag van de Geestelijke Gezondheid';
+
+  @override
+  String get holidayWorldChildrensDay => 'Wereldkinderdag';
+
+  @override
+  String get holidayWorldMeditationDay => 'Wereldmeditatiedag';
+
+  @override
+  String get holidayUkraineUnity => 'Dag van de Eenheid van Oekraïne';
+
+  @override
+  String get holidayUkraineTrinity => 'Pinksteren';
+
+  @override
+  String get holidayIvanKupala => 'Ivan Koepala';
+
+  @override
+  String get holidayUkraineStatehood => 'Dag van de Oekraïense staat';
+
+  @override
+  String get holidayUkraineFlag => 'Dag van de nationale vlag van Oekraïne';
+
+  @override
+  String get holidayUkraineDefenders => 'Dag van de verdedigers van Oekraïne';
+
+  @override
+  String get holidayUkraineArmedForces =>
+      'Dag van de Oekraïense strijdkrachten';
+
+  @override
+  String get holidayBirthday => 'Verjaardag';
+
+  @override
+  String get holidayBirthdaySet => 'Datum instellen';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Alleen de dag en de maand worden bewaard. Het thema verschijnt op dit apparaat alleen op je verjaardag.';
+
+  @override
+  String get holidayBirthdayRemove => 'Datum verwijderen';
+
+  @override
   String get language => 'Taal';
 
   @override

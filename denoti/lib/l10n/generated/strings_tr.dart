@@ -2380,6 +2380,115 @@ class StringsTr extends Strings {
   String get holidayWomensDay => 'Dünya Kadınlar Günü';
 
   @override
+  String get holidaySaintPatrick => 'Aziz Patrick Günü';
+
+  @override
+  String get holidayAprilFools => '1 Nisan Şaka Günü';
+
+  @override
+  String get holidayInternationalCatDay => 'Dünya Kediler Günü';
+
+  @override
+  String get holidayInternationalDogDay => 'Dünya Köpekler Günü';
+
+  @override
+  String get holidayWorldTourismDay => 'Dünya Turizm Günü';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Uluslararası Kahve Günü';
+
+  @override
+  String get holidayInternationalMusicDay => 'Uluslararası Müzik Günü';
+
+  @override
+  String get holidayWorldSmileDay => 'Dünya Gülümseme Günü';
+
+  @override
+  String get holidayWorldAnimalDay => 'Dünya Hayvanları Koruma Günü';
+
+  @override
+  String get holidayWorldKindnessDay => 'Dünya İyilik Günü';
+
+  @override
+  String get holidayInternationalMensDay => 'Dünya Erkekler Günü';
+
+  @override
+  String get holidayInternationalHappinessDay => 'Uluslararası Mutluluk Günü';
+
+  @override
+  String get holidayWorldHealthDay => 'Dünya Sağlık Günü';
+
+  @override
+  String get holidayEarthDay => 'Dünya Günü';
+
+  @override
+  String get holidayWorldBookDay => 'Dünya Kitap Günü';
+
+  @override
+  String get holidayMothersDay => 'Anneler Günü';
+
+  @override
+  String get holidayInternationalFamilyDay => 'Uluslararası Aile Günü';
+
+  @override
+  String get holidayWorldOceansDay => 'Dünya Okyanuslar Günü';
+
+  @override
+  String get holidayFathersDay => 'Babalar Günü';
+
+  @override
+  String get holidayInternationalYogaDay => 'Uluslararası Yoga Günü';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Uluslararası Dostluk Günü';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Uluslararası Barış Günü';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'Dünya Ruh Sağlığı Günü';
+
+  @override
+  String get holidayWorldChildrensDay => 'Dünya Çocuk Günü';
+
+  @override
+  String get holidayWorldMeditationDay => 'Dünya Meditasyon Günü';
+
+  @override
+  String get holidayUkraineUnity => 'Ukrayna Birlik Günü';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentekost';
+
+  @override
+  String get holidayIvanKupala => 'İvan Kupala';
+
+  @override
+  String get holidayUkraineStatehood => 'Ukrayna Devlet Günü';
+
+  @override
+  String get holidayUkraineFlag => 'Ukrayna Ulusal Bayrak Günü';
+
+  @override
+  String get holidayUkraineDefenders => 'Ukrayna Savunucuları Günü';
+
+  @override
+  String get holidayUkraineArmedForces => 'Ukrayna Silahlı Kuvvetler Günü';
+
+  @override
+  String get holidayBirthday => 'Doğum günü';
+
+  @override
+  String get holidayBirthdaySet => 'Tarih belirle';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Yalnızca gün ve ay kaydedilir. Tema bu cihazda sadece doğum gününüzde görünür.';
+
+  @override
+  String get holidayBirthdayRemove => 'Tarihi kaldır';
+
+  @override
   String get language => 'Dil';
 
   @override

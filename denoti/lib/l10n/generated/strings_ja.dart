@@ -2292,6 +2292,114 @@ class StringsJa extends Strings {
   String get holidayWomensDay => '国際女性デー';
 
   @override
+  String get holidaySaintPatrick => '聖パトリックの日';
+
+  @override
+  String get holidayAprilFools => 'エイプリルフール';
+
+  @override
+  String get holidayInternationalCatDay => '世界猫の日';
+
+  @override
+  String get holidayInternationalDogDay => '世界犬の日';
+
+  @override
+  String get holidayWorldTourismDay => '世界観光の日';
+
+  @override
+  String get holidayInternationalCoffeeDay => '国際コーヒーの日';
+
+  @override
+  String get holidayInternationalMusicDay => '国際音楽の日';
+
+  @override
+  String get holidayWorldSmileDay => '世界スマイルデー';
+
+  @override
+  String get holidayWorldAnimalDay => '世界動物の日';
+
+  @override
+  String get holidayWorldKindnessDay => '世界親切デー';
+
+  @override
+  String get holidayInternationalMensDay => '国際男性デー';
+
+  @override
+  String get holidayInternationalHappinessDay => '国際幸福デー';
+
+  @override
+  String get holidayWorldHealthDay => '世界保健デー';
+
+  @override
+  String get holidayEarthDay => 'アースデイ';
+
+  @override
+  String get holidayWorldBookDay => '世界図書デー';
+
+  @override
+  String get holidayMothersDay => '母の日';
+
+  @override
+  String get holidayInternationalFamilyDay => '国際家族デー';
+
+  @override
+  String get holidayWorldOceansDay => '世界海洋デー';
+
+  @override
+  String get holidayFathersDay => '父の日';
+
+  @override
+  String get holidayInternationalYogaDay => '国際ヨガの日';
+
+  @override
+  String get holidayInternationalFriendshipDay => '国際フレンドシップ・デー';
+
+  @override
+  String get holidayInternationalPeaceDay => '国際平和デー';
+
+  @override
+  String get holidayWorldMentalHealthDay => '世界メンタルヘルスデー';
+
+  @override
+  String get holidayWorldChildrensDay => '世界子どもの日';
+
+  @override
+  String get holidayWorldMeditationDay => '世界瞑想デー';
+
+  @override
+  String get holidayUkraineUnity => 'ウクライナ統一の日';
+
+  @override
+  String get holidayUkraineTrinity => '聖霊降臨祭';
+
+  @override
+  String get holidayIvanKupala => 'イワン・クパーラ祭';
+
+  @override
+  String get holidayUkraineStatehood => 'ウクライナ国家の日';
+
+  @override
+  String get holidayUkraineFlag => 'ウクライナ国旗の日';
+
+  @override
+  String get holidayUkraineDefenders => 'ウクライナ防衛者の日';
+
+  @override
+  String get holidayUkraineArmedForces => 'ウクライナ軍の日';
+
+  @override
+  String get holidayBirthday => '誕生日';
+
+  @override
+  String get holidayBirthdaySet => '日付を設定';
+
+  @override
+  String get holidayBirthdayHint => '月と日のみを保存します。この端末では誕生日当日だけテーマが表示されます。';
+
+  @override
+  String get holidayBirthdayRemove => '日付を削除';
+
+  @override
   String get language => '言語';
 
   @override

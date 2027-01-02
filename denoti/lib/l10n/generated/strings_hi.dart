@@ -2386,6 +2386,115 @@ class StringsHi extends Strings {
   String get holidayWomensDay => 'अंतरराष्ट्रीय महिला दिवस';
 
   @override
+  String get holidaySaintPatrick => 'संत पैट्रिक दिवस';
+
+  @override
+  String get holidayAprilFools => 'अप्रैल फूल दिवस';
+
+  @override
+  String get holidayInternationalCatDay => 'अंतरराष्ट्रीय बिल्ली दिवस';
+
+  @override
+  String get holidayInternationalDogDay => 'अंतरराष्ट्रीय श्वान दिवस';
+
+  @override
+  String get holidayWorldTourismDay => 'विश्व पर्यटन दिवस';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'अंतरराष्ट्रीय कॉफी दिवस';
+
+  @override
+  String get holidayInternationalMusicDay => 'अंतरराष्ट्रीय संगीत दिवस';
+
+  @override
+  String get holidayWorldSmileDay => 'विश्व मुस्कान दिवस';
+
+  @override
+  String get holidayWorldAnimalDay => 'विश्व पशु दिवस';
+
+  @override
+  String get holidayWorldKindnessDay => 'विश्व दयालुता दिवस';
+
+  @override
+  String get holidayInternationalMensDay => 'अंतरराष्ट्रीय पुरुष दिवस';
+
+  @override
+  String get holidayInternationalHappinessDay => 'अंतरराष्ट्रीय खुशी दिवस';
+
+  @override
+  String get holidayWorldHealthDay => 'विश्व स्वास्थ्य दिवस';
+
+  @override
+  String get holidayEarthDay => 'पृथ्वी दिवस';
+
+  @override
+  String get holidayWorldBookDay => 'विश्व पुस्तक दिवस';
+
+  @override
+  String get holidayMothersDay => 'मातृ दिवस';
+
+  @override
+  String get holidayInternationalFamilyDay => 'अंतरराष्ट्रीय परिवार दिवस';
+
+  @override
+  String get holidayWorldOceansDay => 'विश्व महासागर दिवस';
+
+  @override
+  String get holidayFathersDay => 'पितृ दिवस';
+
+  @override
+  String get holidayInternationalYogaDay => 'अंतरराष्ट्रीय योग दिवस';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'अंतरराष्ट्रीय मित्रता दिवस';
+
+  @override
+  String get holidayInternationalPeaceDay => 'अंतरराष्ट्रीय शांति दिवस';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'विश्व मानसिक स्वास्थ्य दिवस';
+
+  @override
+  String get holidayWorldChildrensDay => 'विश्व बाल दिवस';
+
+  @override
+  String get holidayWorldMeditationDay => 'विश्व ध्यान दिवस';
+
+  @override
+  String get holidayUkraineUnity => 'यूक्रेन का एकता दिवस';
+
+  @override
+  String get holidayUkraineTrinity => 'पिन्तेकुस्त';
+
+  @override
+  String get holidayIvanKupala => 'इवान कुपाला';
+
+  @override
+  String get holidayUkraineStatehood => 'यूक्रेनी राज्यत्व दिवस';
+
+  @override
+  String get holidayUkraineFlag => 'यूक्रेन का राष्ट्रीय ध्वज दिवस';
+
+  @override
+  String get holidayUkraineDefenders => 'यूक्रेन के रक्षकों का दिवस';
+
+  @override
+  String get holidayUkraineArmedForces => 'यूक्रेन का सशस्त्र बल दिवस';
+
+  @override
+  String get holidayBirthday => 'जन्मदिन';
+
+  @override
+  String get holidayBirthdaySet => 'तारीख चुनें';
+
+  @override
+  String get holidayBirthdayHint =>
+      'सिर्फ़ दिन और महीना सेव होते हैं। इस डिवाइस पर थीम सिर्फ़ आपके जन्मदिन पर दिखेगी।';
+
+  @override
+  String get holidayBirthdayRemove => 'तारीख हटाएँ';
+
+  @override
   String get language => 'भाषा';
 
   @override

@@ -2366,6 +2366,115 @@ class StringsTh extends Strings {
   String get holidayWomensDay => 'วันสตรีสากล';
 
   @override
+  String get holidaySaintPatrick => 'วันนักบุญแพทริก';
+
+  @override
+  String get holidayAprilFools => 'วันเมษาหน้าโง่';
+
+  @override
+  String get holidayInternationalCatDay => 'วันแมวสากล';
+
+  @override
+  String get holidayInternationalDogDay => 'วันสุนัขสากล';
+
+  @override
+  String get holidayWorldTourismDay => 'วันท่องเที่ยวโลก';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'วันกาแฟสากล';
+
+  @override
+  String get holidayInternationalMusicDay => 'วันดนตรีสากล';
+
+  @override
+  String get holidayWorldSmileDay => 'วันยิ้มโลก';
+
+  @override
+  String get holidayWorldAnimalDay => 'วันสัตว์โลก';
+
+  @override
+  String get holidayWorldKindnessDay => 'วันแห่งความเมตตาโลก';
+
+  @override
+  String get holidayInternationalMensDay => 'วันผู้ชายสากล';
+
+  @override
+  String get holidayInternationalHappinessDay => 'วันความสุขสากล';
+
+  @override
+  String get holidayWorldHealthDay => 'วันอนามัยโลก';
+
+  @override
+  String get holidayEarthDay => 'วันคุ้มครองโลก';
+
+  @override
+  String get holidayWorldBookDay => 'วันหนังสือโลก';
+
+  @override
+  String get holidayMothersDay => 'วันแม่';
+
+  @override
+  String get holidayInternationalFamilyDay => 'วันครอบครัวสากล';
+
+  @override
+  String get holidayWorldOceansDay => 'วันมหาสมุทรโลก';
+
+  @override
+  String get holidayFathersDay => 'วันพ่อ';
+
+  @override
+  String get holidayInternationalYogaDay => 'วันโยคะสากล';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'วันมิตรภาพสากล';
+
+  @override
+  String get holidayInternationalPeaceDay => 'วันสันติภาพสากล';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'วันสุขภาพจิตโลก';
+
+  @override
+  String get holidayWorldChildrensDay => 'วันเด็กสากล';
+
+  @override
+  String get holidayWorldMeditationDay => 'วันสมาธิโลก';
+
+  @override
+  String get holidayUkraineUnity => 'วันเอกภาพของยูเครน';
+
+  @override
+  String get holidayUkraineTrinity => 'วันเพนเทคอสต์';
+
+  @override
+  String get holidayIvanKupala => 'เทศกาลอีวาน คูปาลา';
+
+  @override
+  String get holidayUkraineStatehood => 'วันความเป็นรัฐของยูเครน';
+
+  @override
+  String get holidayUkraineFlag => 'วันธงชาติยูเครน';
+
+  @override
+  String get holidayUkraineDefenders => 'วันผู้พิทักษ์ยูเครน';
+
+  @override
+  String get holidayUkraineArmedForces => 'วันกองทัพยูเครน';
+
+  @override
+  String get holidayBirthday => 'วันเกิด';
+
+  @override
+  String get holidayBirthdaySet => 'ตั้งวันที่';
+
+  @override
+  String get holidayBirthdayHint =>
+      'บันทึกเฉพาะวันและเดือน ธีมจะแสดงบนอุปกรณ์นี้เฉพาะวันเกิดของคุณเท่านั้น';
+
+  @override
+  String get holidayBirthdayRemove => 'ลบวันที่';
+
+  @override
   String get language => 'ภาษา';
 
   @override

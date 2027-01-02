@@ -68,6 +68,77 @@ extension on WidgetTester {
 void main() {
   tearDown(() => JournalClock.debugNow = null);
 
+  for (final size in [const Size(320, 568), const Size(1040, 780)]) {
+    testWidgets('Birthday can be set, cancelled and removed on $size', (
+      t,
+    ) async {
+      final store = await t.launch(
+        DateTime(2027, 2, 3),
+        themes: const HolidayThemes(
+          palettes: {Holiday.birthday: AppTheme.afterglow},
+        ),
+      );
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      await t.openHolidays();
+      await t.tapKey('holiday-enabled');
+      expect(t.scope.holidaySchedule?.active, isNull);
+      await t.tapKey('holiday-birthday');
+      FilledButton save() => t.widget<FilledButton>(_key('birthday-save'));
+      expect(save().onPressed, isNull);
+      expect(_key('birthday-remove'), findsNothing);
+      await t.tapKey('birthday-month');
+      await t.tap(find.text('лютий').last);
+      await t.pumpAndSettle();
+      expect(save().onPressed, isNull);
+      await t.tapKey('birthday-day-29');
+      await t.tap(find.text('3').last);
+      await t.pumpAndSettle();
+      expect(store.holidayBirthday, isNull);
+      await t.tapKey('birthday-save');
+      expect(store.holidayBirthday, (month: 2, day: 3));
+      expect(t.scope.holidaySchedule?.active, Holiday.birthday);
+      expect(t.scope.activePalette, AppTheme.afterglow);
+      expect(find.text('3 лютого'), findsOneWidget);
+      await t.tapKey('holiday-birthday');
+      await t.tapKey('birthday-month');
+      await t.tap(find.text('січень').last);
+      await t.pumpAndSettle();
+      await t.tapKey('theme-back');
+      expect(store.holidayBirthday, (month: 2, day: 3));
+      await t.tapKey('holiday-birthday');
+      await t.tapKey('birthday-remove');
+      expect(store.holidayBirthday, isNull);
+      expect(t.scope.holidaySchedule?.active, isNull);
+      expect(t.scope.activePalette, AppTheme.orbit);
+      expect(store.holidayThemesEnabled, isTrue);
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('Changing the month cannot silently move a birthday', (t) async {
+    final store = await t.launch(
+      DateTime(2027, 1, 31),
+      themes: const HolidayThemes(
+        palettes: {Holiday.birthday: AppTheme.afterglow},
+      ),
+    );
+    store.setHolidayBirthday((month: 1, day: 31));
+    await t.pumpAndSettle();
+    await t.openHolidays();
+    await t.tapKey('holiday-birthday');
+    await t.tapKey('birthday-month');
+    await t.tap(find.text('лютий').last);
+    await t.pumpAndSettle();
+    expect(_key('birthday-day-29'), findsOneWidget);
+    expect(t.widget<FilledButton>(_key('birthday-save')).onPressed, isNull);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(store.holidayBirthday, (month: 1, day: 31));
+    expect(_key('holiday-birthday'), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final size in [const Size(390, 844), const Size(1040, 780)]) {
     testWidgets('New Year shows the live theme and actual return on $size', (
       t,
@@ -167,10 +238,18 @@ void main() {
         t.view.physicalSize = const Size(320, 568);
         t.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-        store.setLanguage(lang);
+        store
+          ..setLanguage(lang)
+          ..setHolidayBirthday((month: 9, day: 30));
         await t.pumpAndSettle();
         await t.openHolidays();
         await t.tapKey('holiday-enabled');
+        await t.tapKey('holiday-birthday');
+        await t.tapKey('birthday-month');
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await t.tapKey('birthday-save');
+        expect(store.holidayBirthday, (month: 9, day: 30));
         await t.tapKey('holiday-calendar');
         await t.search('holiday-region-search', 'CA-QC');
         t.view.viewInsets = const FakeViewPadding(bottom: 235);

@@ -19,15 +19,17 @@ class WelcomePage extends StatelessWidget {
 
   static bool _wide(Size size) => size.width >= 780 && size.width > size.height;
 
-  static double _height(Size size, EdgeInsets padding) {
+  static double _height(Size size, EdgeInsets padding, double pixelRatio) {
     final top = math.max(padding.top + 8, size.height < 755 ? 50.0 : 60.0);
-    return math.max(
+    final height = math.max(
       top + (size.width < 500 ? 110 : 94),
       (size.height * (size.height - padding.bottom < 840 ? .265 : .302)).clamp(
         152.0,
         344.0,
       ),
     );
+    // Keep the faded edge on a physical pixel so no artwork bleeds through.
+    return (height * pixelRatio).round() / pixelRatio;
   }
 
   // Use the same cache key while the protection check is still in progress.
@@ -35,7 +37,9 @@ class WelcomePage extends StatelessWidget {
     final size = view.size;
     final wide = _wide(size);
     final width = size.width * (wide ? _wideArtworkFraction : .68);
-    final height = wide ? size.height : _height(size, view.padding);
+    final height = wide
+        ? size.height
+        : _height(size, view.padding, view.devicePixelRatio);
     final pixels =
         math.max(width, height * _portraitRatio) * view.devicePixelRatio;
     final cacheWidth = switch (pixels) {
@@ -72,7 +76,11 @@ class WelcomePage extends StatelessWidget {
               : (width * .051).clamp(18.0, 36.0);
           final top = math.max(padding.top + 8, compact ? 50.0 : 60.0);
           final availableHeight = height - padding.bottom;
-          final imageHeight = _height(box.biggest, padding);
+          final imageHeight = _height(
+            box.biggest,
+            padding,
+            MediaQuery.devicePixelRatioOf(context),
+          );
           Widget inset(Widget child) => SafeArea(
             top: false,
             bottom: false,

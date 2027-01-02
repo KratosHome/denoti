@@ -1,4 +1,5 @@
 import 'easter.dart';
+import 'preference_values.dart';
 
 /// Stable identifiers. Declaration order is the last catalogue tie-breaker.
 /// Only entries with an installed palette take part in theme selection.
@@ -68,6 +69,39 @@ enum Holiday {
   womensDay,
   labourDay,
   newYear,
+  saintPatrick,
+  aprilFools,
+  internationalCatDay,
+  internationalDogDay,
+  worldTourismDay,
+  internationalCoffeeDay,
+  worldSmileDay,
+  internationalMusicDay,
+  worldAnimalDay,
+  worldKindnessDay,
+  internationalMensDay,
+  birthday,
+  internationalHappinessDay,
+  worldHealthDay,
+  earthDay,
+  worldBookDay,
+  mothersDay,
+  internationalFamilyDay,
+  worldOceansDay,
+  fathersDay,
+  internationalYogaDay,
+  internationalFriendshipDay,
+  internationalPeaceDay,
+  worldMentalHealthDay,
+  worldChildrensDay,
+  worldMeditationDay,
+  ukraineUnity,
+  ukraineTrinity,
+  ivanKupala,
+  ukraineStatehood,
+  ukraineFlag,
+  ukraineDefenders,
+  ukraineArmedForces,
 }
 
 /// Civil dates use UTC midnight as a storage convention, never as an instant.
@@ -76,10 +110,28 @@ class HolidayRule {
   const HolidayRule(this.holiday, this.region, this.start, {this.days = 1})
     : assert(days > 0);
 
+  /// A yearless personal date. Validate against a leap year so that Dart
+  /// cannot silently roll an invalid month or day into the next one.
+  factory HolidayRule.birthday(HolidayBirthday? date) {
+    if (date == null || !isValidHolidayBirthday(date)) {
+      return HolidayRule(Holiday.birthday, null, (_, _) => null);
+    }
+    final (:month, :day) = date;
+    return HolidayRule(
+      Holiday.birthday,
+      null,
+      (year, _) => month == 2 && day == 29
+          ? DateTime.utc(year, 3, 0)
+          : DateTime.utc(year, month, day),
+    );
+  }
+
   final Holiday holiday;
   final String? region;
   final DateTime? Function(int year, String country) start;
   final int days;
+
+  int get margin => holiday == Holiday.birthday ? 0 : 7;
 }
 
 HolidayRule _fixed(
@@ -254,4 +306,61 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
   _fixed(Holiday.saintGeorge, 'GB-ENG', 4, 23),
   _fixed(Holiday.womensDay, null, 3, 8),
   _fixed(Holiday.labourDay, null, 5, 1),
+
+  _fixed(Holiday.saintPatrick, null, 3, 17),
+  _fixed(Holiday.aprilFools, null, 4, 1),
+  _fixed(Holiday.internationalCatDay, null, 8, 8),
+  _fixed(Holiday.internationalDogDay, null, 8, 26),
+
+  _fixed(Holiday.worldTourismDay, null, 9, 27),
+  _fixed(Holiday.internationalCoffeeDay, null, 10, 1),
+  HolidayRule(
+    Holiday.worldSmileDay,
+    null,
+    (y, _) => _weekday(y, 10, DateTime.friday, 1),
+  ),
+  _fixed(Holiday.internationalMusicDay, null, 10, 1),
+
+  _fixed(Holiday.worldAnimalDay, null, 10, 4),
+  _fixed(Holiday.worldKindnessDay, null, 11, 13),
+  _fixed(Holiday.internationalMensDay, null, 11, 19),
+  // Keep the palette discoverable even when the personal date is unset.
+  HolidayRule.birthday(null),
+
+  _fixed(Holiday.internationalHappinessDay, null, 3, 20),
+  _fixed(Holiday.worldHealthDay, null, 4, 7),
+  _fixed(Holiday.earthDay, null, 4, 22),
+  _fixed(Holiday.worldBookDay, null, 4, 23),
+
+  HolidayRule(
+    Holiday.mothersDay,
+    null,
+    (y, _) => _weekday(y, 5, DateTime.sunday, 2),
+  ),
+  _fixed(Holiday.internationalFamilyDay, null, 5, 15),
+  _fixed(Holiday.worldOceansDay, null, 6, 8),
+  HolidayRule(
+    Holiday.fathersDay,
+    null,
+    (y, _) => _weekday(y, 6, DateTime.sunday, 3),
+  ),
+
+  _fixed(Holiday.internationalYogaDay, null, 6, 21),
+  _fixed(Holiday.internationalFriendshipDay, null, 7, 30),
+  _fixed(Holiday.internationalPeaceDay, null, 9, 21),
+  _fixed(Holiday.worldMentalHealthDay, null, 10, 10),
+  _fixed(Holiday.worldChildrensDay, null, 11, 20),
+  _fixed(Holiday.worldMeditationDay, null, 12, 21),
+
+  _fixed(Holiday.ukraineUnity, 'UA', 1, 22),
+  HolidayRule(
+    Holiday.ukraineTrinity,
+    'UA',
+    (y, _) => orthodoxEaster(y).add(const Duration(days: 49)),
+  ),
+  _fixed(Holiday.ivanKupala, 'UA', 6, 24),
+  _fixed(Holiday.ukraineStatehood, 'UA', 7, 15),
+  _fixed(Holiday.ukraineFlag, 'UA', 8, 23),
+  _fixed(Holiday.ukraineDefenders, 'UA', 10, 1),
+  _fixed(Holiday.ukraineArmedForces, 'UA', 12, 6),
 ]);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/holiday_calendar.dart';
 import '../data/holiday_catalog.dart';
+import '../data/preference_values.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'holiday_regions.dart';
@@ -64,7 +65,7 @@ Future<void> showThemePicker(BuildContext context) async {
   }
 }
 
-enum _Page { standard, holidays, calendar, catalog }
+enum _Page { standard, holidays, calendar, birthday, catalog }
 
 class _ThemePicker extends StatefulWidget {
   const _ThemePicker();
@@ -88,7 +89,9 @@ class _ThemePickerState extends State<_ThemePicker> {
   void _show(_Page page) {
     if (page == _page) return;
     _scroll.jumpTo(0);
-    if (page == _Page.calendar || page == _Page.catalog) {
+    if (page == _Page.calendar ||
+        page == _Page.catalog ||
+        page == _Page.birthday) {
       final entry = LocalHistoryEntry(
         onRemove: () {
           _entry = null;
@@ -146,6 +149,7 @@ class _ThemePickerState extends State<_ThemePicker> {
     final subpage = _entry != null;
     final (title, hint) = switch (_page) {
       _Page.calendar => (s.holidayCalendar, s.holidayLanguageHint),
+      _Page.birthday => (s.holidayBirthday, s.holidayBirthdayHint),
       _Page.catalog => (s.holidayCatalog, s.holidayPreviewHint),
       _ => (s.themeTitle, currentThemeLabel(context, showStatus: true)),
     };
@@ -233,6 +237,14 @@ class _ThemePickerState extends State<_ThemePicker> {
                 onSelect: (code) {
                   if (code == controls.themes.region ||
                       _save(() => controls.onRegionChanged(code))) {
+                    _entry?.remove();
+                  }
+                },
+              ),
+              _Page.birthday => _BirthdayPicker(
+                value: controls!.themes.birthday,
+                onSelect: (date) {
+                  if (_save(() => controls.onBirthdayChanged(date))) {
                     _entry?.remove();
                   }
                 },

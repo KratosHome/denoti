@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:denoti/data/holiday_calendar.dart';
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/data/preference_values.dart';
 import 'package:denoti/day_page.dart';
@@ -72,9 +73,18 @@ void main() {
             reason: entry.key.name,
           );
           await sender.send(receiver);
+          if (entry.key == Holiday.birthday) {
+            // Each device must opt into the personal date independently.
+            expect(receiver.store.holidayBirthday, isNull);
+            receiver.store.setHolidayBirthday((
+              month: date.month,
+              day: date.day,
+            ));
+          }
           final calendar = HolidayCalendar(
             available: installed,
             region: receiver.store.holidayCalendarRegion,
+            birthday: receiver.store.holidayBirthday,
           );
           expect(receiver.store.holidayThemesEnabled, isTrue);
           expect(calendar.resolve(date).active, entry.key);
@@ -83,6 +93,7 @@ void main() {
             ..setHolidayCalendarRegion(null)
             ..setHolidayThemesEnabled(false);
           await receiver.send(sender);
+          expect(sender.store.holidayBirthday, isNull);
           expect(sender.store.holidayPreferences, (
             enabled: false,
             region: null,

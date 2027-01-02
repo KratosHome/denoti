@@ -2295,6 +2295,114 @@ class StringsKo extends Strings {
   String get holidayWomensDay => '세계 여성의 날';
 
   @override
+  String get holidaySaintPatrick => '성 패트릭의 날';
+
+  @override
+  String get holidayAprilFools => '만우절';
+
+  @override
+  String get holidayInternationalCatDay => '세계 고양이의 날';
+
+  @override
+  String get holidayInternationalDogDay => '세계 개의 날';
+
+  @override
+  String get holidayWorldTourismDay => '세계 관광의 날';
+
+  @override
+  String get holidayInternationalCoffeeDay => '세계 커피의 날';
+
+  @override
+  String get holidayInternationalMusicDay => '세계 음악의 날';
+
+  @override
+  String get holidayWorldSmileDay => '세계 미소의 날';
+
+  @override
+  String get holidayWorldAnimalDay => '세계 동물의 날';
+
+  @override
+  String get holidayWorldKindnessDay => '세계 친절의 날';
+
+  @override
+  String get holidayInternationalMensDay => '세계 남성의 날';
+
+  @override
+  String get holidayInternationalHappinessDay => '세계 행복의 날';
+
+  @override
+  String get holidayWorldHealthDay => '세계 보건의 날';
+
+  @override
+  String get holidayEarthDay => '지구의 날';
+
+  @override
+  String get holidayWorldBookDay => '세계 책의 날';
+
+  @override
+  String get holidayMothersDay => '어머니의 날';
+
+  @override
+  String get holidayInternationalFamilyDay => '세계 가정의 날';
+
+  @override
+  String get holidayWorldOceansDay => '세계 해양의 날';
+
+  @override
+  String get holidayFathersDay => '아버지의 날';
+
+  @override
+  String get holidayInternationalYogaDay => '세계 요가의 날';
+
+  @override
+  String get holidayInternationalFriendshipDay => '국제 우정의 날';
+
+  @override
+  String get holidayInternationalPeaceDay => '세계 평화의 날';
+
+  @override
+  String get holidayWorldMentalHealthDay => '세계 정신건강의 날';
+
+  @override
+  String get holidayWorldChildrensDay => '세계 어린이의 날';
+
+  @override
+  String get holidayWorldMeditationDay => '세계 명상의 날';
+
+  @override
+  String get holidayUkraineUnity => '우크라이나 통일의 날';
+
+  @override
+  String get holidayUkraineTrinity => '성령 강림절';
+
+  @override
+  String get holidayIvanKupala => '이반 쿠팔라 축제';
+
+  @override
+  String get holidayUkraineStatehood => '우크라이나 국가의 날';
+
+  @override
+  String get holidayUkraineFlag => '우크라이나 국기의 날';
+
+  @override
+  String get holidayUkraineDefenders => '우크라이나 수호자의 날';
+
+  @override
+  String get holidayUkraineArmedForces => '우크라이나 국군의 날';
+
+  @override
+  String get holidayBirthday => '생일';
+
+  @override
+  String get holidayBirthdaySet => '날짜 설정';
+
+  @override
+  String get holidayBirthdayHint => '월과 일만 저장됩니다. 이 기기에서 생일 당일에만 테마가 표시됩니다.';
+
+  @override
+  String get holidayBirthdayRemove => '날짜 삭제';
+
+  @override
   String get language => '언어';
 
   @override

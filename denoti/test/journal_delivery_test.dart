@@ -608,6 +608,7 @@ Future<void> _withPeers(
   Future<void> Function(_Network, List<_Peer>) scenario, {
   bool legacyFirst = false,
   bool persistFirst = false,
+  bool persistAll = false,
 }) {
   return HttpOverrides.runWithHttpOverrides(() async {
     final network = _Network();
@@ -617,7 +618,7 @@ Future<void> _withPeers(
       (i) => _Peer(
         network,
         legacy: legacyFirst && i == 0,
-        onDisk: persistFirst && i == 0,
+        onDisk: persistAll || persistFirst && i == 0,
       ),
     );
     addTearDown(network.close);
@@ -3219,12 +3220,13 @@ void main() {
     'Opening the receiver drains queued changes while the sender is closed',
     () => _withPeers(2, (net, clients) async {
       final sender = clients.first, receiver = clients.last;
+      final day = DateTime(2027, 1, 2);
       await receiver.channel.enable();
       await _until(() => net.sockets.containsKey(receiver.id));
       receiver.channel.close();
       await _until(() => net.sockets.isEmpty);
       await sender.channel.enable();
-      sender.store.putArea(_reading);
+      sender.store.addPlan(PlanDraft(title: 'Walk', start: day, minutes: 600));
       await _until(() => sender.channel.sync.queuedCount == 1);
       final operation = net.queue.keys.single.id;
       expect(sender.channel.sync.pendingCount, 1);
@@ -3233,31 +3235,33 @@ void main() {
       await _until(() => net.sockets.isEmpty);
 
       receiver.api.offline = true;
-      await receiver.restoreOffline();
+      await receiver.restoreOffline(reopenJournal: true);
       await _until(
         () => receiver.channel.delivery.value == DeliveryState.retrying,
       );
-      expect(receiver.has('Reading'), isFalse);
+      expect(receiver.store.plansBetween(day, day), isEmpty);
       expect(net.queue, hasLength(1));
       // Restoring connectivity alone must be sufficient.
       receiver.api.offline = false;
-      await _until(() => receiver.has('Reading') && net.receipts.isNotEmpty);
+      await _until(() => net.receipts.isNotEmpty);
+      final task = receiver.store.plansBetween(day, day).single;
+      expect((task.plan.title, task.plan.minutes), ('Walk', 600));
+      expect(net.changes, [operation]);
       expect(net.queue, isEmpty);
       expect(net.receipts.keys.single.id, operation);
       expect(net.sockets.keys, [receiver.id]);
       receiver.channel.close();
       await _until(() => net.sockets.isEmpty);
 
-      await sender.restoreOffline();
-      await _until(
-        () => sender.channel.sync.pendingCount == 0 && net.settled.isNotEmpty,
-      );
+      await sender.restoreOffline(reopenJournal: true);
+      await _until(() => sender.settled && net.cleared.isNotEmpty);
+      // The same operation recovers the receipt without a second delivery.
       expect(net.changes, [operation, operation]);
       expect(net.deliveries, [operation]);
       expect(net.settled, [operation]);
       expect(sender.channel.sync.queuedCount, 0);
       expect(net.receipts, isEmpty);
-    }),
+    }, persistAll: true),
   );
 
   test(
@@ -3534,6 +3538,79 @@ void main() {
     }),
   );
 
+  for (final beforeAck in [true, false]) {
+    test(
+      'Both journals reopen after ${beforeAck ? "a commit before ACK" : "a lost ACK response"}',
+      () => _withPeers(2, (net, clients) async {
+        final [sender, receiver] = clients;
+        final day = DateTime(2027, 1, 2);
+        for (final client in clients) {
+          await client.channel.enable();
+        }
+        await _until(
+          () => clients.every(
+            (c) =>
+                c.channel.delivery.value == DeliveryState.online && c.settled,
+          ),
+        );
+        if (beforeAck) {
+          // The store notifies synchronously after commit, before saveIncoming
+          // returns to the relay client that sends the ACK.
+          receiver.channel.sync.incomingRevision.addListener(
+            receiver.channel.pause,
+          );
+        } else {
+          net.drop = _Drop.receipt;
+        }
+        sender.store.addPlan(
+          PlanDraft(title: 'Walk', start: day, minutes: 600),
+        );
+        await _until(
+          () =>
+              sender.channel.sync.queuedCount == 1 &&
+              (beforeAck
+                  ? receiver.channel.status.value.paused
+                  : net.drop == null),
+        );
+        final op = net.changes.single;
+        final localId = receiver.store.plansBetween(day, day).single.id;
+        expect(net.deliveries, [op]);
+        expect(net.queue.isNotEmpty, beforeAck);
+        expect(net.receipts.isEmpty, beforeAck);
+        expect(sender.channel.sync.pendingCount, 1);
+        expect(sender.channel.sync.settlementCount, 0);
+        sender.channel.close();
+        receiver.channel.close();
+        await _until(() => net.sockets.isEmpty);
+
+        await receiver.restoreOffline(reopenJournal: true);
+        expect(receiver.store.plansBetween(day, day).single.id, localId);
+        await _until(
+          () => net.sockets.containsKey(receiver.id) && net.receipts.isNotEmpty,
+        );
+        expect(net.receipts.keys.single.id, op);
+        await sender.restoreOffline(reopenJournal: true);
+        await _until(
+          () => net.cleared.isNotEmpty && clients.every((c) => c.settled),
+        );
+
+        expect(net.deliveries, [op, if (beforeAck) op]);
+        expect(net.changes, [op, op]);
+        expect(net.settled, [op]);
+        expect(net.cleared, [op]);
+        expect(net.queue, isEmpty);
+        expect(net.receipts, isEmpty);
+        expect(receiver.channel.sync.incomingRevision.value, 0);
+        expect(receiver.store.plansBetween(day, day).single.id, localId);
+        for (final client in clients) {
+          final task = client.store.plansBetween(day, day).single;
+          expect((task.plan.title, task.plan.minutes), ('Walk', 600));
+          expect(client.channel.sync.conflicts, isEmpty);
+        }
+      }, persistAll: true),
+    );
+  }
+
   for (final loss in [_Drop.settled, _Drop.cleared]) {
     test(
       'Lost ${loss.name} retries only receipt cleanup with the recipient offline',
@@ -3570,13 +3647,24 @@ void main() {
         await _until(() => net.sockets.isEmpty);
 
         sender.api.offline = false;
-        if (loss == _Drop.cleared) await sender.restoreOffline();
+        if (loss == _Drop.cleared) {
+          await sender.restoreOffline(reopenJournal: true);
+        }
         await _until(
           () =>
               net.cleared.isNotEmpty &&
               sender.channel.sync.settlementCount == 0,
         );
         expect(net.sockets.keys, [sender.id]);
+        if (loss == _Drop.cleared) {
+          await receiver.restoreOffline(reopenJournal: true);
+          await _until(
+            () => clients.every(
+              (c) =>
+                  c.channel.delivery.value == DeliveryState.online && c.settled,
+            ),
+          );
+        }
         expect(net.settlementAttempts, [op, op]);
         expect(net.settled, [op.id]);
         expect(net.cleared, [op.id]);
@@ -3589,7 +3677,7 @@ void main() {
             hasLength(1),
           );
         }
-      }),
+      }, persistAll: loss == _Drop.cleared),
     );
   }
 

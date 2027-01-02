@@ -5,6 +5,7 @@ import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/stats_ai.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -207,6 +208,56 @@ void main() {
       expect(phone.sync.conflicts, isEmpty);
       expect(mac.sync.conflicts, isEmpty);
     },
+  );
+
+  testWidgets(
+    'Plans and the daily chart agree after reopening completion and undo',
+    (t) async {
+      final profile = AuditFixture();
+      final id = profile.store.plansBetween(today, today).single.id;
+      final size = defaultTargetPlatform == TargetPlatform.iOS
+          ? const Size(390, 844)
+          : const Size(1080, 740);
+      profile.store.addSubtask(id, today, title: 'Підготуватись');
+      await open(t, journal: profile.store, size: size);
+      await t.choose('tab-1');
+      await t.choose('plan-toggle-$id');
+      await t.choose('subtask-clear-confirm');
+
+      for (final done in [true, false]) {
+        await t.pumpWidget(const SizedBox.shrink());
+        profile.reopen();
+        await open(t, journal: profile.store, size: size);
+        final count = done ? 1 : 0;
+        await t.choose('tab-1');
+        expect(t.widget<Text>(_key('plan-progress')).data, '$count / 1');
+        final planToggle = _key('plan-toggle-$id');
+        expect(planToggle, findsOneWidget);
+        expect(
+          find.descendant(
+            of: planToggle,
+            matching: find.byIcon(Icons.check_rounded),
+          ),
+          done ? findsOneWidget : findsNothing,
+        );
+
+        await t.choose('tab-3');
+        const bar = 'stats-trend-2026-12-27';
+        expect(
+          find.descendant(of: _key(bar), matching: find.text('$count/1')),
+          findsOneWidget,
+        );
+        await t.choose(bar);
+        expect(find.text('Задачі · $count із 1'), findsOneWidget);
+        final toggle = 'stats-task-toggle-$id';
+        expect(
+          t.getSemantics(_key(toggle)),
+          isSemantics(hasCheckedState: true, isChecked: done),
+        );
+        if (done) await t.choose(toggle);
+      }
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
   );
 
   testWidgets(

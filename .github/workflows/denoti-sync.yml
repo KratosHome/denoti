@@ -111,6 +111,7 @@ jobs:
           test/sync_timers_test.dart test/sync_notes_test.dart
           test/sync_offline_draft_test.dart test/sync_offline_notes_test.dart
           test/sync_offline_plan_test.dart test/sync_offline_timeline_test.dart
+          test/sync_plan_restart_test.dart test/sync_health_restart_test.dart
           test/note_delivery_resume_test.dart test/sync_note_time_test.dart
           test/sync_note_folders_test.dart test/sync_note_sort_test.dart test/sync_note_folder_colors_test.dart
           test/sync_app_rules_test.dart test/app_rule_editor_test.dart

@@ -159,9 +159,9 @@ class _JournalPeer {
   }
 }
 
-Future<void> until(bool Function() ready) async {
+Future<void> until(FutureOr<bool> Function() ready) async {
   for (var i = 0; i < 300; ++i) {
-    if (ready()) return;
+    if (await ready()) return;
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
   fail('Timed out waiting for local relay');
@@ -204,6 +204,7 @@ Future<List<String>> _serverQueue(
   _JournalPeer peer, {
   bool expireFirst = false,
   String? expireSession,
+  bool? acknowledged,
 }) async {
   final uri = peer.auth.origin.replace(
     pathSegments: ['test', 'queue', peer.trust.profileId, ?expireSession],
@@ -214,9 +215,13 @@ Future<List<String>> _serverQueue(
     if (expireFirst) request.contentLength = 0;
     final response = await request.close();
     expect(response.statusCode, HttpStatus.ok);
-    return List<String>.from(
-      jsonDecode(await response.transform(utf8.decoder).join()) as List,
-    );
+    final rows =
+        jsonDecode(await response.transform(utf8.decoder).join()) as List;
+    return [
+      for (final row in rows)
+        if (acknowledged == null || row['acknowledged'] == acknowledged)
+          row['operation_id'] as String,
+    ];
   } finally {
     http.close(force: true);
   }
@@ -1563,5 +1568,80 @@ void main() {
     },
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,
     timeout: const Timeout(Duration(seconds: 90)),
+  );
+  test(
+    'Both journals restart after SQLite commit before ACK and settle once in each direction',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final (phone, desktop) = await pairedJournals(
+          credentials!,
+          originKey: 'replayOrigin',
+        );
+        try {
+          await phone.channel.enable();
+          await desktop.channel.enable();
+          for (final (sender, receiver) in [
+            (phone, desktop),
+            (desktop, phone),
+          ]) {
+            final day = DateTime(2027, 1, sender == phone ? 2 : 3);
+            await until(
+              () => [sender, receiver].every(
+                (peer) =>
+                    peer.channel.delivery.value == DeliveryState.online &&
+                    peer.drained,
+              ),
+            );
+            // The incoming revision is published after commit, before sending ACK.
+            receiver.sync.incomingRevision.addListener(receiver.channel.pause);
+            final id = sender.store.addPlan(
+              PlanDraft(title: 'Walk', start: day, minutes: 600),
+            );
+            await until(
+              () =>
+                  receiver.channel.status.value.paused &&
+                  sender.sync.queuedCount == 1,
+            );
+            final receivedId = receiver.store.plansBetween(day, day).single.id;
+            expect(sender.sync.pendingFor(receiver.trust.deviceId), 1);
+            await sender.close();
+            await receiver.close();
+            final op = (await _serverQueue(sender, acknowledged: false)).single;
+
+            await receiver.reopen();
+            expect(receiver.store.plansBetween(day, day).single.id, receivedId);
+            await until(
+              () async => (await _serverQueue(
+                receiver,
+                acknowledged: true,
+              )).contains(op),
+            );
+            expect(receiver.sync.incomingRevision.value, 0);
+            await sender.reopen();
+            await until(() => sender.drained && receiver.drained);
+            expect(await _serverQueue(sender), isEmpty);
+            for (final (peer, other, localId) in [
+              (sender, receiver, id),
+              (receiver, sender, receivedId),
+            ]) {
+              final task = peer.store.plansBetween(day, day).single;
+              expect(
+                (task.id, task.plan.title, task.plan.minutes),
+                (localId, 'Walk', 600),
+              );
+              expect(peer.sync.pendingFor(other.trust.deviceId), 0);
+              expect(peer.sync.needsSettlement(other.trust.deviceId), isFalse);
+              expect(peer.sync.queuedCount, 0);
+              expect(peer.sync.conflicts, isEmpty);
+            }
+          }
+        } finally {
+          await phone.close();
+          await desktop.close();
+          await phone.trust.deleteProfile();
+        }
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
   );
 }

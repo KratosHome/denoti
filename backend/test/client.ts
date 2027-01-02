@@ -23,40 +23,20 @@ function testProvider(provider: 'apple' | 'google', issuer: string): LoginProvid
   };
 }
 
-// Run the actual Dart client against a transient loopback server. Only the
-// generated test credentials reach Flutter. The pair key never leaves Dart.
-async function run() {
-  const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
-  if (!connectionString) throw new Error('Missing test database');
-  const dir = await mkdtemp(join(tmpdir(), 'denoti-relay-'));
-  const file = join(dir, 'credentials.json');
-  const pool = new Pool({ connectionString, max: 4, connectionTimeoutMillis: 5000 });
-  const google = `https://google-${randomUUID()}.invalid`;
-  const apple = `https://apple-${randomUUID()}.invalid`;
-  const app = await buildApp(new PostgresStore(pool), {
-    google: testProvider('google', google),
-    apple: testProvider('apple', apple),
+// Inspect delivery state and simulate expiry only for this test issuer.
+// Never expose ciphertext, receipts or database credentials to Flutter.
+async function queueServer(pool: Pool, issuer: string) {
+  const server = await buildApp(new PostgresStore(pool), {
+    google: testProvider('google', issuer),
   });
-  // Keep the journal scenarios separate from the many sign-in/trust checks.
-  // Each loopback API enforces the same per-IP limits as production.
-  const journalIssuer = `https://journal-${randomUUID()}.invalid`;
-  const journals = await buildApp(new PostgresStore(pool), {
-    google: testProvider('google', journalIssuer),
-  });
-  // Advance the first envelope and optionally its recipient's session past
-  // expiry in this test profile. Flutter never gets database access.
-  const expiryIssuer = `https://expiry-${randomUUID()}.invalid`;
-  const expiry = await buildApp(new PostgresStore(pool), {
-    google: testProvider('google', expiryIssuer),
-  });
-  expiry.route<{ Params: { profileId: string; deviceId?: string } }>({
+  server.route<{ Params: { profileId: string; deviceId?: string } }>({
     method: ['GET', 'POST'], url: '/test/queue/:profileId/:deviceId?',
     async handler(request) {
       const scope = `profile_id IN (
         SELECT profile_id FROM denoti.login_methods
          WHERE issuer = $1 AND subject = 'client-test' AND profile_id = $2
       )`;
-      const ids = [expiryIssuer, request.params.profileId];
+      const ids = [issuer, request.params.profileId];
       if (request.method === 'POST') {
         if (request.params.deviceId) {
           const session = await pool.query(`
@@ -78,12 +58,41 @@ async function run() {
           DELETE FROM denoti.sync_queue WHERE ${scope} AND expires_at <= statement_timestamp()
         `, ids);
       }
-      const { rows } = await pool.query<{ operation_id: string }>(`
-        SELECT operation_id FROM denoti.sync_queue WHERE ${scope} ORDER BY position
+      const { rows } = await pool.query<{ operation_id: string; acknowledged: boolean }>(`
+        SELECT operation_id, receipt IS NOT NULL AS acknowledged
+          FROM denoti.sync_queue WHERE ${scope} ORDER BY position
       `, ids);
-      return rows.map(row => row.operation_id);
+      return rows;
     },
   });
+  return server;
+}
+
+// Run the actual Dart client against a transient loopback server. Only the
+// generated test credentials reach Flutter. The pair key never leaves Dart.
+async function run() {
+  const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
+  if (!connectionString) throw new Error('Missing test database');
+  const dir = await mkdtemp(join(tmpdir(), 'denoti-relay-'));
+  const file = join(dir, 'credentials.json');
+  const pool = new Pool({ connectionString, max: 4, connectionTimeoutMillis: 5000 });
+  const google = `https://google-${randomUUID()}.invalid`;
+  const apple = `https://apple-${randomUUID()}.invalid`;
+  const app = await buildApp(new PostgresStore(pool), {
+    google: testProvider('google', google),
+    apple: testProvider('apple', apple),
+  });
+  // Keep the journal scenarios separate from the many sign-in/trust checks.
+  // Each loopback API enforces the same per-IP limits as production.
+  const journalIssuer = `https://journal-${randomUUID()}.invalid`;
+  const journals = await buildApp(new PostgresStore(pool), {
+    google: testProvider('google', journalIssuer),
+  });
+  const expiryIssuer = `https://expiry-${randomUUID()}.invalid`;
+  const replayIssuer = `https://replay-${randomUUID()}.invalid`;
+  const expiry = await queueServer(pool, expiryIssuer);
+  const replay = await queueServer(pool, replayIssuer);
+  const servers = [app, journals, expiry, replay];
   let profileId: string | undefined;
   try {
     await migrate(pool);
@@ -92,7 +101,10 @@ async function run() {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 });
     const journalOrigin = await journals.listen({ host: '127.0.0.1', port: 0 });
     const expiryOrigin = await expiry.listen({ host: '127.0.0.1', port: 0 });
-    await writeFile(file, JSON.stringify({ origin, journalOrigin, expiryOrigin, ...pair }), { mode: 0o600, flag: 'wx' });
+    const replayOrigin = await replay.listen({ host: '127.0.0.1', port: 0 });
+    await writeFile(file, JSON.stringify({ origin, journalOrigin, expiryOrigin, replayOrigin, ...pair }), {
+      mode: 0o600, flag: 'wx',
+    });
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
       !/^(DATABASE_URL$|DENOTI_|GOOGLE_|APPLE_|MICROSOFT_)/.test(name)));
     const child = spawn('flutter', ['test', '--no-pub', '--reporter', 'expanded',
@@ -106,21 +118,21 @@ async function run() {
     }
     // Only the simulated Mac opts in. Multiple deliveries in one session
     // produce a single sample. The opted-out phone must never be counted.
-    const [sample, extra] = [app, journals, expiry].flatMap(server => Object.entries(server.syncTotals()));
+    const [sample, extra] = servers.flatMap(server => Object.entries(server.syncTotals()));
     if (extra || !sample || !sample[0].endsWith('/macos/success') || sample[1] !== 1) {
       console.error('Integration test failed. Expected a single opted-in sync result.');
       process.exitCode = 1;
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
-    await Promise.all([app.close(), journals.close(), expiry.close()]);
+    await Promise.all(servers.map(server => server.close()));
     try {
       if (profileId) await pool.query(`
         DELETE FROM denoti.profiles WHERE id = $1 OR id IN (
           SELECT profile_id FROM denoti.login_methods
-           WHERE issuer IN ($2, $3, $4, $5) AND subject = 'client-test'
+           WHERE issuer IN ($2, $3, $4, $5, $6) AND subject = 'client-test'
         )
-      `, [profileId, google, apple, journalIssuer, expiryIssuer]);
+      `, [profileId, google, apple, journalIssuer, expiryIssuer, replayIssuer]);
     } finally {
       await pool.end();
     }

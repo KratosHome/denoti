@@ -22,12 +22,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 class _Client extends AuthClient {
-  _Client() : super(origin: Uri.https('example.invalid'));
+  _Client({super.platform = 'linux'})
+    : super(origin: Uri.https('example.invalid'));
   final methods = <String>{};
   var browserCount = 0, confirms = 0, signOuts = 0;
-  bool android = false, cancel = false, conflict = false, offline = false;
+  bool cancel = false, conflict = false, offline = false;
   static const browserCode = 'ABC123456789';
-  bool automatic = false;
   AuthFailure? finishFailure;
   SyncFailure? profileFailure;
   Completer<void>? signOutResponse;
@@ -59,8 +59,11 @@ class _Client extends AuthClient {
       flowId: 'flow',
       verifier: 'verifier',
       token: token,
-      appState: automatic && provider == 'google' ? state : null,
-      url: android && provider == 'google'
+      appState:
+          provider == 'google' && const {'ios', 'macos'}.contains(platform)
+          ? state
+          : null,
+      url: platform == 'android' && provider == 'google'
           ? null
           : Uri.https('example.invalid', provider),
     );
@@ -356,7 +359,7 @@ extension on WidgetTester {
   openOfflineStatus(JournalStore store) async {
     debugAppleServicesOverride = false;
     addTearDown(() => debugAppleServicesOverride = null);
-    final client = _Client()..android = true;
+    final client = _Client(platform: 'android');
     final trust = _OfflineSession(client, _Vault());
     final s = await open(client, trust: trust, store: store);
     await choose(_key('google'));
@@ -383,7 +386,7 @@ void main() {
   testWidgets('Google returns through the system sheet without a manual code', (
     t,
   ) async {
-    final client = _Client()..automatic = true;
+    final client = _Client(platform: 'macos');
     final s = await t.open(client);
     final messenger = t.binding.defaultBinaryMessenger;
     final calls = <String>[];
@@ -525,10 +528,10 @@ void main() {
 
     Future<Strings> start(
       WidgetTester t, {
-      bool automatic = false,
+      String platform = 'linux',
       Directory? directory,
     }) {
-      client = _Client()..automatic = automatic;
+      client = _Client(platform: platform);
       api = _RestartApi();
       vault = _Vault();
       store = directory == null
@@ -555,7 +558,7 @@ void main() {
         final messenger = t.binding.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
         addTearDown(() => messenger.setMockMethodCallHandler(web, null));
-        await start(t, automatic: true);
+        await start(t, platform: 'ios');
         store.setSyncCategories(
           SyncCategory.values.toSet()..remove(SyncCategory.day),
         );
@@ -583,7 +586,7 @@ void main() {
         return _Client.appCode;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(web, null));
-      final s = await start(t, automatic: true);
+      final s = await start(t, platform: 'ios');
       await t.choose(_key('google'));
       expect(find.text(s.authConnected), findsOneWidget);
 
@@ -883,7 +886,7 @@ void main() {
     testWidgets(
       'Google joins an existing account without a code or a second action',
       (t) async {
-        final s = await start(t, automatic: true);
+        final s = await start(t, platform: 'ios');
         api.peerPresent = true;
         final messenger = t.binding.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
@@ -1253,7 +1256,7 @@ void main() {
     testWidgets(
       'Leaving settings during registration still starts account sync',
       (t) async {
-        await start(t, automatic: true);
+        await start(t, platform: 'ios');
         api.peerPresent = true;
         final gate = api.registrationGate = Completer<void>();
         final messenger = t.binding.defaultBinaryMessenger;
@@ -1319,7 +1322,7 @@ void main() {
   testWidgets('Google only shows safe categories for the failing step', (
     t,
   ) async {
-    final client = _Client()..automatic = true;
+    final client = _Client(platform: 'macos');
     final s = await t.open(client);
     final messenger = t.binding.defaultBinaryMessenger;
     String? failure;
@@ -1361,7 +1364,7 @@ void main() {
   testWidgets('Automatic Google linking still needs explicit confirmation', (
     t,
   ) async {
-    final client = _Client()..automatic = true;
+    final client = _Client(platform: 'macos');
     final s = await t.open(client);
     final messenger = t.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
@@ -1378,7 +1381,7 @@ void main() {
   testWidgets('Leaving the account screen cancels only the pending sheet', (
     t,
   ) async {
-    final client = _Client()..automatic = true;
+    final client = _Client(platform: 'macos');
     await t.open(client);
     final messenger = t.binding.defaultBinaryMessenger;
     final reply = Completer<String>();
@@ -2020,7 +2023,7 @@ void main() {
   testWidgets('Signing out cancels a pending vault retry', (t) async {
     final store = JournalStore.memory();
     addTearDown(store.close);
-    final client = _Client()..android = true;
+    final client = _Client(platform: 'android');
     final vault = _Vault();
     final trust = _OfflineSession(client, vault);
     final sync = store.openSync(
@@ -2263,9 +2266,7 @@ void main() {
   testWidgets(
     'Android opens the native picker, cancel leaves local mode intact',
     (t) async {
-      final client = _Client()
-        ..android = true
-        ..cancel = true;
+      final client = _Client(platform: 'android')..cancel = true;
       final s = await t.open(client);
       await t.choose(_key('google'));
       expect(find.text(s.authLocal), findsOneWidget);

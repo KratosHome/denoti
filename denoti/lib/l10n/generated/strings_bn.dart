@@ -2332,6 +2332,28 @@ class StringsBn extends Strings {
   String get holidayWorldSmileDay => 'বিশ্ব হাসি দিবস';
 
   @override
+  String get holidayWorldAnimalDay => 'বিশ্ব প্রাণী দিবস';
+
+  @override
+  String get holidayWorldKindnessDay => 'বিশ্ব দয়া দিবস';
+
+  @override
+  String get holidayInternationalMensDay => 'আন্তর্জাতিক পুরুষ দিবস';
+
+  @override
+  String get holidayBirthday => 'জন্মদিন';
+
+  @override
+  String get holidayBirthdaySet => 'তারিখ বেছে নিন';
+
+  @override
+  String get holidayBirthdayHint =>
+      'শুধু দিন ও মাস সংরক্ষণ করা হয়। থিমটি শুধু আপনার জন্মদিনে এই ডিভাইসে দেখা যাবে।';
+
+  @override
+  String get holidayBirthdayRemove => 'তারিখ মুছুন';
+
+  @override
   String get language => 'ভাষা';
 
   @override

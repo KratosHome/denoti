@@ -2245,6 +2245,27 @@ class StringsJa extends Strings {
   String get holidayWorldSmileDay => '世界スマイルデー';
 
   @override
+  String get holidayWorldAnimalDay => '世界動物の日';
+
+  @override
+  String get holidayWorldKindnessDay => '世界親切デー';
+
+  @override
+  String get holidayInternationalMensDay => '国際男性デー';
+
+  @override
+  String get holidayBirthday => '誕生日';
+
+  @override
+  String get holidayBirthdaySet => '日付を設定';
+
+  @override
+  String get holidayBirthdayHint => '月と日のみを保存します。この端末では誕生日当日だけテーマが表示されます。';
+
+  @override
+  String get holidayBirthdayRemove => '日付を削除';
+
+  @override
   String get language => '言語';
 
   @override

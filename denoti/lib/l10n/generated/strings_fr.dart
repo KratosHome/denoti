@@ -2356,6 +2356,28 @@ class StringsFr extends Strings {
   String get holidayWorldSmileDay => 'Journée mondiale du sourire';
 
   @override
+  String get holidayWorldAnimalDay => 'Journée mondiale des animaux';
+
+  @override
+  String get holidayWorldKindnessDay => 'Journée mondiale de la gentillesse';
+
+  @override
+  String get holidayInternationalMensDay => 'Journée internationale des hommes';
+
+  @override
+  String get holidayBirthday => 'Anniversaire';
+
+  @override
+  String get holidayBirthdaySet => 'Choisir la date';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Seuls le jour et le mois sont enregistrés. Le thème s’affiche sur cet appareil uniquement le jour de votre anniversaire.';
+
+  @override
+  String get holidayBirthdayRemove => 'Supprimer la date';
+
+  @override
   String get language => 'Langue';
 
   @override

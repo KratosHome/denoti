@@ -471,6 +471,9 @@ class _DenotiState extends State<Denoti> {
     final holidays = HolidayThemes(
       enabled: _holidaysEnabled ?? widget.holidays.enabled,
       region: _hasRegion ? _region : widget.holidays.region,
+      birthday: store == null
+          ? widget.holidays.birthday
+          : store.holidayBirthday,
       palettes: widget.holidays.palettes,
     );
     return HolidayThemeBuilder(
@@ -478,6 +481,7 @@ class _DenotiState extends State<Denoti> {
       language: _language,
       onEnabledChanged: store?.setHolidayThemesEnabled ?? (_) {},
       onRegionChanged: store?.setHolidayCalendarRegion ?? (_) {},
+      onBirthdayChanged: store?.setHolidayBirthday ?? (_) {},
       builder: (schedule, preview, home) {
         final palette =
             widget.activePalette ??

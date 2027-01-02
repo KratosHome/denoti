@@ -2330,6 +2330,28 @@ class StringsTr extends Strings {
   String get holidayWorldSmileDay => 'Dünya Gülümseme Günü';
 
   @override
+  String get holidayWorldAnimalDay => 'Dünya Hayvanları Koruma Günü';
+
+  @override
+  String get holidayWorldKindnessDay => 'Dünya İyilik Günü';
+
+  @override
+  String get holidayInternationalMensDay => 'Dünya Erkekler Günü';
+
+  @override
+  String get holidayBirthday => 'Doğum günü';
+
+  @override
+  String get holidayBirthdaySet => 'Tarih belirle';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Yalnızca gün ve ay kaydedilir. Tema bu cihazda sadece doğum gününüzde görünür.';
+
+  @override
+  String get holidayBirthdayRemove => 'Tarihi kaldır';
+
+  @override
   String get language => 'Dil';
 
   @override

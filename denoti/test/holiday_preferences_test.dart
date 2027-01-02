@@ -14,6 +14,96 @@ Directory _directory() {
 }
 
 void main() {
+  test('A birthday stays on this device across restarts and theme changes', () {
+    final dir = _directory();
+    final store = JournalStore.open(dir);
+    const leapDay = (month: 2, day: 29);
+    expect(store.holidayBirthday, isNull);
+    store.setHolidayBirthday(null);
+    expect(store.preferencesRevision.value, 0);
+    store
+      ..setHolidayBirthday(leapDay)
+      ..setHolidayBirthday(leapDay);
+    expect(store.preferencesRevision.value, 1);
+    store.setLocalThemeEnabled(true);
+    expect(store.holidayBirthday, leapDay);
+    store.close();
+
+    final other = _directory();
+    File('${dir.path}/denoti.sqlite').copySync('${other.path}/denoti.sqlite');
+    final copy = JournalStore.open(other);
+    addTearDown(copy.close);
+    expect(copy.holidayBirthday, isNull);
+
+    final reopened = JournalStore.open(dir);
+    expect(reopened.holidayBirthday, leapDay);
+    reopened
+      ..setHolidayBirthday((month: 12, day: 31))
+      ..setLocalThemeEnabled(false);
+    expect(reopened.holidayBirthday, (month: 12, day: 31));
+    final revision = reopened.preferencesRevision.value;
+    reopened
+      ..setHolidayBirthday(null)
+      ..setHolidayBirthday(null);
+    expect(reopened.holidayBirthday, isNull);
+    expect(reopened.preferencesRevision.value, revision + 1);
+    reopened.close();
+    final cleared = JournalStore.open(dir);
+    addTearDown(cleared.close);
+    expect(cleared.holidayBirthday, isNull);
+  });
+
+  test('Invalid birthdays never replace the stored month and day', () {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    const current = (month: 1, day: 1);
+    store.setHolidayBirthday(current);
+    for (final invalid in const [
+      (month: 0, day: 1),
+      (month: 13, day: 1),
+      (month: 1, day: 0),
+      (month: 1, day: 32),
+      (month: 2, day: 30),
+      (month: 4, day: 31),
+    ]) {
+      expect(() => store.setHolidayBirthday(invalid), throwsArgumentError);
+    }
+    expect(store.holidayBirthday, current);
+    expect(store.preferencesRevision.value, 1);
+  });
+
+  test('A failed birthday write preserves the previous date and revision', () {
+    final dir = _directory();
+    const current = (month: 3, day: 18);
+    final store = JournalStore.open(dir)..setHolidayBirthday(current);
+    Directory('${dir.path}/holiday-birthday-v1.pending').createSync();
+    expect(
+      () => store.setHolidayBirthday((month: 5, day: 4)),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(store.holidayBirthday, current);
+    expect(store.preferencesRevision.value, 1);
+    store.close();
+    final reopened = JournalStore.open(dir);
+    addTearDown(reopened.close);
+    expect(reopened.holidayBirthday, current);
+  });
+
+  test('A birthday never seeds or queues shared holiday settings', () async {
+    final phone = JournalTestClient(SyncChange.uuid(), SyncChange.uuid())
+      ..preferences = true
+      ..holidayPreferences = true;
+    phone.store.setHolidayBirthday((month: 2, day: 29));
+    await phone.sync.enable();
+    expect(phone.records, isEmpty);
+    phone.store.setHolidayBirthday((month: 7, day: 12));
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+    phone.store.setHolidayBirthday(null);
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+  });
+
   test('Reading the picker leaves existing v16 choices and schema intact', () {
     final dir = _directory();
     JournalStore.open(dir)

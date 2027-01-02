@@ -2355,6 +2355,28 @@ class StringsNl extends Strings {
   String get holidayWorldSmileDay => 'Wereldglimlachdag';
 
   @override
+  String get holidayWorldAnimalDay => 'Werelddierendag';
+
+  @override
+  String get holidayWorldKindnessDay => 'Werelddag van de Vriendelijkheid';
+
+  @override
+  String get holidayInternationalMensDay => 'Internationale Mannendag';
+
+  @override
+  String get holidayBirthday => 'Verjaardag';
+
+  @override
+  String get holidayBirthdaySet => 'Datum instellen';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Alleen de dag en de maand worden bewaard. Het thema verschijnt op dit apparaat alleen op je verjaardag.';
+
+  @override
+  String get holidayBirthdayRemove => 'Datum verwijderen';
+
+  @override
   String get language => 'Taal';
 
   @override

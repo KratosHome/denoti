@@ -333,6 +333,9 @@ void main() {
     Holiday.internationalCoffeeDay,
     Holiday.worldSmileDay,
     Holiday.internationalMusicDay,
+    Holiday.worldAnimalDay,
+    Holiday.worldKindnessDay,
+    Holiday.internationalMensDay,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -348,6 +351,9 @@ void main() {
         const coffee = Holiday.internationalCoffeeDay;
         const smile = Holiday.worldSmileDay;
         const music = Holiday.internationalMusicDay;
+        const animals = Holiday.worldAnimalDay;
+        const kindness = Holiday.worldKindnessDay;
+        const men = Holiday.internationalMensDay;
         final (before, firstDay, lastDay, after) = switch (holiday) {
           Holiday.womensDay || Holiday.nyepi => (null, 1, 12, patrick),
           patrick => (Holiday.womensDay, 13, 24, fools),
@@ -366,11 +372,17 @@ void main() {
           tourism => (null, 20, 28, coffee),
           coffee => (tourism, 29, 30, smile),
           smile => (coffee, 1, 1, music),
-          music => (smile, 2, 8, null),
-          Holiday.germanUnity => (smile, 2, 10, null),
-          Holiday.durgaPuja => (music, 4, 14, null),
-          Holiday.hangulDay => (music, 5, 16, null),
-          Holiday.spainNationalDay => (music, 7, 19, null),
+          music => (smile, 2, 2, animals),
+          animals => (music, 3, 11, null),
+          Holiday.germanUnity => (smile, 2, 3, animals),
+          Holiday.durgaPuja => (animals, 6, 14, null),
+          Holiday.hangulDay => (animals, 7, 16, null),
+          Holiday.spainNationalDay => (animals, 8, 19, null),
+          Holiday.halloween => (null, 24, day + 6, kindness),
+          kindness => (Holiday.halloween, 7, 15, men),
+          men => (kindness, 16, 26, null),
+          Holiday.thanksgiving => (men, 22, day + 7, null),
+          Holiday.uaeUnion => (men, day - 6, 9, null),
           _ => (null, day - 7, day + 7, null),
         };
         final (phone, mac) = await _syncedJournals();
@@ -410,6 +422,52 @@ void main() {
       },
     );
   }
+
+  testWidgets('Birthday uses one local day and never enters sync', (t) async {
+    final (phone, mac) = await _syncedJournals();
+    mac.store
+      ..setThemeKey('matcha')
+      ..setHolidayCalendarRegion('UA')
+      ..setHolidayThemesEnabled(true);
+    await mac.send(phone);
+    JournalClock.debugNow = DateTime(2027, 6, 1);
+    await t.pumpWidget(Denoti(store: phone.store));
+    await t.pumpAndSettle();
+    expect(_scope(t).activePalette, AppTheme.matcha);
+
+    final birthday = holidayPalettes[Holiday.birthday]!;
+    phone.store.setHolidayBirthday((month: 6, day: 1));
+    await t.pumpAndSettle();
+    expect(_scope(t).activePalette, same(birthday));
+    expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 6, 2));
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+    expect(mac.store.holidayBirthday, isNull);
+
+    await _changeClock(t, DateTime(2027, 5, 31, 23, 59));
+    expect(_scope(t).activePalette, AppTheme.matcha);
+    expect(_scope(t).holidaySchedule?.next, Holiday.birthday);
+    await _changeClock(t, DateTime(2027, 6, 1, 23, 59));
+    expect(_scope(t).activePalette, same(birthday));
+    await _changeClock(t, DateTime(2027, 6, 2));
+    expect(_scope(t).activePalette, AppTheme.matcha);
+
+    phone.store.setHolidayBirthday((month: 2, day: 29));
+    await t.pumpAndSettle();
+    await _changeClock(t, DateTime(2027, 2, 28));
+    expect(_scope(t).activePalette, same(birthday));
+    await _changeClock(t, DateTime(2028, 2, 28));
+    expect(_scope(t).activePalette, AppTheme.matcha);
+    await _changeClock(t, DateTime(2028, 2, 29));
+    expect(_scope(t).activePalette, same(birthday));
+    phone.store.setHolidayBirthday(null);
+    await t.pumpAndSettle();
+    expect(_scope(t).activePalette, AppTheme.matcha);
+    expect(phone.store.themeKey, 'matcha');
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
 
   for (final (region, previous, next, transition, end) in [
     (
@@ -501,7 +559,7 @@ void main() {
       Holiday.halloween,
       Holiday.polandIndependence,
       DateTime(2027, 11, 6),
-      DateTime(2027, 11, 19),
+      DateTime(2027, 11, 27),
     ),
     (
       'UA',
@@ -529,7 +587,7 @@ void main() {
       Holiday.halloween,
       Holiday.dayOfTheDead,
       DateTime(2027, 11, 1),
-      DateTime(2027, 11, 10),
+      DateTime(2027, 11, 27),
     ),
     (
       'CN',
@@ -550,42 +608,49 @@ void main() {
       Holiday.vietnamIndependence,
       Holiday.tetTrungThu,
       DateTime(2027, 9, 9),
-      DateTime(2027, 10, 9),
+      DateTime(2027, 10, 12),
     ),
     (
       'VN',
       Holiday.tetTrungThu,
       Holiday.worldTourismDay,
       DateTime(2027, 9, 21),
-      DateTime(2027, 10, 9),
+      DateTime(2027, 10, 12),
     ),
     (
       'UA',
       Holiday.internationalCoffeeDay,
       Holiday.internationalMusicDay,
       DateTime(2026, 10, 1),
-      DateTime(2026, 10, 10),
+      DateTime(2026, 10, 12),
     ),
     (
       'UA',
       Holiday.internationalMusicDay,
       Holiday.worldSmileDay,
       DateTime(2026, 10, 2),
-      DateTime(2026, 10, 10),
+      DateTime(2026, 10, 12),
     ),
     (
       'DE',
       Holiday.internationalMusicDay,
       Holiday.germanUnity,
       DateTime(2025, 10, 2),
-      DateTime(2025, 10, 11),
+      DateTime(2025, 10, 12),
+    ),
+    (
+      'TH',
+      Holiday.loyKrathong,
+      Holiday.internationalMensDay,
+      DateTime(2027, 11, 16),
+      DateTime(2027, 11, 27),
     ),
     (
       'TH',
       Holiday.halloween,
       Holiday.loyKrathong,
       DateTime(2027, 11, 7),
-      DateTime(2027, 11, 21),
+      DateTime(2027, 11, 27),
     ),
     (
       'ID',
@@ -634,7 +699,7 @@ void main() {
       Holiday.turkeyRepublic,
       Holiday.halloween,
       DateTime(2027, 10, 30),
-      DateTime(2027, 11, 8),
+      DateTime(2027, 11, 27),
     ),
   ]) {
     testWidgets(
@@ -714,7 +779,9 @@ void main() {
         (4, 9, null),
         (10, 29, Holiday.diwali),
         (10, 30, Holiday.halloween),
-        (11, 8, null),
+        (11, 7, Holiday.worldKindnessDay),
+        (11, 16, Holiday.internationalMensDay),
+        (11, 27, null),
       ]) {
         await _changeClock(t, DateTime(2027, month, day));
         expect(

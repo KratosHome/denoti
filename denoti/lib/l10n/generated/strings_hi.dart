@@ -2335,6 +2335,28 @@ class StringsHi extends Strings {
   String get holidayWorldSmileDay => 'विश्व मुस्कान दिवस';
 
   @override
+  String get holidayWorldAnimalDay => 'विश्व पशु दिवस';
+
+  @override
+  String get holidayWorldKindnessDay => 'विश्व दयालुता दिवस';
+
+  @override
+  String get holidayInternationalMensDay => 'अंतरराष्ट्रीय पुरुष दिवस';
+
+  @override
+  String get holidayBirthday => 'जन्मदिन';
+
+  @override
+  String get holidayBirthdaySet => 'तारीख चुनें';
+
+  @override
+  String get holidayBirthdayHint =>
+      'सिर्फ़ दिन और महीना सेव होते हैं। इस डिवाइस पर थीम सिर्फ़ आपके जन्मदिन पर दिखेगी।';
+
+  @override
+  String get holidayBirthdayRemove => 'तारीख हटाएँ';
+
+  @override
   String get language => 'भाषा';
 
   @override

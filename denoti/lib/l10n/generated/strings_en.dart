@@ -2333,6 +2333,28 @@ class StringsEn extends Strings {
   String get holidayWorldSmileDay => 'World Smile Day';
 
   @override
+  String get holidayWorldAnimalDay => 'World Animal Day';
+
+  @override
+  String get holidayWorldKindnessDay => 'World Kindness Day';
+
+  @override
+  String get holidayInternationalMensDay => 'International Men’s Day';
+
+  @override
+  String get holidayBirthday => 'Birthday';
+
+  @override
+  String get holidayBirthdaySet => 'Set date';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Only the month and day are saved. The theme appears on this device only on your birthday.';
+
+  @override
+  String get holidayBirthdayRemove => 'Remove date';
+
+  @override
   String get language => 'Language';
 
   @override

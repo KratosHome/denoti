@@ -1,4 +1,5 @@
 import 'holiday_catalog.dart';
+import 'preference_values.dart';
 
 /// Explicit calendar > system region > unambiguous language > international.
 /// A language alone never selects a province or a constituent country.
@@ -38,6 +39,7 @@ class HolidayCalendar {
   HolidayCalendar({
     required Set<Holiday> available,
     required String? region,
+    HolidayBirthday? birthday,
     Iterable<HolidayRule>? catalog,
   }) : _country = region?.split('-').first ?? '',
        _rules = [
@@ -46,14 +48,16 @@ class HolidayCalendar {
                (rule.region == null ||
                    rule.region == region ||
                    region?.startsWith('${rule.region}-') == true))
-             rule,
+             rule.holiday == Holiday.birthday
+                 ? HolidayRule.birthday(birthday)
+                 : rule,
        ];
 
   final String _country;
   final List<HolidayRule> _rules;
 
   /// Date of the celebration, distinct from the first day of its theme.
-  /// Keep showing this occurrence through the end of its seven-day window.
+  /// Keep showing this occurrence through the end of its display window.
   DateTime? celebration(Holiday holiday, DateTime local) {
     final today = DateTime.utc(local.year, local.month, local.day);
     DateTime? earliest;
@@ -62,7 +66,7 @@ class HolidayCalendar {
       for (var year = today.year - 1; year <= today.year + 1; year++) {
         final date = rule.start(year, _country);
         if (date == null ||
-            date.difference(today).inDays + rule.days - 1 < -_margin) {
+            date.difference(today).inDays + rule.days - 1 < -rule.margin) {
           continue;
         }
         if (earliest == null || date.isBefore(earliest)) earliest = date;
@@ -79,7 +83,7 @@ class HolidayCalendar {
         if (start == null) continue;
         final offset = start.difference(today).inDays;
         final end = offset + rule.days - 1;
-        if (end >= -_margin) events.add(_Event(rule, offset, end));
+        if (end >= -rule.margin) events.add(_Event(rule, offset, end));
       }
     }
     return events;
@@ -93,12 +97,11 @@ class HolidayCalendar {
 
     // Merge touching windows. Their winners can change within the interval
     // but the base theme cannot appear until the first uncovered civil day.
-    final events = _events(change)..sort((a, b) => a.start.compareTo(b.start));
+    final events = _events(change)..sort((a, b) => a.first.compareTo(b.first));
     var firstFree = 0;
     for (final event in events) {
-      if (event.start - _margin > firstFree) break;
-      final last = event.end + _margin;
-      if (last >= firstFree) firstFree = last + 1;
+      if (event.first > firstFree) break;
+      if (event.last >= firstFree) firstFree = event.last + 1;
     }
     return change.add(Duration(days: firstFree));
   }
@@ -113,13 +116,12 @@ class HolidayCalendar {
     if (current == null) {
       // Jump straight to the first upcoming window.
       for (final event in events) {
-        final first = event.start - _margin;
-        if (change == null || first < change) change = first;
+        if (change == null || event.first < change) change = event.first;
       }
       if (change != null) next = _winner(events, change)?.rule.holiday;
     } else {
       // A neighbouring event can take over before this window expires.
-      var last = current.end + _margin;
+      var last = current.last;
       for (var day = 1; day <= last + 1; day++) {
         final winner = _winner(events, day);
         if (winner == null || winner.rule.holiday != current.rule.holiday) {
@@ -128,7 +130,7 @@ class HolidayCalendar {
           break;
         }
         // Consecutive rules may share one palette.
-        if (winner.end + _margin > last) last = winner.end + _margin;
+        if (winner.last > last) last = winner.last;
       }
     }
     return (
@@ -139,12 +141,13 @@ class HolidayCalendar {
   }
 }
 
-const _margin = 7;
-
 class _Event {
   const _Event(this.rule, this.start, this.end);
   final HolidayRule rule;
   final int start, end;
+
+  int get first => start - rule.margin;
+  int get last => end + rule.margin;
 
   int distance(int day) => day < start
       ? start - day
@@ -193,7 +196,8 @@ class _Event {
 _Event? _winner(List<_Event> events, int day) {
   _Event? best;
   for (final event in events) {
-    if (event.distance(day) > _margin) continue;
+    if (day < event.first || day > event.last) continue;
+    if (event.rule.holiday == Holiday.birthday) return event;
     if (best == null || event.precedes(best, day)) best = event;
   }
   return best;

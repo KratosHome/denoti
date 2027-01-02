@@ -2329,6 +2329,28 @@ class StringsUk extends Strings {
   String get holidayWorldSmileDay => 'Всесвітній день усмішки';
 
   @override
+  String get holidayWorldAnimalDay => 'Всесвітній день тварин';
+
+  @override
+  String get holidayWorldKindnessDay => 'Всесвітній день доброти';
+
+  @override
+  String get holidayInternationalMensDay => 'Міжнародний чоловічий день';
+
+  @override
+  String get holidayBirthday => 'День народження';
+
+  @override
+  String get holidayBirthdaySet => 'Вказати дату';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Зберігаємо лише день і місяць. Тема з’явиться на цьому пристрої тільки в день народження.';
+
+  @override
+  String get holidayBirthdayRemove => 'Прибрати дату';
+
+  @override
   String get language => 'Мова';
 
   @override

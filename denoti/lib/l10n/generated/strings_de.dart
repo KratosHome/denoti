@@ -2357,6 +2357,28 @@ class StringsDe extends Strings {
   String get holidayWorldSmileDay => 'Welttag des Lächelns';
 
   @override
+  String get holidayWorldAnimalDay => 'Welttierschutztag';
+
+  @override
+  String get holidayWorldKindnessDay => 'Welttag der Freundlichkeit';
+
+  @override
+  String get holidayInternationalMensDay => 'Internationaler Männertag';
+
+  @override
+  String get holidayBirthday => 'Geburtstag';
+
+  @override
+  String get holidayBirthdaySet => 'Datum festlegen';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Nur Tag und Monat werden gespeichert. Das Design erscheint nur an deinem Geburtstag auf diesem Gerät.';
+
+  @override
+  String get holidayBirthdayRemove => 'Datum entfernen';
+
+  @override
   String get language => 'Sprache';
 
   @override

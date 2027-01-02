@@ -2345,6 +2345,28 @@ class StringsId extends Strings {
   String get holidayWorldSmileDay => 'Hari Senyum Sedunia';
 
   @override
+  String get holidayWorldAnimalDay => 'Hari Hewan Sedunia';
+
+  @override
+  String get holidayWorldKindnessDay => 'Hari Kebaikan Sedunia';
+
+  @override
+  String get holidayInternationalMensDay => 'Hari Pria Internasional';
+
+  @override
+  String get holidayBirthday => 'Ulang tahun';
+
+  @override
+  String get holidayBirthdaySet => 'Atur tanggal';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Hanya tanggal dan bulan yang disimpan. Tema muncul di perangkat ini hanya pada hari ulang tahun Anda.';
+
+  @override
+  String get holidayBirthdayRemove => 'Hapus tanggal';
+
+  @override
   String get language => 'Bahasa';
 
   @override

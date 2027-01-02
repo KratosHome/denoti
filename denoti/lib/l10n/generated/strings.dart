@@ -4414,6 +4414,48 @@ abstract class Strings {
   /// **'World Smile Day'**
   String get holidayWorldSmileDay;
 
+  /// No description provided for @holidayWorldAnimalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Animal Day'**
+  String get holidayWorldAnimalDay;
+
+  /// No description provided for @holidayWorldKindnessDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Kindness Day'**
+  String get holidayWorldKindnessDay;
+
+  /// No description provided for @holidayInternationalMensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Men’s Day'**
+  String get holidayInternationalMensDay;
+
+  /// No description provided for @holidayBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get holidayBirthday;
+
+  /// No description provided for @holidayBirthdaySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set date'**
+  String get holidayBirthdaySet;
+
+  /// No description provided for @holidayBirthdayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the month and day are saved. The theme appears on this device only on your birthday.'**
+  String get holidayBirthdayHint;
+
+  /// No description provided for @holidayBirthdayRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove date'**
+  String get holidayBirthdayRemove;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

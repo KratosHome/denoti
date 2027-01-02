@@ -2314,6 +2314,28 @@ class StringsAr extends Strings {
   String get holidayWorldSmileDay => 'اليوم العالمي للابتسامة';
 
   @override
+  String get holidayWorldAnimalDay => 'اليوم العالمي للحيوان';
+
+  @override
+  String get holidayWorldKindnessDay => 'اليوم العالمي للطف';
+
+  @override
+  String get holidayInternationalMensDay => 'اليوم العالمي للرجل';
+
+  @override
+  String get holidayBirthday => 'عيد ميلادك';
+
+  @override
+  String get holidayBirthdaySet => 'تحديد التاريخ';
+
+  @override
+  String get holidayBirthdayHint =>
+      'نحفظ اليوم والشهر فقط. يظهر المظهر على هذا الجهاز في يوم ميلادك فقط.';
+
+  @override
+  String get holidayBirthdayRemove => 'إزالة التاريخ';
+
+  @override
   String get language => 'اللغة';
 
   @override

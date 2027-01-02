@@ -205,6 +205,10 @@ void main() {
     ('ar', const Size(780, 520), Holiday.internationalCoffeeDay),
     ('uk', const Size(320, 568), Holiday.worldSmileDay),
     ('uk', const Size(940, 650), Holiday.internationalMusicDay),
+    ('uk', const Size(390, 844), Holiday.worldAnimalDay),
+    ('ar', const Size(780, 520), Holiday.worldKindnessDay),
+    ('uk', const Size(320, 568), Holiday.internationalMensDay),
+    ('uk', const Size(940, 650), Holiday.birthday),
   ]) {
     testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,
@@ -292,6 +296,12 @@ void main() {
           ..setHolidayCalendarRegion(example.region)
           ..setHolidayThemesEnabled(true)
           ..markStarted();
+        if (holiday == Holiday.birthday) {
+          store.setHolidayBirthday((
+            month: example.date.month,
+            day: example.date.day,
+          ));
+        }
         addTearDown(store.close);
         final palette = holidayPalettes[holiday]!;
         final portrait = find.image(

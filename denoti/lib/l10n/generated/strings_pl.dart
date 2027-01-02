@@ -2343,6 +2343,28 @@ class StringsPl extends Strings {
   String get holidayWorldSmileDay => 'Światowy Dzień Uśmiechu';
 
   @override
+  String get holidayWorldAnimalDay => 'Światowy Dzień Zwierząt';
+
+  @override
+  String get holidayWorldKindnessDay => 'Światowy Dzień Życzliwości';
+
+  @override
+  String get holidayInternationalMensDay => 'Międzynarodowy Dzień Mężczyzn';
+
+  @override
+  String get holidayBirthday => 'Urodziny';
+
+  @override
+  String get holidayBirthdaySet => 'Ustaw datę';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Zapisujemy tylko dzień i miesiąc. Motyw pojawi się na tym urządzeniu tylko w dniu Twoich urodzin.';
+
+  @override
+  String get holidayBirthdayRemove => 'Usuń datę';
+
+  @override
   String get language => 'Język';
 
   @override

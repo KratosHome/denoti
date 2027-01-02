@@ -447,6 +447,59 @@ class JournalStore {
   String? get holidayCalendarRegion => holidayPreferences.region;
   bool get hasHolidayCalendarRegion => holidayPreferences.hasRegion;
 
+  // This device's month and day stay outside the journal snapshot and sync.
+  File? get _holidayBirthdayFile {
+    final directory = supportDirectory;
+    return directory == null
+        ? null
+        : File('${directory.path}/holiday-birthday-v1');
+  }
+
+  HolidayBirthday? _readBirthday() {
+    final file = _holidayBirthdayFile;
+    if (file == null) return null;
+    try {
+      if (!file.existsSync() || file.lengthSync() != 2) return null;
+      final bytes = file.readAsBytesSync();
+      if (bytes.length != 2) return null;
+      final date = (month: bytes[0], day: bytes[1]);
+      return isValidHolidayBirthday(date) ? date : null;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  late HolidayBirthday? _holidayBirthday = _readBirthday();
+  HolidayBirthday? get holidayBirthday => _holidayBirthday;
+
+  void setHolidayBirthday(HolidayBirthday? birthday) {
+    if (birthday != null && !isValidHolidayBirthday(birthday)) {
+      throw ArgumentError('Invalid birthday');
+    }
+    if (birthday == _holidayBirthday) return;
+    final file = _holidayBirthdayFile;
+    if (file != null) {
+      final staging = File('${file.path}.pending');
+      if (birthday == null) {
+        if (staging.existsSync()) staging.deleteSync();
+        try {
+          file.deleteSync();
+        } on PathNotFoundException {
+          // The device setting was already removed.
+        }
+      } else {
+        try {
+          staging.writeAsBytesSync([birthday.month, birthday.day], flush: true);
+          staging.renameSync(file.path);
+        } finally {
+          if (staging.existsSync()) staging.deleteSync();
+        }
+      }
+    }
+    _holidayBirthday = birthday;
+    _preferencesRevision.value++;
+  }
+
   void setHolidayThemesEnabled(bool enabled) =>
       _setHolidayPreference(enabled: enabled);
 

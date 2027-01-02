@@ -2214,6 +2214,27 @@ class StringsZh extends Strings {
   String get holidayWorldSmileDay => '世界微笑日';
 
   @override
+  String get holidayWorldAnimalDay => '世界动物日';
+
+  @override
+  String get holidayWorldKindnessDay => '世界善意日';
+
+  @override
+  String get holidayInternationalMensDay => '国际男性节';
+
+  @override
+  String get holidayBirthday => '生日';
+
+  @override
+  String get holidayBirthdaySet => '设置日期';
+
+  @override
+  String get holidayBirthdayHint => '只保存月和日。此设备仅在你生日当天显示该主题。';
+
+  @override
+  String get holidayBirthdayRemove => '移除日期';
+
+  @override
   String get language => '语言';
 
   @override

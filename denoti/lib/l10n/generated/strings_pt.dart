@@ -2346,6 +2346,28 @@ class StringsPt extends Strings {
   String get holidayWorldSmileDay => 'Dia Mundial do Sorriso';
 
   @override
+  String get holidayWorldAnimalDay => 'Dia Mundial dos Animais';
+
+  @override
+  String get holidayWorldKindnessDay => 'Dia Mundial da Gentileza';
+
+  @override
+  String get holidayInternationalMensDay => 'Dia Internacional do Homem';
+
+  @override
+  String get holidayBirthday => 'Aniversário';
+
+  @override
+  String get holidayBirthdaySet => 'Definir data';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Só o dia e o mês ficam guardados. O tema aparece neste dispositivo apenas no dia do seu aniversário.';
+
+  @override
+  String get holidayBirthdayRemove => 'Remover data';
+
+  @override
   String get language => 'Idioma';
 
   @override

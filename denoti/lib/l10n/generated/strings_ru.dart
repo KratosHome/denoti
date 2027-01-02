@@ -2337,6 +2337,28 @@ class StringsRu extends Strings {
   String get holidayWorldSmileDay => 'Всемирный день улыбки';
 
   @override
+  String get holidayWorldAnimalDay => 'Всемирный день животных';
+
+  @override
+  String get holidayWorldKindnessDay => 'Всемирный день доброты';
+
+  @override
+  String get holidayInternationalMensDay => 'Международный мужской день';
+
+  @override
+  String get holidayBirthday => 'День рождения';
+
+  @override
+  String get holidayBirthdaySet => 'Указать дату';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Сохраняются только день и месяц. Тема появится на этом устройстве только в ваш день рождения.';
+
+  @override
+  String get holidayBirthdayRemove => 'Убрать дату';
+
+  @override
   String get language => 'Язык';
 
   @override

@@ -62,6 +62,7 @@ String _region(Strings s, String? code) =>
 HolidayCalendar _calendar(HolidayControls controls) => HolidayCalendar(
   available: controls.themes.palettes.keys.toSet(),
   region: controls.region,
+  birthday: controls.themes.birthday,
 );
 
 class _Holidays extends StatelessWidget {
@@ -82,6 +83,7 @@ class _Holidays extends StatelessWidget {
     final p = context.palette;
     final themes = controls.themes;
     final available = themes.palettes.keys;
+    final birthday = themes.birthday;
     final empty = available.isEmpty;
     final scope = ThemeScope.of(context);
     final today = JournalClock.now();
@@ -165,8 +167,20 @@ class _Holidays extends StatelessWidget {
                 ? '${s.holidayAutomatic} · $region'
                 : region,
             onTap: () => onShow(_Page.calendar),
-            calendar: true,
+            icon: Icons.calendar_month_outlined,
           ),
+          if (available.contains(Holiday.birthday))
+            _ActionRow(
+              key: const ValueKey('holiday-birthday'),
+              title: s.holidayBirthday,
+              value: birthday == null
+                  ? s.holidayBirthdaySet
+                  : date.format(
+                      DateTime.utc(2000, birthday.month, birthday.day),
+                    ),
+              icon: Icons.cake_outlined,
+              onTap: () => onShow(_Page.birthday),
+            ),
           const SizedBox(height: 8),
           if (featured != null)
             _Feature(
@@ -225,20 +239,21 @@ class _ActionRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onTap,
-    this.calendar = false,
+    this.icon,
   });
   final String title, value;
   final VoidCallback onTap;
-  final bool calendar;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = calendar ? p.muted : p.accent;
+    final compact = icon != null;
+    final color = compact ? p.muted : p.accent;
     final label = _HolidayTitle(
       title,
       style: TextStyle(
-        fontSize: calendar ? 15 : 17,
+        fontSize: compact ? 15 : 17,
         fontWeight: FontWeight.w800,
         color: p.text,
       ),
@@ -246,8 +261,8 @@ class _ActionRow extends StatelessWidget {
     final selection = Text(
       value,
       style: TextStyle(
-        fontSize: calendar ? 13 : 14,
-        fontWeight: calendar ? FontWeight.w600 : FontWeight.w800,
+        fontSize: compact ? 13 : 14,
+        fontWeight: compact ? FontWeight.w600 : FontWeight.w800,
         color: color,
       ),
     );
@@ -259,8 +274,7 @@ class _ActionRow extends StatelessWidget {
         child: Row(
           spacing: 6,
           children: [
-            if (calendar)
-              Icon(Icons.calendar_month_outlined, color: p.accent, size: 22),
+            if (icon != null) Icon(icon, color: p.accent, size: 22),
             Expanded(
               child: OverflowBar(
                 alignment: MainAxisAlignment.spaceBetween,
@@ -416,12 +430,14 @@ class _Cards extends StatelessWidget {
       final p = controls.themes.palettes[h]!;
       final date = calendar.celebration(h, today);
       final label = h.label(s);
-      final detail = date == null
-          ? _region(
-              s,
-              holidayCatalog.firstWhere((rule) => rule.holiday == h).region,
-            )
-          : format.format(date);
+      final detail = switch (date) {
+        final DateTime d => format.format(d),
+        null when h == Holiday.birthday => s.holidayPreviewAction,
+        null => _region(
+          s,
+          holidayCatalog.firstWhere((rule) => rule.holiday == h).region,
+        ),
+      };
       return Material(
         color: p.surface,
         clipBehavior: Clip.antiAlias,
@@ -500,6 +516,123 @@ class _Cards extends StatelessWidget {
 
     return _ThemeGrid(
       children: [for (final holiday in holidays) card(holiday)],
+    );
+  }
+}
+
+class _BirthdayPicker extends StatefulWidget {
+  const _BirthdayPicker({required this.value, required this.onSelect});
+
+  final HolidayBirthday? value;
+  final ValueChanged<HolidayBirthday?> onSelect;
+
+  @override
+  State<_BirthdayPicker> createState() => _BirthdayPickerState();
+}
+
+class _BirthdayPickerState extends State<_BirthdayPicker> {
+  late int? _month = widget.value?.month;
+  late int? _day = widget.value?.day;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    final art = HolidayControls.maybeOf(context)!
+        .themes
+        .palettes[Holiday.birthday]!;
+    final monthFormat = DateFormat.LLLL(s.localeName);
+    final numbers = MaterialLocalizations.of(context);
+    final days = birthdayMonthLength(_month ?? 1);
+    final dayField = DropdownButtonFormField<int>(
+      key: ValueKey('birthday-day-$days'),
+      initialValue: _day,
+      decoration: InputDecoration(
+        labelText: s.day,
+        border: const OutlineInputBorder(),
+      ),
+      isExpanded: true,
+      dropdownColor: p.surface,
+      items: [
+        for (var day = 1; day <= days; day++)
+          DropdownMenuItem(value: day, child: Text(numbers.formatDecimal(day))),
+      ],
+      onChanged: (day) => setState(() => _day = day),
+    );
+    final monthField = DropdownButtonFormField<int>(
+      key: const ValueKey('birthday-month'),
+      initialValue: _month,
+      decoration: InputDecoration(
+        labelText: s.month,
+        border: const OutlineInputBorder(),
+      ),
+      isExpanded: true,
+      dropdownColor: p.surface,
+      items: [
+        for (var month = 1; month <= 12; month++)
+          DropdownMenuItem(
+            value: month,
+            child: Text(monthFormat.format(DateTime.utc(2000, month))),
+          ),
+      ],
+      onChanged: (month) => setState(() {
+        _month = month;
+        if (month != null && (_day ?? 0) > birthdayMonthLength(month)) {
+          _day = null;
+        }
+      }),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: ColoredBox(
+            color: art.sky,
+            // The left 40% of the header is reserved for the day title.
+            child: FractionallySizedBox(
+              widthFactor: .6,
+              child: AspectRatio(
+                aspectRatio: 786 / 514,
+                child: art.headerImage(alignment: Alignment.centerRight),
+              ),
+            ),
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth <
+                310 * MediaQuery.textScalerOf(context).scale(16) / 16) {
+              return Column(spacing: 12, children: [dayField, monthField]);
+            }
+            return Row(
+              spacing: 12,
+              children: [
+                Expanded(child: dayField),
+                Expanded(flex: 2, child: monthField),
+              ],
+            );
+          },
+        ),
+        FilledButton(
+          key: const ValueKey('birthday-save'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 50)),
+          onPressed: _day == null || _month == null
+              ? null
+              : () => widget.onSelect((month: _month!, day: _day!)),
+          child: Text(s.save),
+        ),
+        if (widget.value != null)
+          TextButton(
+            key: const ValueKey('birthday-remove'),
+            onPressed: () => widget.onSelect(null),
+            child: Text(
+              s.holidayBirthdayRemove,
+              style: TextStyle(color: p.danger),
+            ),
+          ),
+      ],
     );
   }
 }

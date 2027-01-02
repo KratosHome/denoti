@@ -2248,6 +2248,27 @@ class StringsKo extends Strings {
   String get holidayWorldSmileDay => '세계 미소의 날';
 
   @override
+  String get holidayWorldAnimalDay => '세계 동물의 날';
+
+  @override
+  String get holidayWorldKindnessDay => '세계 친절의 날';
+
+  @override
+  String get holidayInternationalMensDay => '세계 남성의 날';
+
+  @override
+  String get holidayBirthday => '생일';
+
+  @override
+  String get holidayBirthdaySet => '날짜 설정';
+
+  @override
+  String get holidayBirthdayHint => '월과 일만 저장됩니다. 이 기기에서 생일 당일에만 테마가 표시됩니다.';
+
+  @override
+  String get holidayBirthdayRemove => '날짜 삭제';
+
+  @override
   String get language => '언어';
 
   @override

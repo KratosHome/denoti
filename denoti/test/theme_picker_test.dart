@@ -192,6 +192,10 @@ void main() {
         (Holiday.internationalCoffeeDay, 'Міжнародний день кави'),
         (Holiday.worldSmileDay, 'Всесвітній день усмішки'),
         (Holiday.internationalMusicDay, 'Міжнародний день музики'),
+        (Holiday.worldAnimalDay, 'Всесвітній день тварин'),
+        (Holiday.worldKindnessDay, 'Всесвітній день доброти'),
+        (Holiday.internationalMensDay, 'Міжнародний чоловічий день'),
+        (Holiday.birthday, 'День народження'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -311,6 +315,14 @@ void main() {
     (Holiday.worldSmileDay, 'uk', 'Всесвітній'),
     (Holiday.internationalMusicDay, 'en', 'International'),
     (Holiday.internationalMusicDay, 'uk', 'Міжнародний'),
+    (Holiday.worldAnimalDay, 'en', 'Animal'),
+    (Holiday.worldAnimalDay, 'uk', 'Всесвітній'),
+    (Holiday.worldKindnessDay, 'en', 'Kindness'),
+    (Holiday.worldKindnessDay, 'uk', 'Всесвітній'),
+    (Holiday.internationalMensDay, 'en', 'International'),
+    (Holiday.internationalMensDay, 'uk', 'Міжнародний'),
+    (Holiday.birthday, 'en', 'Birthday'),
+    (Holiday.birthday, 'uk', 'народження'),
   ]) {
     testWidgets(
       '${holiday.name} wraps between words on small phones in $lang',
@@ -327,6 +339,9 @@ void main() {
           ..setLanguage(lang)
           ..setHolidayCalendarRegion(region)
           ..setHolidayThemesEnabled(true);
+        if (holiday == Holiday.birthday) {
+          store.setHolidayBirthday((month: date.month, day: date.day));
+        }
         addTearDown(store.close);
         await t.pumpWidget(Denoti(store: store));
         await t.pumpAndSettle();

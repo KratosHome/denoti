@@ -2336,6 +2336,28 @@ class StringsVi extends Strings {
   String get holidayWorldSmileDay => 'Ngày Nụ cười thế giới';
 
   @override
+  String get holidayWorldAnimalDay => 'Ngày Động vật thế giới';
+
+  @override
+  String get holidayWorldKindnessDay => 'Ngày Tử tế Thế giới';
+
+  @override
+  String get holidayInternationalMensDay => 'Ngày Quốc tế Nam giới';
+
+  @override
+  String get holidayBirthday => 'Sinh nhật';
+
+  @override
+  String get holidayBirthdaySet => 'Đặt ngày';
+
+  @override
+  String get holidayBirthdayHint =>
+      'Chỉ lưu ngày và tháng. Chủ đề chỉ xuất hiện trên thiết bị này vào ngày sinh nhật của bạn.';
+
+  @override
+  String get holidayBirthdayRemove => 'Xóa ngày';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

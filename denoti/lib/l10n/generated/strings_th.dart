@@ -2316,6 +2316,28 @@ class StringsTh extends Strings {
   String get holidayWorldSmileDay => 'วันยิ้มโลก';
 
   @override
+  String get holidayWorldAnimalDay => 'วันสัตว์โลก';
+
+  @override
+  String get holidayWorldKindnessDay => 'วันแห่งความเมตตาโลก';
+
+  @override
+  String get holidayInternationalMensDay => 'วันผู้ชายสากล';
+
+  @override
+  String get holidayBirthday => 'วันเกิด';
+
+  @override
+  String get holidayBirthdaySet => 'ตั้งวันที่';
+
+  @override
+  String get holidayBirthdayHint =>
+      'บันทึกเฉพาะวันและเดือน ธีมจะแสดงบนอุปกรณ์นี้เฉพาะวันเกิดของคุณเท่านั้น';
+
+  @override
+  String get holidayBirthdayRemove => 'ลบวันที่';
+
+  @override
   String get language => 'ภาษา';
 
   @override

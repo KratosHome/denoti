@@ -21,6 +21,20 @@ const date = 1797671600000;
 Finder keyed(String id) => find.byKey(ValueKey(id));
 
 extension on WidgetTester {
+  void expectWholeWords(String text) {
+    final label = renderObject<RenderParagraph>(find.text(text));
+    for (final word in RegExp(r'\S+').allMatches(text)) {
+      final boxes = label.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      expect(
+        boxes.map((box) => box.top).toSet(),
+        hasLength(1),
+        reason: word[0],
+      );
+    }
+  }
+
   Future<void> choose(Finder item) async {
     await Scrollable.ensureVisible(element(item), alignment: .5);
     await pumpAndSettle();
@@ -97,27 +111,53 @@ void main() {
   });
 
   final automatic = keyed('backup-automatic');
-  SwitchListTile preference(WidgetTester t) =>
-      t.widget<SwitchListTile>(automatic);
+  Switch preference(WidgetTester t) => t.widget<Switch>(automatic);
 
   testWidgets(
     'Automatic backup preference survives reopening without touching the archive',
     (t) async {
       final s = await t.openStorage(size: passwordWindow);
-      for (final value in [false, true, false]) {
+      await t.choose(keyed('storage-backup'));
+      expect(preference(t).value, isFalse);
+      for (final value in [true, false]) {
+        await t.choose(automatic);
+        expect(preference(t).value, value);
+        expect(requested, value);
+        final semantics = t.getSemantics(automatic);
+        expect(semantics, isSemantics(hasTapAction: true, isToggled: value));
+        expect(semantics.label, contains(s.backupAutomatic));
+        expect(semantics.label, contains(s.backupAutomaticHint));
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
         await t.choose(keyed('storage-backup'));
         expect(preference(t).value, value);
         expect(find.text(s.backupAutomaticHint), findsOneWidget);
         expect(find.text(s.backupSuccess), findsNothing);
-        if (calls.length < 3) {
-          await t.choose(automatic);
-          expect(preference(t).value, !value);
-          expect(requested, !value);
-        }
-        await t.binding.handlePopRoute();
-        await t.pumpAndSettle();
       }
       expect(calls.map((c) => c.method), List.filled(3, 'lastModified'));
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'Automatic backup label stays readable when resizing with large text',
+    (t) async {
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in [const Size(320, 568), const Size(980, 720)]) {
+        t.view.physicalSize = size;
+        await t.pumpAndSettle();
+        await t.ensureVisible(automatic);
+        await t.pumpAndSettle();
+        t.expectWholeWords(s.backupAutomatic);
+        expect(automatic.hitTestable(), findsOneWidget);
+        final previous = preference(t).value;
+        await t.choose(find.text(s.backupAutomatic));
+        expect(preference(t).value, !previous);
+        expect(t.takeException(), isNull);
+      }
     },
     variant: passwordPlatforms,
   );
@@ -125,18 +165,20 @@ void main() {
   testWidgets('Automatic backup read failure allows retry and manual export', (
     t,
   ) async {
-    handle = (_) async => date;
+    handle = (call) async =>
+        call.method == 'lastModified' ? date : 'copy.denoti';
     readPreference = () async => throw PlatformException(code: 'unavailable');
     final s = await t.openStorage();
     await t.choose(keyed('storage-backup'));
     expect(find.text(s.backupAutomaticReadError), findsOneWidget);
     expect(automatic, findsNothing);
-    expect(find.text(s.backupExport), findsOneWidget);
+    await t.choose(find.text(s.backupExport));
+    expect(find.text(s.backupExportSuccess), findsOneWidget);
     readPreference = () async => true;
     await t.choose(find.text(s.retry));
     expect(preference(t).value, isTrue);
     expect(find.text(s.backupAutomaticReadError), findsNothing);
-    expect(calls.single.method, 'lastModified');
+    expect(calls.map((c) => c.method), ['lastModified', 'export']);
   });
 
   testWidgets(
@@ -235,13 +277,7 @@ void main() {
     for (final scale in [1.0, 2.0]) {
       t.platformDispatcher.textScaleFactorTestValue = scale;
       await t.pumpAndSettle();
-      final heading = t.renderObject<RenderParagraph>(find.text(s.backupTitle));
-      for (final word in RegExp(r'\S+').allMatches(s.backupTitle)) {
-        final boxes = heading.getBoxesForSelection(
-          TextSelection(baseOffset: word.start, extentOffset: word.end),
-        );
-        expect(boxes.map((box) => box.top).toSet(), hasLength(1));
-      }
+      t.expectWholeWords(s.backupTitle);
       expect(t.takeException(), isNull);
     }
   }, variant: passwordPlatforms);

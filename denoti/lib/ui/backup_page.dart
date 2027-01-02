@@ -457,61 +457,72 @@ class _AutomaticBackupPreferenceState
       style: _heading(context)
           .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
     );
+    if (value == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title,
+          const SizedBox(height: 8),
+          if (_pending)
+            const LinearProgressIndicator()
+          else ...[
+            _error(context, s.backupAutomaticReadError),
+            TextButton(
+              onPressed: canChange ? _update : null,
+              child: Text(s.retry),
+            ),
+          ],
+        ],
+      );
+    }
     return _Panel(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (value != null)
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile.adaptive(
-                      key: const ValueKey('backup-automatic'),
-                      title: title,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+        MergeSemantics(
+          child: InkWell(
+            onTap: canChange ? () => _update(!value) : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      title,
+                      ExcludeFocus(
+                        child: Switch.adaptive(
+                          key: const ValueKey('backup-automatic'),
+                          value: value,
+                          activeTrackColor: context.palette.accent,
+                          onChanged: canChange ? _update : null,
+                        ),
                       ),
-                      activeTrackColor: context.palette.accent,
-                      value: value,
-                      onChanged: canChange ? _update : null,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      child: Text(s.backupAutomaticHint, style: _body(context)),
-                    ),
-                  ],
-                ),
-              )
-            else
-              Padding(padding: const EdgeInsets.all(16), child: title),
-            if (_pending && value == null) const LinearProgressIndicator(),
-            if (_failed) ...[
-              Semantics(
-                liveRegion: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    value == null
-                        ? s.backupAutomaticReadError
-                        : s.backupAutomaticError,
-                    style: _body(context)
-                        .copyWith(color: context.palette.danger),
+                    ],
                   ),
-                ),
+                  Text(s.backupAutomaticHint, style: _body(context)),
+                ],
               ),
-              if (value == null)
-                TextButton(
-                  onPressed: canChange ? _update : null,
-                  child: Text(s.retry),
-                )
-              else
-                const SizedBox(height: 14),
-            ],
-          ],
+            ),
+          ),
         ),
+        if (_failed)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: _error(context, s.backupAutomaticError),
+          ),
       ],
     );
   }
+
+  Widget _error(BuildContext context, String message) => Semantics(
+    liveRegion: true,
+    child: Text(
+      message,
+      style: _body(context).copyWith(color: context.palette.danger),
+    ),
+  );
 }

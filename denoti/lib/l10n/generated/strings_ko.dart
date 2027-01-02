@@ -652,7 +652,7 @@ class StringsKo extends Strings {
 
   @override
   String get backupFolderHint =>
-      '이 기기 또는 iCloud Drive에 암호화된 사본을 하나 더 저장합니다. 새 사본이 이 폴더의 이전 사본을 대체합니다.';
+      '이 기기나 iCloud Drive에서 선택한 폴더에 이 기기의 암호화된 백업을 최근 7개까지 보관합니다.';
 
   @override
   String get backupFolderChoose => '폴더 선택…';

@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Simpan cadangan otomatis…",
   "backupAutomaticLatest": "Cadangan otomatis terbaru",
   "backupFolder": "Folder cadangan tambahan",
-  "backupFolderHint": "Simpan salinan terenkripsi kedua di perangkat ini atau di iCloud Drive. Setiap salinan baru menggantikan salinan sebelumnya di folder ini.",
+  "backupFolderHint": "Denoti menyimpan 7 cadangan terenkripsi terbaru dari perangkat ini di folder pilihanmu pada perangkat atau di iCloud Drive.",
   "backupFolderChoose": "Pilih folder…",
   "backupFolderChange": "Ganti folder…",
   "backupFolderRemove": "Berhenti memakai folder ini",

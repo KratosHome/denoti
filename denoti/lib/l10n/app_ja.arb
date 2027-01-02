@@ -204,7 +204,7 @@
   "backupAutomaticExport": "自動バックアップを保存…",
   "backupAutomaticLatest": "最新の自動バックアップ",
   "backupFolder": "追加のバックアップフォルダ",
-  "backupFolderHint": "このデバイスまたはiCloud Driveに、暗号化したコピーをもう1つ保存します。このフォルダ内の前のコピーは新しいコピーで置き換えられます。",
+  "backupFolderHint": "このデバイスまたはiCloud Driveで選んだフォルダに、このデバイスの暗号化されたバックアップを最新の7件まで保存します。",
   "backupFolderChoose": "フォルダを選択…",
   "backupFolderChange": "フォルダを変更…",
   "backupFolderRemove": "このフォルダの使用を停止",

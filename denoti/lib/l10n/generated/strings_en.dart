@@ -681,7 +681,7 @@ class StringsEn extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Save a second encrypted copy on this device or in iCloud Drive. Each new copy replaces the previous one in this folder.';
+      'Denoti keeps this device’s last 7 encrypted backups in the folder you choose, locally or in iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Choose folder…';

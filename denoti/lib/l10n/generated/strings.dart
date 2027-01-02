@@ -1357,7 +1357,7 @@ abstract class Strings {
   /// No description provided for @backupFolderHint.
   ///
   /// In en, this message translates to:
-  /// **'Save a second encrypted copy on this device or in iCloud Drive. Each new copy replaces the previous one in this folder.'**
+  /// **'Denoti keeps this device’s last 7 encrypted backups in the folder you choose, locally or in iCloud Drive.'**
   String get backupFolderHint;
 
   /// No description provided for @backupFolderChoose.

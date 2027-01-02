@@ -685,7 +685,7 @@ class StringsId extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Simpan salinan terenkripsi kedua di perangkat ini atau di iCloud Drive. Setiap salinan baru menggantikan salinan sebelumnya di folder ini.';
+      'Denoti menyimpan 7 cadangan terenkripsi terbaru dari perangkat ini di folder pilihanmu pada perangkat atau di iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Pilih folder…';

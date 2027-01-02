@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Otomatik yedeği kaydet…",
   "backupAutomaticLatest": "Son otomatik yedek",
   "backupFolder": "Ek yedekleme klasörü",
-  "backupFolderHint": "Bu aygıta veya iCloud Drive’a şifrelenmiş ikinci bir kopya kaydet. Her yeni kopya bu klasördeki önceki kopyanın yerini alır.",
+  "backupFolderHint": "Denoti, bu aygıttaki son 7 şifreli yedeği aygıtta veya iCloud Drive’da seçtiğin klasörde saklar.",
   "backupFolderChoose": "Klasör seç…",
   "backupFolderChange": "Klasörü değiştir…",
   "backupFolderRemove": "Bu klasörü kullanmayı bırak",

@@ -689,7 +689,7 @@ class StringsDe extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Speichere eine zweite verschlüsselte Kopie auf diesem Gerät oder in iCloud Drive. Jede neue Kopie ersetzt die vorherige in diesem Ordner.';
+      'Denoti behält die letzten 7 verschlüsselten Backups dieses Geräts im gewählten Ordner auf dem Gerät oder in iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Ordner auswählen…';

@@ -680,7 +680,7 @@ class StringsHi extends Strings {
 
   @override
   String get backupFolderHint =>
-      'इस डिवाइस पर या iCloud Drive में दूसरी एन्क्रिप्टेड कॉपी सेव करें। हर नई कॉपी इस फ़ोल्डर में पिछली कॉपी की जगह लेगी।';
+      'Denoti इस डिवाइस के पिछले 7 एन्क्रिप्टेड बैकअप आपके चुने हुए फ़ोल्डर में रखता है। फ़ोल्डर इस डिवाइस पर या iCloud Drive में हो सकता है।';
 
   @override
   String get backupFolderChoose => 'फ़ोल्डर चुनें…';

@@ -677,7 +677,7 @@ class StringsTh extends Strings {
 
   @override
   String get backupFolderHint =>
-      'เก็บสำเนาที่เข้ารหัสอีกชุดไว้ในอุปกรณ์นี้หรือ iCloud Drive สำเนาใหม่จะแทนที่สำเนาเดิมในโฟลเดอร์นี้';
+      'Denoti จะเก็บข้อมูลสำรองที่เข้ารหัส 7 ชุดล่าสุดจากอุปกรณ์นี้ไว้ในโฟลเดอร์ที่เลือกบนอุปกรณ์หรือใน iCloud Drive';
 
   @override
   String get backupFolderChoose => 'เลือกโฟลเดอร์…';

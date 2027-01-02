@@ -404,12 +404,42 @@ struct DenotiBackupExport {
 }
 
 /// Local permission for a directory selected in the system picker.
-/// Each selection owns one file, even when several devices share a folder.
+/// Each selection owns an independent history, even in a shared folder.
 struct DenotiBackupDestination: Codable, Sendable {
   let id: UUID
   private(set) var name: String
   private var bookmark: Data
-  private var fingerprint: Data?
+  private var fingerprint: Data?  // Single-file selections saved by 29.5.4.
+  private var history: History?
+
+  // Stable names let us replace the oldest file atomically, without scanning
+  // the user's folder or relying on timestamps changed by a cloud provider.
+  private struct History: Codable, Sendable {
+    private static let limit = 7
+    private var fingerprints: [Data]
+    private var next: Int
+
+    init(legacy: Data?) {
+      fingerprints = legacy.map { [$0] } ?? []
+      next = fingerprints.count
+    }
+
+    mutating func reserve(_ digest: Data) throws -> (index: Int, previous: Data?) {
+      guard fingerprints.count <= Self.limit, (0..<Self.limit).contains(next),
+            fingerprints.count == Self.limit || next == fingerprints.count
+      else { throw DenotiBackupError.unavailable }
+      if let index = fingerprints.firstIndex(of: digest) { return (index, digest) }
+      let index = next
+      next = (index + 1) % Self.limit
+      if index == fingerprints.count {
+        fingerprints.append(digest)
+        return (index, nil)
+      }
+      let previous = fingerprints[index]
+      fingerprints[index] = digest
+      return (index, previous)
+    }
+  }
 
   #if os(macOS) && !DENOTI_TEST_LOCAL_BOOKMARKS
   private static let creation: URL.BookmarkCreationOptions = .withSecurityScope
@@ -447,63 +477,81 @@ struct DenotiBackupDestination: Codable, Sendable {
   }
 
   mutating func save(_ file: DenotiBackupExport, canCommit: () -> Bool) throws {
+    let digest = Data(SHA256.hash(data: file.data))
+    var updated = history ?? History(legacy: fingerprint)
+    let slot = try updated.reserve(digest)
+    let suffix = slot.index == 0 ? "" : "-\(slot.index + 1)"
+    let target = "Denoti-Automatic-\(id.uuidString)\(suffix).denoti"
     var stale = false
     let folder = try URL(resolvingBookmarkData: bookmark, options: Self.resolution,
                          relativeTo: nil, bookmarkDataIsStale: &stale)
     try Self.access(folder) {
       name = try Self.displayName(folder)
       if stale { bookmark = try folder.bookmarkData(options: Self.creation) }
-      let target = "Denoti-Automatic-\(id.uuidString).denoti"
-      let previous = fingerprint
+      func write(to url: URL) throws {
+        try Self.publish(file, in: url, name: target, digest: digest,
+                         previous: slot.previous, canCommit: canCommit)
+      }
       #if os(macOS) && DENOTI_TEST_LOCAL_BOOKMARKS
-      fingerprint = try Self.publish(file, in: folder, name: target, previous: previous, canCommit: canCommit)
+      try write(to: folder)
       #else
       var error: NSError?
-      var result: Result<Data, Error>?
+      var result: Result<Void, Error>?
       // Coordinate the directory because publishing uses a temporary sibling.
       NSFileCoordinator().coordinate(writingItemAt: folder, options: .forMerging, error: &error) { url in
-        result = Result {
-          try Self.publish(file, in: url, name: target, previous: previous, canCommit: canCommit)
-        }
+        result = Result { try write(to: url) }
       }
       guard error == nil, let result else { throw DenotiBackupError.unavailable }
-      fingerprint = try result.get()
+      try result.get()
       #endif
     }
+    history = updated
+    fingerprint = nil
   }
 
   private static func publish(_ file: DenotiBackupExport, in folder: URL, name: String,
-                              previous: Data?, canCommit: () -> Bool) throws -> Data {
+                              digest: Data, previous: Data?, canCommit: () -> Bool) throws {
     guard canCommit(), folder.isFileURL,
           folder.resolvingSymlinksInPath() != file.folder.resolvingSymlinksInPath()
     else { throw DenotiBackupError.unavailable }
     let target = folder.appendingPathComponent(name, isDirectory: false)
-    let staged = folder.appendingPathComponent(".Denoti-\(UUID().uuidString).pending")
-    try file.data.write(to: staged, options: .withoutOverwriting)
-    defer { _ = unlink(staged.path) }
-    let digest = Data(SHA256.hash(data: file.data))
     func checkedDigest(_ url: URL) throws -> Data {
       let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
       return try Data(SHA256.hash(data: DenotiBackup.readEncrypted(fd).bytes))
     }
-    guard try checkedDigest(staged) == digest else { throw DenotiBackupError.invalidBackup }
 
-    // A user or another file provider may have replaced the previous file.
+    // Retrying after a successful rename needs no additional space.
     var info = stat()
-    if lstat(target.path, &info) == 0 {
+    let replacing = lstat(target.path, &info) == 0
+    if replacing {
       guard info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1 else {
         throw DenotiBackupError.unavailable
       }
       let existing = try checkedDigest(target)
-      if existing == digest { return digest }
-      guard existing == previous, canCommit(), rename(staged.path, target.path) == 0
+      if existing == digest { return }
+      guard existing == previous else { throw DenotiBackupError.unavailable }
+    } else if errno != ENOENT {
+      throw DenotiBackupError.unavailable
+    }
+
+    let staged = folder.appendingPathComponent(".Denoti-\(UUID().uuidString).pending")
+    try file.data.write(to: staged, options: .withoutOverwriting)
+    defer { _ = unlink(staged.path) }
+    guard try checkedDigest(staged) == digest else { throw DenotiBackupError.invalidBackup }
+    guard canCommit() else { throw DenotiBackupError.unavailable }
+    if replacing {
+      // The provider may have changed the destination while we were staging.
+      var current = stat()
+      guard lstat(target.path, &current) == 0, current.st_nlink == 1,
+            current.st_dev == info.st_dev, current.st_ino == info.st_ino,
+            current.st_ctimespec.tv_sec == info.st_ctimespec.tv_sec,
+            current.st_ctimespec.tv_nsec == info.st_ctimespec.tv_nsec,
+            rename(staged.path, target.path) == 0
       else { throw DenotiBackupError.unavailable }
     } else {
-      guard errno == ENOENT, canCommit(),
-            renamex_np(staged.path, target.path, UInt32(RENAME_EXCL)) == 0
+      guard renamex_np(staged.path, target.path, UInt32(RENAME_EXCL)) == 0
       else { throw DenotiBackupError.unavailable }
     }
-    return digest
   }
 }
 

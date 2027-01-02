@@ -204,7 +204,7 @@
   "backupAutomaticExport": "保存自动备份…",
   "backupAutomaticLatest": "最新自动备份",
   "backupFolder": "额外备份文件夹",
-  "backupFolderHint": "在此设备或 iCloud 云盘中另存一份加密副本。新副本会替换此文件夹中的上一份副本。",
+  "backupFolderHint": "Denoti 会在你选择的本地或 iCloud 云盘文件夹中保留此设备最近的 7 份加密备份。",
   "backupFolderChoose": "选择文件夹…",
   "backupFolderChange": "更改文件夹…",
   "backupFolderRemove": "停止使用此文件夹",

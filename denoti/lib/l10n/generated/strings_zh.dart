@@ -638,7 +638,8 @@ class StringsZh extends Strings {
   String get backupFolder => '额外备份文件夹';
 
   @override
-  String get backupFolderHint => '在此设备或 iCloud 云盘中另存一份加密副本。新副本会替换此文件夹中的上一份副本。';
+  String get backupFolderHint =>
+      'Denoti 会在你选择的本地或 iCloud 云盘文件夹中保留此设备最近的 7 份加密备份。';
 
   @override
   String get backupFolderChoose => '选择文件夹…';

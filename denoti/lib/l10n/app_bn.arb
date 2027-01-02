@@ -204,7 +204,7 @@
   "backupAutomaticExport": "স্বয়ংক্রিয় ব্যাকআপ সংরক্ষণ করুন…",
   "backupAutomaticLatest": "সর্বশেষ স্বয়ংক্রিয় ব্যাকআপ",
   "backupFolder": "অতিরিক্ত ব্যাকআপ ফোল্ডার",
-  "backupFolderHint": "এই ডিভাইসে বা iCloud Drive-এ আরেকটি এনক্রিপ্ট করা কপি রাখো। প্রতিটি নতুন কপি এই ফোল্ডারের আগের কপিটি প্রতিস্থাপন করবে।",
+  "backupFolderHint": "এই ডিভাইসে বা iCloud Drive-এ বেছে নেওয়া ফোল্ডারে Denoti এই ডিভাইসের সর্বশেষ 7টি এনক্রিপ্ট করা ব্যাকআপ রাখে।",
   "backupFolderChoose": "ফোল্ডার বেছে নাও…",
   "backupFolderChange": "ফোল্ডার বদলাও…",
   "backupFolderRemove": "এই ফোল্ডার ব্যবহার বন্ধ করো",

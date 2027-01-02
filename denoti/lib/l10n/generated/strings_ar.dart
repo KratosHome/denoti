@@ -676,7 +676,7 @@ class StringsAr extends Strings {
 
   @override
   String get backupFolderHint =>
-      'احفظ نسخة مشفرة ثانية على هذا الجهاز أو في iCloud Drive. تحل كل نسخة جديدة محل السابقة في هذا المجلد.';
+      'يحتفظ Denoti بآخر 7 نسخ احتياطية مشفّرة من هذا الجهاز في المجلد الذي تختاره على الجهاز أو في iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'اختيار مجلد…';

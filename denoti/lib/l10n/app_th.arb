@@ -204,7 +204,7 @@
   "backupAutomaticExport": "บันทึกข้อมูลสำรองอัตโนมัติ…",
   "backupAutomaticLatest": "ข้อมูลสำรองอัตโนมัติล่าสุด",
   "backupFolder": "โฟลเดอร์สำรองข้อมูลเพิ่มเติม",
-  "backupFolderHint": "เก็บสำเนาที่เข้ารหัสอีกชุดไว้ในอุปกรณ์นี้หรือ iCloud Drive สำเนาใหม่จะแทนที่สำเนาเดิมในโฟลเดอร์นี้",
+  "backupFolderHint": "Denoti จะเก็บข้อมูลสำรองที่เข้ารหัส 7 ชุดล่าสุดจากอุปกรณ์นี้ไว้ในโฟลเดอร์ที่เลือกบนอุปกรณ์หรือใน iCloud Drive",
   "backupFolderChoose": "เลือกโฟลเดอร์…",
   "backupFolderChange": "เปลี่ยนโฟลเดอร์…",
   "backupFolderRemove": "หยุดใช้โฟลเดอร์นี้",

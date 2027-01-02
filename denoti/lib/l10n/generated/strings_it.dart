@@ -685,7 +685,7 @@ class StringsIt extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Salva una seconda copia cifrata sul dispositivo o su iCloud Drive. Ogni copia sostituisce la precedente in questa cartella.';
+      'Denoti conserva gli ultimi 7 backup cifrati di questo dispositivo nella cartella che scegli in locale o su iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Scegli cartella…';

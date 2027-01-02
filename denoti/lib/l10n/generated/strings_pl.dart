@@ -685,7 +685,7 @@ class StringsPl extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Zapisuj drugą zaszyfrowaną kopię na tym urządzeniu lub w iCloud Drive. Każda nowa kopia zastępuje poprzednią w tym folderze.';
+      'Denoti przechowuje 7 ostatnich zaszyfrowanych kopii zapasowych z tego urządzenia w wybranym folderze lokalnym lub w iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Wybierz folder…';

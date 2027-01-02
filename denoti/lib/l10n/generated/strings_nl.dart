@@ -688,7 +688,7 @@ class StringsNl extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Bewaar een tweede versleutelde kopie op dit apparaat of in iCloud Drive. Elke nieuwe kopie vervangt de vorige in deze map.';
+      'Denoti bewaart de laatste 7 versleutelde reservekopieën van dit apparaat in de gekozen map op het apparaat of in iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Kies map…';

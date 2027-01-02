@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Enregistrer la sauvegarde automatique…",
   "backupAutomaticLatest": "Dernière sauvegarde automatique",
   "backupFolder": "Dossier de sauvegarde supplémentaire",
-  "backupFolderHint": "Enregistre une seconde copie chiffrée sur cet appareil ou dans iCloud Drive. Chaque copie remplace la précédente dans ce dossier.",
+  "backupFolderHint": "Denoti conserve les 7 dernières sauvegardes chiffrées de cet appareil dans le dossier de ton choix, en local ou sur iCloud Drive.",
   "backupFolderChoose": "Choisir un dossier…",
   "backupFolderChange": "Changer de dossier…",
   "backupFolderRemove": "Ne plus utiliser ce dossier",

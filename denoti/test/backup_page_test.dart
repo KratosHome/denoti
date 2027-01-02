@@ -320,6 +320,8 @@ void main() {
       expect(chooseFolder, findsNothing);
       await t.choose(automatic);
       expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expect(find.text(s.backupFolderHint), findsOneWidget);
+      expect(s.backupFolderHint, contains('7'));
       await t.choose(chooseFolder);
       expect(find.text('Мої копії'), findsOneWidget);
       expect(find.text(s.backupFolderChange), findsOneWidget);

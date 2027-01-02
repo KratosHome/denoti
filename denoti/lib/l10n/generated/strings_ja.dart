@@ -653,7 +653,7 @@ class StringsJa extends Strings {
 
   @override
   String get backupFolderHint =>
-      'このデバイスまたはiCloud Driveに、暗号化したコピーをもう1つ保存します。このフォルダ内の前のコピーは新しいコピーで置き換えられます。';
+      'このデバイスまたはiCloud Driveで選んだフォルダに、このデバイスの暗号化されたバックアップを最新の7件まで保存します。';
 
   @override
   String get backupFolderChoose => 'フォルダを選択…';

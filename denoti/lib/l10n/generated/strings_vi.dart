@@ -684,7 +684,7 @@ class StringsVi extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Lưu thêm một bản sao mã hóa trên thiết bị này hoặc trong iCloud Drive. Mỗi bản sao mới sẽ thay thế bản cũ trong thư mục này.';
+      'Denoti giữ 7 bản sao lưu đã mã hóa gần nhất từ thiết bị này trong thư mục bạn chọn trên thiết bị hoặc trong iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Chọn thư mục…';

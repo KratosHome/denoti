@@ -681,7 +681,7 @@ class StringsTr extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Bu aygıta veya iCloud Drive’a şifrelenmiş ikinci bir kopya kaydet. Her yeni kopya bu klasördeki önceki kopyanın yerini alır.';
+      'Denoti, bu aygıttaki son 7 şifreli yedeği aygıtta veya iCloud Drive’da seçtiğin klasörde saklar.';
 
   @override
   String get backupFolderChoose => 'Klasör seç…';

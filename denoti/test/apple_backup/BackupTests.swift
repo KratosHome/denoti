@@ -299,45 +299,86 @@ struct BackupTests {
     exec("UPDATE preferences SET protection_required=1; INSERT INTO sync_consent VALUES(1)")
   }
 
-  private static func checkFolder(_ root: URL, first: DenotiBackupExport, next: DenotiBackupExport) throws {
+  private static func checkFolder(_ root: URL, versions: [DenotiBackupExport]) throws {
     let files = FileManager.default
     let folder = root.appendingPathComponent("Additional", isDirectory: true)
     try files.createDirectory(at: folder, withIntermediateDirectories: false)
     let other = folder.appendingPathComponent("Private.denoti")
     try Data("unrelated".utf8).write(to: other)
     try expectFailure(.unavailable) { try DenotiBackupDestination(selecting: other) }
-    var choice = try DenotiBackupDestination(selecting: folder)
+    let choice = try DenotiBackupDestination(selecting: folder)
     precondition(choice.name == "Additional")
-    try choice.save(first) { true }
+    // Recreate the persisted 29.5.4 selection and its single verified file.
     let target = folder.appendingPathComponent("Denoti-Automatic-\(choice.id.uuidString).denoti")
-    let persisted = try PropertyListEncoder().encode(choice)
-    var reopened = try PropertyListDecoder().decode(DenotiBackupDestination.self, from: persisted)
-    try expectFailure(.unavailable) { try reopened.save(next) { false } }
-    let preserved = try Data(contentsOf: target)
-    precondition(preserved == first.data)
-    try reopened.save(next) { true }
-    try reopened.save(next) { true }
-    let updated = try Data(contentsOf: target)
-    precondition(updated == next.data)
-    let preview = try DenotiBackupImport(reading: target).preview(password: passphrase)
-    precondition(preview.entries == 2 && preview.attachments == 2)
-    let contents = try files.contentsOfDirectory(atPath: folder.path)
-    precondition(Set(contents) == [other.lastPathComponent, target.lastPathComponent])
+    try versions[0].data.write(to: target)
+    let encoder = PropertyListEncoder(), decoder = PropertyListDecoder()
+    var legacy = try PropertyListSerialization.propertyList(
+      from: encoder.encode(choice), format: nil) as! [String: Any]
+    legacy["fingerprint"] = Data(SHA256.hash(data: versions[0].data))
+    legacy.removeValue(forKey: "history")
+    let persisted = try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0)
+    var reopened = try decoder.decode(DenotiBackupDestination.self, from: persisted)
     var secondDevice = try DenotiBackupDestination(selecting: folder)
-    try secondDevice.save(first) { true }
-    let another = try files.contentsOfDirectory(atPath: folder.path)
-    precondition(another.count == 3 && secondDevice.id != choice.id)
-    // An external replacement with a valid but unrelated archive must survive.
-    try first.data.write(to: target)
-    try expectFailure(.unavailable) { try reopened.save(next) { true } }
-    let replaced = try Data(contentsOf: target)
-    precondition(replaced == first.data)
-    try files.removeItem(at: target)
-    try files.createSymbolicLink(at: target, withDestinationURL: other)
-    try expectFailure(.unavailable) { try reopened.save(next) { true } }
-    let untouched = try Data(contentsOf: other)
-    let final = try files.contentsOfDirectory(atPath: folder.path)
-    precondition(untouched == Data("unrelated".utf8) && Set(final) == Set(another))
+    try secondDevice.save(versions[0]) { true }
+    let peer = folder.appendingPathComponent("Denoti-Automatic-\(secondDevice.id.uuidString).denoti")
+    func ownFiles() throws -> [URL] {
+      try files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter {
+        $0.lastPathComponent != other.lastPathComponent && $0.lastPathComponent != peer.lastPathComponent
+      }
+    }
+    func checkFiles(through index: Int) throws {
+      let own = try ownFiles()
+      let expected = versions[...index].suffix(7).map(\.data)
+      let actual = try own.map { try Data(contentsOf: $0) }
+      precondition(own.count == expected.count && Set(actual) == Set(expected),
+                   "Backup \(index + 1): expected \(expected.count) versions, found \(own.count)")
+      let untouched = try Data(contentsOf: other), shared = try Data(contentsOf: peer)
+      precondition(untouched == Data("unrelated".utf8) && shared == versions[0].data)
+    }
+    try checkFiles(through: 0)
+    for (index, version) in versions.enumerated().dropFirst() {
+      if index == 7 {
+        // Cancel after staging. An unrelated replacement or a link at the
+        // oldest path must also prevent rotation without losing any file.
+        var checks = 0
+        try expectFailure(.unavailable) {
+          try reopened.save(version) {
+            checks += 1
+            return checks == 1
+          }
+        }
+        try checkFiles(through: 6)
+        checks = 0
+        try expectFailure(.unavailable) {
+          try reopened.save(version) {
+            checks += 1
+            if checks == 2 { try? versions[1].data.write(to: target, options: .atomic) }
+            return true
+          }
+        }
+        try expectFailure(.unavailable) { try reopened.save(version) { true } }
+        let preserved = try Data(contentsOf: target)
+        precondition(preserved == versions[1].data)
+        try files.removeItem(at: target)
+        try files.createSymbolicLink(at: target, withDestinationURL: other)
+        try expectFailure(.unavailable) { try reopened.save(version) { true } }
+        try files.removeItem(at: target)
+        try versions[0].data.write(to: target)
+        try checkFiles(through: 6)
+      }
+      let before = try encoder.encode(reopened)
+      try reopened.save(version) { true }
+      // Retry both before and after the updated metadata has been persisted.
+      reopened = try decoder.decode(DenotiBackupDestination.self, from: before)
+      try reopened.save(version) { true }
+      reopened = try decoder.decode(DenotiBackupDestination.self, from: encoder.encode(reopened))
+      try reopened.save(version) { true }
+      try checkFiles(through: index)
+    }
+    for url in try ownFiles() {
+      let preview = try DenotiBackupImport(reading: url).preview(password: passphrase)
+      precondition(preview.entries == 2 && preview.attachments == 2)
+    }
   }
 
   private static func checkAutomatic(_ backup: DenotiBackup, session: DenotiBackup.Session,
@@ -378,7 +419,6 @@ struct BackupTests {
     let stamp = Int64(date.timeIntervalSince1970 * 1000)
     try expectFailure(.stale) { try backup.exportAutomatic(expected: stamp - 1) }
     let exported = try backup.exportAutomatic(expected: stamp)
-    try checkFolder(backup.directory, first: initial, next: exported)
     let marker = Data("new automatic marker".utf8)
     let image = try decrypt(exported.data)
     precondition(exported.data.range(of: marker) == nil && image.range(of: marker) != nil)
@@ -402,6 +442,14 @@ struct BackupTests {
     try manual.write(to: original)
     let previous = try Data(contentsOf: file)
     precondition(previous == exported.data && !files.fileExists(atPath: pending.path))
+    var versions = [initial, exported]
+    for index in 3...16 {
+      exec("INSERT OR REPLACE INTO entries VALUES ('2026-12-21', 5, 'Version \(index)')")
+      let date = try backup.createAutomatic(session: resumed) { true }
+      versions.append(try backup.exportAutomatic(expected: Int64(date.timeIntervalSince1970 * 1000)))
+    }
+    exec("DELETE FROM entries WHERE day='2026-12-21'")
+    try checkFolder(backup.directory, versions: versions)
     try files.removeItem(at: file)
   }
 

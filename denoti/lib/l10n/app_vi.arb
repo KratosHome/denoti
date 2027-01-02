@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Lưu bản sao lưu tự động…",
   "backupAutomaticLatest": "Bản sao lưu tự động mới nhất",
   "backupFolder": "Thư mục sao lưu bổ sung",
-  "backupFolderHint": "Lưu thêm một bản sao mã hóa trên thiết bị này hoặc trong iCloud Drive. Mỗi bản sao mới sẽ thay thế bản cũ trong thư mục này.",
+  "backupFolderHint": "Denoti giữ 7 bản sao lưu đã mã hóa gần nhất từ thiết bị này trong thư mục bạn chọn trên thiết bị hoặc trong iCloud Drive.",
   "backupFolderChoose": "Chọn thư mục…",
   "backupFolderChange": "Đổi thư mục…",
   "backupFolderRemove": "Ngừng dùng thư mục này",

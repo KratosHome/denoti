@@ -678,7 +678,7 @@ class StringsBn extends Strings {
 
   @override
   String get backupFolderHint =>
-      'এই ডিভাইসে বা iCloud Drive-এ আরেকটি এনক্রিপ্ট করা কপি রাখো। প্রতিটি নতুন কপি এই ফোল্ডারের আগের কপিটি প্রতিস্থাপন করবে।';
+      'এই ডিভাইসে বা iCloud Drive-এ বেছে নেওয়া ফোল্ডারে Denoti এই ডিভাইসের সর্বশেষ 7টি এনক্রিপ্ট করা ব্যাকআপ রাখে।';
 
   @override
   String get backupFolderChoose => 'ফোল্ডার বেছে নাও…';

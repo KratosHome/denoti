@@ -679,7 +679,7 @@ class StringsUk extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Зберігай ще одну зашифровану копію на пристрої або в iCloud Drive. Кожна нова копія замінює попередню в цій папці.';
+      'Denoti зберігає 7 останніх зашифрованих копій із цього пристрою у вибраній папці — локально або в iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Вибрати папку…';

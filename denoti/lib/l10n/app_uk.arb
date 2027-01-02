@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Зберегти автоматичну копію…",
   "backupAutomaticLatest": "Остання автоматична копія",
   "backupFolder": "Додаткова папка для копій",
-  "backupFolderHint": "Зберігай ще одну зашифровану копію на пристрої або в iCloud Drive. Кожна нова копія замінює попередню в цій папці.",
+  "backupFolderHint": "Denoti зберігає 7 останніх зашифрованих копій із цього пристрою у вибраній папці — локально або в iCloud Drive.",
   "backupFolderChoose": "Вибрати папку…",
   "backupFolderChange": "Змінити папку…",
   "backupFolderRemove": "Від’єднати папку",

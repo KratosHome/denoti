@@ -204,7 +204,7 @@
   "backupAutomaticExport": "Zapisz automatyczną kopię…",
   "backupAutomaticLatest": "Ostatnia automatyczna kopia",
   "backupFolder": "Dodatkowy folder kopii zapasowych",
-  "backupFolderHint": "Zapisuj drugą zaszyfrowaną kopię na tym urządzeniu lub w iCloud Drive. Każda nowa kopia zastępuje poprzednią w tym folderze.",
+  "backupFolderHint": "Denoti przechowuje 7 ostatnich zaszyfrowanych kopii zapasowych z tego urządzenia w wybranym folderze lokalnym lub w iCloud Drive.",
   "backupFolderChoose": "Wybierz folder…",
   "backupFolderChange": "Zmień folder…",
   "backupFolderRemove": "Przestań używać folderu",

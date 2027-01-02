@@ -685,7 +685,7 @@ class StringsFr extends Strings {
 
   @override
   String get backupFolderHint =>
-      'Enregistre une seconde copie chiffrée sur cet appareil ou dans iCloud Drive. Chaque copie remplace la précédente dans ce dossier.';
+      'Denoti conserve les 7 dernières sauvegardes chiffrées de cet appareil dans le dossier de ton choix, en local ou sur iCloud Drive.';
 
   @override
   String get backupFolderChoose => 'Choisir un dossier…';

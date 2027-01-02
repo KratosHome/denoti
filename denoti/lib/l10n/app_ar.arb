@@ -204,7 +204,7 @@
   "backupAutomaticExport": "حفظ النسخة الاحتياطية التلقائية…",
   "backupAutomaticLatest": "آخر نسخة احتياطية تلقائية",
   "backupFolder": "مجلد النسخة الاحتياطية الإضافية",
-  "backupFolderHint": "احفظ نسخة مشفرة ثانية على هذا الجهاز أو في iCloud Drive. تحل كل نسخة جديدة محل السابقة في هذا المجلد.",
+  "backupFolderHint": "يحتفظ Denoti بآخر 7 نسخ احتياطية مشفّرة من هذا الجهاز في المجلد الذي تختاره على الجهاز أو في iCloud Drive.",
   "backupFolderChoose": "اختيار مجلد…",
   "backupFolderChange": "تغيير المجلد…",
   "backupFolderRemove": "إيقاف استخدام المجلد",

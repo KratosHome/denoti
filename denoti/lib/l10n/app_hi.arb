@@ -204,7 +204,7 @@
   "backupAutomaticExport": "अपने आप बना बैकअप सेव करें…",
   "backupAutomaticLatest": "अपने आप बना सबसे हाल का बैकअप",
   "backupFolder": "अतिरिक्त बैकअप फ़ोल्डर",
-  "backupFolderHint": "इस डिवाइस पर या iCloud Drive में दूसरी एन्क्रिप्टेड कॉपी सेव करें। हर नई कॉपी इस फ़ोल्डर में पिछली कॉपी की जगह लेगी।",
+  "backupFolderHint": "Denoti इस डिवाइस के पिछले 7 एन्क्रिप्टेड बैकअप आपके चुने हुए फ़ोल्डर में रखता है। फ़ोल्डर इस डिवाइस पर या iCloud Drive में हो सकता है।",
   "backupFolderChoose": "फ़ोल्डर चुनें…",
   "backupFolderChange": "फ़ोल्डर बदलें…",
   "backupFolderRemove": "इस फ़ोल्डर का उपयोग बंद करें",

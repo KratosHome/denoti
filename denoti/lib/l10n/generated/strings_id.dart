@@ -2333,6 +2333,18 @@ class StringsId extends Strings {
   String get holidayInternationalDogDay => 'Hari Anjing Internasional';
 
   @override
+  String get holidayWorldTourismDay => 'Hari Pariwisata Sedunia';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Hari Kopi Internasional';
+
+  @override
+  String get holidayInternationalMusicDay => 'Hari Musik Internasional';
+
+  @override
+  String get holidayWorldSmileDay => 'Hari Senyum Sedunia';
+
+  @override
   String get language => 'Bahasa';
 
   @override

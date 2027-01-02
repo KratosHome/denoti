@@ -2320,6 +2320,18 @@ class StringsBn extends Strings {
   String get holidayInternationalDogDay => 'আন্তর্জাতিক কুকুর দিবস';
 
   @override
+  String get holidayWorldTourismDay => 'বিশ্ব পর্যটন দিবস';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'আন্তর্জাতিক কফি দিবস';
+
+  @override
+  String get holidayInternationalMusicDay => 'আন্তর্জাতিক সংগীত দিবস';
+
+  @override
+  String get holidayWorldSmileDay => 'বিশ্ব হাসি দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

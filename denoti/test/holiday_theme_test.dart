@@ -329,6 +329,10 @@ void main() {
     Holiday.aprilFools,
     Holiday.internationalCatDay,
     Holiday.internationalDogDay,
+    Holiday.worldTourismDay,
+    Holiday.internationalCoffeeDay,
+    Holiday.worldSmileDay,
+    Holiday.internationalMusicDay,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -340,6 +344,10 @@ void main() {
         const dogs = Holiday.internationalDogDay;
         const patrick = Holiday.saintPatrick;
         const fools = Holiday.aprilFools;
+        const tourism = Holiday.worldTourismDay;
+        const coffee = Holiday.internationalCoffeeDay;
+        const smile = Holiday.worldSmileDay;
+        const music = Holiday.internationalMusicDay;
         final (before, firstDay, lastDay, after) = switch (holiday) {
           Holiday.womensDay || Holiday.nyepi => (null, 1, 12, patrick),
           patrick => (Holiday.womensDay, 13, 24, fools),
@@ -353,6 +361,16 @@ void main() {
           Holiday.ukraineIndependence => (null, 17, 24, dogs),
           dogs => (Holiday.ukraineIndependence, 25, day + 7, null),
           Holiday.brazilIndependence => (dogs, 1, 14, null),
+          Holiday.midAutumn || Holiday.chuseok => (null, 8, 20, tourism),
+          Holiday.mexicoIndependence => (null, 9, 21, tourism),
+          tourism => (null, 20, 28, coffee),
+          coffee => (tourism, 29, 30, smile),
+          smile => (coffee, 1, 1, music),
+          music => (smile, 2, 8, null),
+          Holiday.germanUnity => (smile, 2, 10, null),
+          Holiday.durgaPuja => (music, 4, 14, null),
+          Holiday.hangulDay => (music, 5, 16, null),
+          Holiday.spainNationalDay => (music, 7, 19, null),
           _ => (null, day - 7, day + 7, null),
         };
         final (phone, mac) = await _syncedJournals();
@@ -532,7 +550,35 @@ void main() {
       Holiday.vietnamIndependence,
       Holiday.tetTrungThu,
       DateTime(2027, 9, 9),
-      DateTime(2027, 9, 23),
+      DateTime(2027, 10, 9),
+    ),
+    (
+      'VN',
+      Holiday.tetTrungThu,
+      Holiday.worldTourismDay,
+      DateTime(2027, 9, 21),
+      DateTime(2027, 10, 9),
+    ),
+    (
+      'UA',
+      Holiday.internationalCoffeeDay,
+      Holiday.internationalMusicDay,
+      DateTime(2026, 10, 1),
+      DateTime(2026, 10, 10),
+    ),
+    (
+      'UA',
+      Holiday.internationalMusicDay,
+      Holiday.worldSmileDay,
+      DateTime(2026, 10, 2),
+      DateTime(2026, 10, 10),
+    ),
+    (
+      'DE',
+      Holiday.internationalMusicDay,
+      Holiday.germanUnity,
+      DateTime(2025, 10, 2),
+      DateTime(2025, 10, 11),
     ),
     (
       'TH',
@@ -704,9 +750,10 @@ void main() {
         await mac.send(phone);
         await t.pumpAndSettle();
         expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
+        expect(_scope(t).holidaySchedule?.next, Holiday.worldTourismDay);
         expect(
           _scope(t).holidaySchedule?.nextChange,
-          DateTime.utc(2027, 9, 23),
+          DateTime.utc(2027, 9, 21),
         );
       }
       expect(phone.store.themeKey, 'matcha');

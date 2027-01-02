@@ -88,6 +88,26 @@ void main() {
     });
   }
 
+  testWidgets('Tourism artwork fades out on a physical pixel boundary', (
+    t,
+  ) async {
+    addTearDown(t.view.reset);
+    final store = JournalStore.memory()..setLanguage('uk');
+    addTearDown(store.close);
+    final palette = holidayPalettes[Holiday.worldTourismDay]!;
+    for (final ratio in [1.0, 2.0, 3.0]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = const Size(390, 844) * ratio;
+      t.view.padding = FakeViewPadding(top: 47 * ratio, bottom: 34 * ratio);
+      await t.pumpWidget(Denoti.launch(store: store, activePalette: palette));
+      await t.pumpAndSettle();
+      final view = MediaQuery.of(t.element(find.byType(WelcomePage)));
+      final art = find.image(WelcomePage.artwork(palette, view));
+      final bottom = t.getRect(art).bottom * ratio;
+      expect(bottom, closeTo(bottom.round(), .0001), reason: 'DPR $ratio');
+    }
+  });
+
   testWidgets('Arabic welcome keeps the sync disclosure above Start', (
     t,
   ) async {
@@ -181,6 +201,10 @@ void main() {
     ('uk', const Size(940, 650), Holiday.aprilFools),
     ('ar', const Size(780, 520), Holiday.internationalCatDay),
     ('uk', const Size(320, 568), Holiday.internationalDogDay),
+    ('uk', const Size(390, 844), Holiday.worldTourismDay),
+    ('ar', const Size(780, 520), Holiday.internationalCoffeeDay),
+    ('uk', const Size(320, 568), Holiday.worldSmileDay),
+    ('uk', const Size(940, 650), Holiday.internationalMusicDay),
   ]) {
     testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,

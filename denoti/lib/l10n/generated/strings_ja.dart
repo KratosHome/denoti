@@ -2233,6 +2233,18 @@ class StringsJa extends Strings {
   String get holidayInternationalDogDay => '世界犬の日';
 
   @override
+  String get holidayWorldTourismDay => '世界観光の日';
+
+  @override
+  String get holidayInternationalCoffeeDay => '国際コーヒーの日';
+
+  @override
+  String get holidayInternationalMusicDay => '国際音楽の日';
+
+  @override
+  String get holidayWorldSmileDay => '世界スマイルデー';
+
+  @override
   String get language => '言語';
 
   @override

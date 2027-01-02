@@ -2334,6 +2334,18 @@ class StringsPt extends Strings {
   String get holidayInternationalDogDay => 'Dia Internacional do Cão';
 
   @override
+  String get holidayWorldTourismDay => 'Dia Mundial do Turismo';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Dia Internacional do Café';
+
+  @override
+  String get holidayInternationalMusicDay => 'Dia Internacional da Música';
+
+  @override
+  String get holidayWorldSmileDay => 'Dia Mundial do Sorriso';
+
+  @override
   String get language => 'Idioma';
 
   @override

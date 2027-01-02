@@ -2340,6 +2340,18 @@ class StringsEs extends Strings {
   String get holidayInternationalDogDay => 'Día Internacional del Perro';
 
   @override
+  String get holidayWorldTourismDay => 'Día Mundial del Turismo';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Día Internacional del Café';
+
+  @override
+  String get holidayInternationalMusicDay => 'Día Internacional de la Música';
+
+  @override
+  String get holidayWorldSmileDay => 'Día Mundial de la Sonrisa';
+
+  @override
   String get language => 'Idioma';
 
   @override

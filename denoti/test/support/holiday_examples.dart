@@ -71,4 +71,10 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.aprilFools: (region: 'UA', date: DateTime(2027, 4, 1)),
   Holiday.internationalCatDay: (region: 'UA', date: DateTime(2027, 8, 8)),
   Holiday.internationalDogDay: (region: 'UA', date: DateTime(2027, 8, 26)),
+  // Visual tests use dates when each palette is active. Coffee and Music
+  // are both celebrated on October 1, which is also Smile Day in 2027.
+  Holiday.worldTourismDay: (region: 'UA', date: DateTime(2027, 9, 27)),
+  Holiday.internationalCoffeeDay: (region: 'UA', date: DateTime(2027, 9, 30)),
+  Holiday.worldSmileDay: (region: 'UA', date: DateTime(2027, 10, 1)),
+  Holiday.internationalMusicDay: (region: 'UA', date: DateTime(2027, 10, 2)),
 };

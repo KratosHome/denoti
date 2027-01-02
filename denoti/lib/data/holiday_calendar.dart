@@ -157,6 +157,15 @@ class _Event {
     final code => code.contains('-') ? 2 : 1,
   };
 
+  // Coffee and Music share October 1. Give Coffee the lead-in and Music
+  // the day itself and after. Smile takes the date if it is also Friday.
+  int? _octoberPriority(int day) => switch (rule.holiday) {
+    Holiday.internationalCoffeeDay => day < start ? 2 : 1,
+    Holiday.worldSmileDay => day == start ? 3 : 0,
+    Holiday.internationalMusicDay => day < start ? 1 : 2,
+    _ => null,
+  };
+
   bool precedes(_Event other, int day) {
     final gap = distance(day);
     final otherGap = other.distance(day);
@@ -164,6 +173,15 @@ class _Event {
     if ((start > day) != (other.start > day)) return start > day;
     if (specificity != other.specificity) {
       return specificity > other.specificity;
+    }
+    if (start == other.start) {
+      final priority = _octoberPriority(day);
+      final otherPriority = other._octoberPriority(day);
+      if (priority != null &&
+          otherPriority != null &&
+          priority != otherPriority) {
+        return priority > otherPriority;
+      }
     }
     final id = rule.holiday;
     final otherId = other.rule.holiday;

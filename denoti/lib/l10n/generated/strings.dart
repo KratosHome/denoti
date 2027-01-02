@@ -4390,6 +4390,30 @@ abstract class Strings {
   /// **'International Dog Day'**
   String get holidayInternationalDogDay;
 
+  /// No description provided for @holidayWorldTourismDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Tourism Day'**
+  String get holidayWorldTourismDay;
+
+  /// No description provided for @holidayInternationalCoffeeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Coffee Day'**
+  String get holidayInternationalCoffeeDay;
+
+  /// No description provided for @holidayInternationalMusicDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Music Day'**
+  String get holidayInternationalMusicDay;
+
+  /// No description provided for @holidayWorldSmileDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Smile Day'**
+  String get holidayWorldSmileDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

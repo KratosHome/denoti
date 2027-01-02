@@ -2345,6 +2345,18 @@ class StringsDe extends Strings {
   String get holidayInternationalDogDay => 'Internationaler Hundetag';
 
   @override
+  String get holidayWorldTourismDay => 'Welttourismustag';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Internationaler Tag des Kaffees';
+
+  @override
+  String get holidayInternationalMusicDay => 'Internationaler Tag der Musik';
+
+  @override
+  String get holidayWorldSmileDay => 'Welttag des Lächelns';
+
+  @override
   String get language => 'Sprache';
 
   @override

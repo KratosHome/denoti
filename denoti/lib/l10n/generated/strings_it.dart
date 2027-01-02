@@ -2342,6 +2342,20 @@ class StringsIt extends Strings {
   String get holidayInternationalDogDay => 'Giornata internazionale del cane';
 
   @override
+  String get holidayWorldTourismDay => 'Giornata mondiale del turismo';
+
+  @override
+  String get holidayInternationalCoffeeDay =>
+      'Giornata internazionale del caffè';
+
+  @override
+  String get holidayInternationalMusicDay =>
+      'Giornata internazionale della musica';
+
+  @override
+  String get holidayWorldSmileDay => 'Giornata mondiale del sorriso';
+
+  @override
   String get language => 'Lingua';
 
   @override

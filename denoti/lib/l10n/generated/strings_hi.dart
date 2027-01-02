@@ -2323,6 +2323,18 @@ class StringsHi extends Strings {
   String get holidayInternationalDogDay => 'अंतरराष्ट्रीय श्वान दिवस';
 
   @override
+  String get holidayWorldTourismDay => 'विश्व पर्यटन दिवस';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'अंतरराष्ट्रीय कॉफी दिवस';
+
+  @override
+  String get holidayInternationalMusicDay => 'अंतरराष्ट्रीय संगीत दिवस';
+
+  @override
+  String get holidayWorldSmileDay => 'विश्व मुस्कान दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

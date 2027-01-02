@@ -2202,6 +2202,18 @@ class StringsZh extends Strings {
   String get holidayInternationalDogDay => '国际狗狗日';
 
   @override
+  String get holidayWorldTourismDay => '世界旅游日';
+
+  @override
+  String get holidayInternationalCoffeeDay => '国际咖啡日';
+
+  @override
+  String get holidayInternationalMusicDay => '国际音乐日';
+
+  @override
+  String get holidayWorldSmileDay => '世界微笑日';
+
+  @override
   String get language => '语言';
 
   @override

@@ -2302,6 +2302,18 @@ class StringsAr extends Strings {
   String get holidayInternationalDogDay => 'اليوم العالمي للكلاب';
 
   @override
+  String get holidayWorldTourismDay => 'يوم السياحة العالمي';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'اليوم العالمي للقهوة';
+
+  @override
+  String get holidayInternationalMusicDay => 'اليوم العالمي للموسيقى';
+
+  @override
+  String get holidayWorldSmileDay => 'اليوم العالمي للابتسامة';
+
+  @override
   String get language => 'اللغة';
 
   @override

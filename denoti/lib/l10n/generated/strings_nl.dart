@@ -2342,6 +2342,19 @@ class StringsNl extends Strings {
   String get holidayInternationalDogDay => 'Internationale Hondendag';
 
   @override
+  String get holidayWorldTourismDay => 'Wereldtoerismedag';
+
+  @override
+  String get holidayInternationalCoffeeDay =>
+      'Internationale Dag van de Koffie';
+
+  @override
+  String get holidayInternationalMusicDay => 'Internationale Dag van de Muziek';
+
+  @override
+  String get holidayWorldSmileDay => 'Wereldglimlachdag';
+
+  @override
   String get language => 'Taal';
 
   @override

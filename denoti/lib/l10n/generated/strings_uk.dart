@@ -2317,6 +2317,18 @@ class StringsUk extends Strings {
   String get holidayInternationalDogDay => 'Міжнародний день собак';
 
   @override
+  String get holidayWorldTourismDay => 'Всесвітній день туризму';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Міжнародний день кави';
+
+  @override
+  String get holidayInternationalMusicDay => 'Міжнародний день музики';
+
+  @override
+  String get holidayWorldSmileDay => 'Всесвітній день усмішки';
+
+  @override
   String get language => 'Мова';
 
   @override

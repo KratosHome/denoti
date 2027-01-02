@@ -2304,6 +2304,18 @@ class StringsTh extends Strings {
   String get holidayInternationalDogDay => 'วันสุนัขสากล';
 
   @override
+  String get holidayWorldTourismDay => 'วันท่องเที่ยวโลก';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'วันกาแฟสากล';
+
+  @override
+  String get holidayInternationalMusicDay => 'วันดนตรีสากล';
+
+  @override
+  String get holidayWorldSmileDay => 'วันยิ้มโลก';
+
+  @override
   String get language => 'ภาษา';
 
   @override

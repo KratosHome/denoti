@@ -2318,6 +2318,18 @@ class StringsTr extends Strings {
   String get holidayInternationalDogDay => 'Dünya Köpekler Günü';
 
   @override
+  String get holidayWorldTourismDay => 'Dünya Turizm Günü';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Uluslararası Kahve Günü';
+
+  @override
+  String get holidayInternationalMusicDay => 'Uluslararası Müzik Günü';
+
+  @override
+  String get holidayWorldSmileDay => 'Dünya Gülümseme Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

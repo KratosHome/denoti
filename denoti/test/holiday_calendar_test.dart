@@ -11,6 +11,181 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test(
+    'The first Friday in October moves independently of Coffee and Music',
+    () {
+      for (final region in [null, 'UA', 'DE', 'CA-QC']) {
+        final local = calendar(region);
+        for (final (year, friday) in const [(2026, 2), (2027, 1), (2028, 6)]) {
+          final from = DateTime(year);
+          expect(
+            local.celebration(Holiday.worldTourismDay, from),
+            DateTime.utc(year, 9, 27),
+          );
+          expect(
+            local.celebration(Holiday.worldSmileDay, from),
+            DateTime.utc(year, 10, friday),
+          );
+          for (final holiday in const [
+            Holiday.internationalCoffeeDay,
+            Holiday.internationalMusicDay,
+          ]) {
+            expect(local.celebration(holiday, from), DateTime.utc(year, 10, 1));
+          }
+        }
+      }
+    },
+  );
+
+  test(
+    'All four autumn palettes take consecutive turns in Ukraine in 2027',
+    () {
+      final ua = calendar('UA');
+      final back = DateTime.utc(2027, 10, 9);
+      expect(ua.resolve(DateTime(2027, 9, 19, 23, 59)), (
+        active: null,
+        next: Holiday.worldTourismDay,
+        nextChange: DateTime.utc(2027, 9, 20),
+      ));
+      for (final (holiday, start, next, change) in [
+        (
+          Holiday.worldTourismDay,
+          DateTime(2027, 9, 20),
+          Holiday.internationalCoffeeDay,
+          DateTime.utc(2027, 9, 29),
+        ),
+        (
+          Holiday.internationalCoffeeDay,
+          DateTime(2027, 9, 29),
+          Holiday.worldSmileDay,
+          DateTime.utc(2027, 10, 1),
+        ),
+        (
+          Holiday.worldSmileDay,
+          DateTime(2027, 10, 1),
+          Holiday.internationalMusicDay,
+          DateTime.utc(2027, 10, 2),
+        ),
+        (Holiday.internationalMusicDay, DateTime(2027, 10, 2), null, back),
+      ]) {
+        for (final moment in [
+          start,
+          change.subtract(const Duration(minutes: 1)),
+        ]) {
+          final current = ua.resolve(moment);
+          expect(current, (active: holiday, next: next, nextChange: change));
+          expect(ua.baseReturnDate(current), back);
+        }
+      }
+      expect(ua.resolve(back).active, isNull);
+    },
+  );
+
+  test('October 1 ties depend on installed themes and ignore rule order', () {
+    const coffee = Holiday.internationalCoffeeDay;
+    const smile = Holiday.worldSmileDay;
+    const music = Holiday.internationalMusicDay;
+    for (final (available, before, first, after) in const [
+      ({coffee, smile, music}, coffee, smile, music),
+      ({coffee, music}, coffee, music, music),
+      ({coffee, smile}, coffee, smile, coffee),
+      ({smile, music}, music, smile, music),
+      ({coffee}, coffee, coffee, coffee),
+      ({smile}, smile, smile, smile),
+      ({music}, music, music, music),
+    ]) {
+      for (final rules in [holidayCatalog, holidayCatalog.reversed]) {
+        final local = HolidayCalendar(
+          available: available,
+          region: null,
+          catalog: rules,
+        );
+        final september = local.resolve(DateTime(2027, 9, 30, 23, 59));
+        final october = local.resolve(DateTime(2027, 10, 1));
+        expect(september.active, before);
+        expect(october.active, first);
+        expect(local.resolve(DateTime(2027, 10, 2)).active, after);
+        expect(september.next, before == first ? null : first);
+        expect(october.next, first == after ? null : after);
+        expect(local.baseReturnDate(september), DateTime.utc(2027, 10, 9));
+      }
+    }
+  });
+
+  test('A later Smile Day takes over from Music at the midpoint', () {
+    final local = calendar(null);
+    for (final (year, first, last) in const [(2026, 2, 9), (2028, 4, 13)]) {
+      final start = DateTime.utc(year, 10, first);
+      expect(local.resolve(DateTime(year, 9, 30)), (
+        active: Holiday.internationalCoffeeDay,
+        next: Holiday.internationalMusicDay,
+        nextChange: DateTime.utc(year, 10, 1),
+      ));
+      expect(local.resolve(start.subtract(const Duration(minutes: 1))), (
+        active: Holiday.internationalMusicDay,
+        next: Holiday.worldSmileDay,
+        nextChange: start,
+      ));
+      expect(local.resolve(start), (
+        active: Holiday.worldSmileDay,
+        next: null,
+        nextChange: DateTime.utc(year, 10, last + 1),
+      ));
+    }
+  });
+
+  test('Regional dates still win by proximity and on a same-day tie', () {
+    final friday = DateTime.utc(2025, 10, 3);
+    expect(calendar(null).resolve(friday).active, Holiday.worldSmileDay);
+    expect(calendar('DE').resolve(friday).active, Holiday.germanUnity);
+    for (final (region, previous, next, change) in [
+      (
+        'MX',
+        Holiday.mexicoIndependence,
+        Holiday.worldTourismDay,
+        DateTime.utc(2027, 9, 22),
+      ),
+      (
+        'CN',
+        Holiday.midAutumn,
+        Holiday.worldTourismDay,
+        DateTime.utc(2027, 9, 21),
+      ),
+      (
+        'KR',
+        Holiday.chuseok,
+        Holiday.worldTourismDay,
+        DateTime.utc(2027, 9, 21),
+      ),
+      (
+        'DE',
+        Holiday.worldSmileDay,
+        Holiday.germanUnity,
+        DateTime.utc(2027, 10, 2),
+      ),
+      (
+        'KR',
+        Holiday.internationalMusicDay,
+        Holiday.hangulDay,
+        DateTime.utc(2027, 10, 5),
+      ),
+      (
+        'ES',
+        Holiday.internationalMusicDay,
+        Holiday.spainNationalDay,
+        DateTime.utc(2027, 10, 7),
+      ),
+    ]) {
+      final local = calendar(region);
+      expect(local.resolve(change.subtract(const Duration(minutes: 1))), (
+        active: previous,
+        next: next,
+        nextChange: change,
+      ));
+      expect(local.resolve(change).active, next);
+    }
+  });
+
   test('International dates apply with or without a selected region', () {
     for (final (holiday, month, day) in const [
       (Holiday.saintPatrick, 3, 17),
@@ -347,10 +522,10 @@ void main() {
     'Durga Puja ends a week after the last local celebration day in 2027',
     () {
       final installed = holidayExamples.keys.toSet();
-      for (final (region, day2026, day2027, last) in const [
-        ('IN', 19, 7, 7),
-        ('IN-WB', 19, 7, 7),
-        ('BD', 20, 9, 10),
+      for (final (region, day2026, day2027, first, last) in const [
+        ('IN', 19, 7, 4, 7),
+        ('IN-WB', 19, 7, 4, 7),
+        ('BD', 20, 9, 5, 10),
       ]) {
         final local = calendar(region, installed);
         const holiday = Holiday.durgaPuja;
@@ -363,7 +538,12 @@ void main() {
           DateTime.utc(2027, 10, day2027),
         );
         expect(local.celebration(holiday, DateTime(2028)), isNull);
-        expect(local.resolve(DateTime(2027, 10, day2027 - 7)).active, holiday);
+        expect(local.resolve(DateTime(2027, 10, first - 1, 23, 59)), (
+          active: Holiday.internationalMusicDay,
+          next: holiday,
+          nextChange: DateTime.utc(2027, 10, first),
+        ));
+        expect(local.resolve(DateTime(2027, 10, first)).active, holiday);
         expect(local.resolve(DateTime(2027, 10, last + 7, 23, 59)), (
           active: holiday,
           next: null,
@@ -402,9 +582,10 @@ void main() {
       }
       expect(vn.resolve(DateTime(2027, 9, 9)), (
         active: Holiday.tetTrungThu,
-        next: null,
-        nextChange: DateTime.utc(2027, 9, 23),
+        next: Holiday.worldTourismDay,
+        nextChange: DateTime.utc(2027, 9, 21),
       ));
+      expect(vn.resolve(DateTime(2027, 9, 21)).active, Holiday.worldTourismDay);
       expect(vn.celebration(Holiday.tetTrungThu, DateTime(2028)), isNull);
     },
   );
@@ -707,7 +888,15 @@ void main() {
       final date = us ? DateTime.utc(2027, 11, 25) : DateTime.utc(2027, 10, 11);
       final other = us ? DateTime(2027, 10, 11) : DateTime(2027, 11, 25);
       expect(local.celebration(Holiday.thanksgiving, DateTime(2027)), date);
-      expect(local.resolve(date.subtract(const Duration(days: 7))), (
+      final first = us ? DateTime.utc(2027, 11, 18) : DateTime.utc(2027, 10, 6);
+      if (!us) {
+        expect(local.resolve(DateTime(2027, 10, 4)), (
+          active: Holiday.internationalMusicDay,
+          next: Holiday.thanksgiving,
+          nextChange: first,
+        ));
+      }
+      expect(local.resolve(first), (
         active: Holiday.thanksgiving,
         next: null,
         nextChange: date.add(const Duration(days: 8)),
@@ -892,8 +1081,8 @@ void main() {
     );
   });
 
-  test('All 69 IDs have dates, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 69);
+  test('All 73 IDs have dates, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 73);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),

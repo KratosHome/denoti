@@ -2331,6 +2331,18 @@ class StringsPl extends Strings {
   String get holidayInternationalDogDay => 'Międzynarodowy Dzień Psa';
 
   @override
+  String get holidayWorldTourismDay => 'Światowy Dzień Turystyki';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Międzynarodowy Dzień Kawy';
+
+  @override
+  String get holidayInternationalMusicDay => 'Międzynarodowy Dzień Muzyki';
+
+  @override
+  String get holidayWorldSmileDay => 'Światowy Dzień Uśmiechu';
+
+  @override
   String get language => 'Język';
 
   @override

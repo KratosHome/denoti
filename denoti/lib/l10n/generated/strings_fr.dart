@@ -2343,6 +2343,19 @@ class StringsFr extends Strings {
   String get holidayInternationalDogDay => 'Journée internationale du chien';
 
   @override
+  String get holidayWorldTourismDay => 'Journée mondiale du tourisme';
+
+  @override
+  String get holidayInternationalCoffeeDay => 'Journée internationale du café';
+
+  @override
+  String get holidayInternationalMusicDay =>
+      'Journée internationale de la musique';
+
+  @override
+  String get holidayWorldSmileDay => 'Journée mondiale du sourire';
+
+  @override
   String get language => 'Langue';
 
   @override

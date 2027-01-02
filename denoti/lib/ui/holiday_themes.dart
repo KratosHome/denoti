@@ -81,6 +81,10 @@ extension HolidayLabel on Holiday {
     Holiday.aprilFools => s.holidayAprilFools,
     Holiday.internationalCatDay => s.holidayInternationalCatDay,
     Holiday.internationalDogDay => s.holidayInternationalDogDay,
+    Holiday.worldTourismDay => s.holidayWorldTourismDay,
+    Holiday.internationalCoffeeDay => s.holidayInternationalCoffeeDay,
+    Holiday.worldSmileDay => s.holidayWorldSmileDay,
+    Holiday.internationalMusicDay => s.holidayInternationalMusicDay,
   };
 }
 

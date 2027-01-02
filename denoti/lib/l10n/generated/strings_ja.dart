@@ -4068,7 +4068,7 @@ class StringsJa extends Strings {
 
   @override
   String get healthAutoHint =>
-      '過去の日付も含め、睡眠時間と種目別のワークアウト時間が自動で更新されます。同期がオンの場合、合計時間が信頼できるデバイスに送信されます。';
+      '睡眠時間と各ワークアウトの種類・時間は、過去の日付の分も含めて自動的に更新されます。同期がオンの場合、この情報は信頼済みのデバイスに送信されます。';
 
   @override
   String get healthAutoRemove =>
@@ -4159,6 +4159,9 @@ class StringsJa extends Strings {
 
   @override
   String get healthOverlap => '時間帯が重なるワークアウトは合計に含まれません。';
+
+  @override
+  String get healthWalking => 'ウォーキング';
 
   @override
   String get healthRunning => 'ランニング';

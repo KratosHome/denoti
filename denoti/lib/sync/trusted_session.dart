@@ -8,6 +8,8 @@ import 'trust_client.dart';
 
 export 'trust_client.dart' show VaultFailure;
 
+typedef _HealthFormat = ({int until, bool sessions});
+
 /// A local sealing capability contains no access token or refresh token.
 typedef _QueueTrust = ({
   String profileId,
@@ -15,6 +17,7 @@ typedef _QueueTrust = ({
   DeviceKeys keys,
   Map<String, TrustDevice> approved,
   Map<String, String> categories,
+  Map<String, _HealthFormat> health,
 });
 
 typedef _Saved = ({
@@ -70,8 +73,18 @@ class TrustedSession {
       List.unmodifiable(_readyQueue?.approved.keys ?? const <String>[]);
   bool supportsAppRules(String peer) =>
       _readyQueue?.approved[peer]?.appRules == true;
+
+  _HealthFormat? _rememberedHealth(String peer) {
+    final format = _readyQueue?.health[peer];
+    return format != null &&
+            format.until > DateTime.now().millisecondsSinceEpoch
+        ? format
+        : null;
+  }
+
   bool supportsAreaEntries(String peer) =>
-      _readyQueue?.approved[peer]?.areaEntries == true;
+      _readyQueue?.approved[peer]?.areaEntries == true ||
+      _rememberedHealth(peer) != null;
   bool supportsGoals(String peer) =>
       supportsAreaEntries(peer) && _readyQueue?.approved[peer]?.goals == true;
   bool supportsReminders(String peer) =>
@@ -102,8 +115,13 @@ class TrustedSession {
   bool supportsScreenTime(String peer) =>
       _readyQueue?.approved[peer]?.screenTime == true;
   bool supportsHealthDays(String peer) =>
-      supportsAreaEntries(peer) &&
-      _readyQueue?.approved[peer]?.healthDays == true;
+      (supportsAreaEntries(peer) &&
+          _readyQueue?.approved[peer]?.healthDays == true) ||
+      _rememberedHealth(peer) != null;
+  bool supportsWorkoutSessions(String peer) =>
+      (supportsHealthDays(peer) &&
+          _readyQueue?.approved[peer]?.workoutSessions == true) ||
+      _rememberedHealth(peer)?.sessions == true;
   String? categoriesFor(String peer) => _readyQueue?.categories[peer];
 
   void setCategories(String token) {
@@ -241,6 +259,9 @@ class TrustedSession {
                 if (peer.statsPreferences) 'statsPreferences': true,
                 if (peer.screenTime) 'screenTime': true,
                 if (peer.healthDays) 'healthDays': true,
+                if (peer.workoutSessions) 'workoutSessions': true,
+                if (_queue?.health[peer.id] case final format?)
+                  'healthFormat': [format.until, format.sessions],
                 if (peer.noteFolders) 'noteFolders': true,
                 if (peer.noteSort) 'noteSort': true,
                 if (peer.noteFolderColors) 'noteFolderColors': true,
@@ -296,6 +317,7 @@ class TrustedSession {
       }
       final approved = <String, TrustDevice>{};
       final categories = <String, String>{};
+      final health = <String, _HealthFormat>{};
       if (data['refreshToken'] is String) {
         for (final entry in (data['approved'] as List?) ?? const []) {
           final id = entry['id'] as String;
@@ -312,6 +334,11 @@ class TrustedSession {
               throw const FormatException();
             }
             categories[id] = token as String;
+          }
+          if (entry['healthFormat'] case [int until, bool sessions]) {
+            if (_validHealthCache(until)) {
+              health[id] = (until: until, sessions: sessions);
+            }
           }
           approved[id] = TrustDevice(
             id: id,
@@ -330,6 +357,7 @@ class TrustedSession {
             statsPreferences: entry['statsPreferences'] as bool? ?? false,
             screenTime: entry['screenTime'] as bool? ?? false,
             healthDays: entry['healthDays'] as bool? ?? false,
+            workoutSessions: entry['workoutSessions'] as bool? ?? false,
             noteFolders: entry['noteFolders'] as bool? ?? false,
             noteSort: entry['noteSort'] as bool? ?? false,
             noteFolderColors: entry['noteFolderColors'] as bool? ?? false,
@@ -344,6 +372,7 @@ class TrustedSession {
               keys: keys,
               approved: approved,
               categories: categories,
+              health: health,
             );
       return (data: data, keys: keys, pins: pins, queue: queue);
     });
@@ -651,7 +680,14 @@ class TrustedSession {
     if (keyConflict) throw AuthFailure.conflict;
   }
 
-  bool _updateQueue(List<TrustDevice> devices) {
+  static bool _validHealthCache(int until) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return TrustDevice.validHealthDeadline(until) &&
+        until > now &&
+        until <= now + const Duration(days: 30).inMilliseconds;
+  }
+
+  bool _updateQueue(List<TrustDevice> devices, {bool localRemoval = false}) {
     final approved = <String, TrustDevice>{
       if (_refresh != null)
         for (final d in devices)
@@ -660,12 +696,26 @@ class TrustedSession {
     };
     final previous = _queue?.approved ?? const <String, TrustDevice>{};
     final categories = <String, String>{};
+    final health = <String, _HealthFormat>{};
     for (final peer in approved.values) {
+      final sameKey = previous[peer.id]?.publicKey == peer.publicKey;
+      // A server restart can erase discovery while the peer is offline.
+      // Never infer support from trust alone or extend the original expiry.
+      final until = peer.healthSupportUntil;
+      if (until != null &&
+          peer.areaEntries &&
+          peer.healthDays &&
+          _validHealthCache(until)) {
+        health[peer.id] = (until: until, sessions: peer.workoutSessions);
+      } else if (sameKey && (until == 0 || localRemoval)) {
+        final saved = _queue?.health[peer.id];
+        if (saved != null && _validHealthCache(saved.until)) {
+          health[peer.id] = saved;
+        }
+      }
       // An expired discovery entry cannot undo a custom choice. Retain it
       // only for the same pinned key until an explicit token replaces it.
-      final saved = previous[peer.id]?.publicKey == peer.publicKey
-          ? _queue?.categories[peer.id]
-          : null;
+      final saved = sameKey ? _queue?.categories[peer.id] : null;
       final token = peer.categories ?? (saved == 'v1' ? null : saved);
       if (token != null) categories[peer.id] = token;
     }
@@ -686,6 +736,8 @@ class TrustedSession {
               previous[d.id]?.statsPreferences == d.statsPreferences &&
               previous[d.id]?.screenTime == d.screenTime &&
               previous[d.id]?.healthDays == d.healthDays &&
+              previous[d.id]?.workoutSessions == d.workoutSessions &&
+              _queue?.health[d.id] == health[d.id] &&
               previous[d.id]?.noteFolders == d.noteFolders &&
               previous[d.id]?.noteSort == d.noteSort &&
               previous[d.id]?.noteFolderColors == d.noteFolderColors &&
@@ -705,6 +757,7 @@ class TrustedSession {
             keys: _keys!,
             approved: approved,
             categories: categories,
+            health: health,
           );
     // A consent change invalidates old routes, but is never written to disk.
     return !sameApproval;
@@ -778,6 +831,7 @@ class TrustedSession {
     if (queue != null) {
       _updateQueue(
         queue.approved.values.where((d) => d.id != peer.id).toList(),
+        localRemoval: true,
       );
     }
     _needsSave = true;

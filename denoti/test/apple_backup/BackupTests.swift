@@ -250,6 +250,7 @@ struct BackupTests {
     expect("(SELECT note FROM entries)='synthetic journal marker'")
     expect("(SELECT count(*) FROM local_journal_generation)=0")
     expect("(SELECT count(*) FROM health_days)=0")
+    expect("(SELECT count(*) FROM health_workouts)=0")
     expect("(SELECT count(*) FROM health_import_settings)=0")
     expect("(SELECT id FROM notes)=14")
     expect("(SELECT count(*) FROM note_folders)=2")
@@ -339,15 +340,22 @@ struct BackupTests {
       INSERT INTO sync_screen_packets VALUES(1);
       CREATE TABLE health_days(profile TEXT, summary TEXT);
       INSERT INTO health_days VALUES('local','private-health-marker');
+      CREATE TABLE health_workouts(profile TEXT, summary TEXT);
+      INSERT INTO health_workouts VALUES('local','private-health-workout');
       CREATE TABLE health_import_settings(profile TEXT);
       INSERT INTO health_import_settings VALUES('private-health-settings');
       CREATE TABLE sync_health_packets(sequence INTEGER PRIMARY KEY);
       INSERT INTO sync_pending VALUES(8, CAST('private-health-packet' AS BLOB));
       INSERT INTO sync_health_packets VALUES(8);
+      CREATE TABLE sync_workout_packets(sequence INTEGER PRIMARY KEY);
+      INSERT INTO sync_pending VALUES(9, CAST('private-health-workout-packet' AS BLOB));
+      INSERT INTO sync_workout_packets VALUES(9);
       CREATE TABLE sync_items(scope TEXT, record_id TEXT, kind TEXT, payload TEXT);
       INSERT INTO sync_items VALUES ('x','1','healthDay','private-health-sync');
       CREATE TABLE sync_jobs(scope TEXT, record_id TEXT, payload TEXT);
       INSERT INTO sync_jobs VALUES('x','1','private-health-job');
+      INSERT INTO sync_items VALUES ('x','2','workoutDay','private-health-workout-sync');
+      INSERT INTO sync_jobs VALUES('x','2','private-health-workout-job');
       CREATE TABLE sync_parts(bytes TEXT);
       INSERT INTO sync_parts VALUES('private-health-part');
       CREATE TABLE sync_screen_local(scope TEXT PRIMARY KEY, days TEXT) WITHOUT ROWID;

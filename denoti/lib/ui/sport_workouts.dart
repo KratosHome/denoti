@@ -284,7 +284,9 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
               style: _rowTitle(context),
             ),
           if (remaining.walkingDuration > Duration.zero)
-            Text('${s.walk} · ${_duration(remaining.walkingDuration)}'),
+            Text(
+              '${s.healthWalking} · ${_duration(remaining.walkingDuration)}',
+            ),
           if (skipped.isNotEmpty) ...[
             TextButton(
               key: const ValueKey('health-skipped'),

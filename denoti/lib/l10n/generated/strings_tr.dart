@@ -4224,7 +4224,7 @@ class StringsTr extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Uyku süresi ve aktivite türüne göre antrenman süreleri, önceki günler için de otomatik olarak güncellenir. Eşzamanlama açıksa bu toplamlar güvenilir aygıtlarına gönderilir.';
+      'Uyku süresi ile her antrenmanın türü ve süresi önceki günler için de otomatik olarak güncellenir. Eşzamanlama açıksa bu bilgiler güvenilir aygıtlarınıza gönderilir.';
 
   @override
   String get healthAutoRemove =>
@@ -4317,6 +4317,9 @@ class StringsTr extends Strings {
   @override
   String get healthOverlap =>
       'Zamanları çakışan antrenmanlar toplama dahil edilmez.';
+
+  @override
+  String get healthWalking => 'Yürüyüş';
 
   @override
   String get healthRunning => 'Koşu';

@@ -4285,7 +4285,7 @@ class StringsDe extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Schlafdauer und Trainingszeit je Sportart werden auch für frühere Tage automatisch aktualisiert. Bei aktivierter Synchronisierung werden diese Summen an deine vertrauenswürdigen Geräte übertragen.';
+      'Die Schlafdauer sowie Art und Dauer jedes Trainings werden auch für frühere Tage automatisch aktualisiert. Bei aktivierter Synchronisierung werden diese Daten an deine vertrauenswürdigen Geräte übertragen.';
 
   @override
   String get healthAutoRemove =>
@@ -4380,6 +4380,9 @@ class StringsDe extends Strings {
   @override
   String get healthOverlap =>
       'Zeitlich überlappende Trainings sind von der Summe ausgeschlossen.';
+
+  @override
+  String get healthWalking => 'Gehen';
 
   @override
   String get healthRunning => 'Laufen';

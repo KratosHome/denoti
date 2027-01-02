@@ -1106,6 +1106,97 @@ test('screen time advertises only format support for the trusted key and wakes p
   assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
 });
 
+test('workout details require health support for the current trusted key and a compatible reader', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const health = { 'x-denoti-area-entries': 'v1', 'x-denoti-health-days': 'v1' };
+  const sessions = { ...health, 'x-denoti-workout-sessions': 'v1' };
+  const url = '/v1/trust';
+  async function roster(n: number, headers: Record<string, string> = sessions) {
+    const result = await app.inject({ url, headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  }
+  assert.equal((await app.inject({ url, headers: sessions })).statusCode, 401);
+  const base = { ...peer, areaEntries: true, healthDays: true };
+  assert.deepEqual(await roster(2, health), [base]);
+  assert.deepEqual(await roster(1), [{ ...base, workoutSessions: false }]);
+  assert.deepEqual(await roster(2), [{ ...base, workoutSessions: true }]);
+  assert.deepEqual(await roster(1, health), [base]);
+  assert.deepEqual(await roster(1), [{ ...base, workoutSessions: true }]);
+  assert.deepEqual(await roster(2, { ...health, 'x-denoti-workout-sessions': 'v2' }), [base]);
+  assert.deepEqual(await roster(1), [{ ...base, workoutSessions: false }]);
+  assert.deepEqual(await roster(2, { 'x-denoti-workout-sessions': 'v1' }), [peer]);
+  await roster(2);
+  peer.publicKey = opaque(8);
+  assert.deepEqual(await roster(1), [{ ...peer, areaEntries: false, healthDays: false, workoutSessions: false }]);
+});
+
+test('health discovery distinguishes an unknown format after restart from an explicit downgrade', async t => {
+  const caller = { id: phone.deviceId, platform: 'ios', publicKey: opaque(7), trusted: true, appRules: false };
+  const peer = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true, appRules: false };
+  const open = () => suite(t, async () => [caller, peer]);
+  const first = await open();
+  const watcher = await first.queued(1, 'v1');
+  let app = first.app;
+  const url = '/v1/trust';
+  const days = { 'x-denoti-area-entries': 'v1', 'x-denoti-health-days': 'v1' };
+  const formats = { ...days, 'x-denoti-workout-sessions': 'v1' };
+  const discovery = { ...formats, 'x-denoti-health-discovery': 'v1' };
+  const roster = async (n: number, headers: Record<string, string> = discovery) => {
+    const res = await app.inject({ url, headers: { ...bearer(n), ...headers } });
+    assert.equal(res.statusCode, 200);
+    return res.json().devices[1];
+  };
+  assert.equal((await app.inject({ url, headers: discovery })).statusCode, 401);
+  assert.equal((await roster(1)).healthSupportUntil, 0);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const day = 86_400_000;
+  const earliest = (Math.floor(Date.now() / day) + 30) * day;
+  await roster(2, formats);
+  const supported = await roster(1);
+  assert.equal(supported.healthDays, true);
+  assert.equal(supported.workoutSessions, true);
+  assert.ok(supported.healthSupportUntil >= earliest && supported.healthSupportUntil <= Date.now() + 30 * day);
+  assert.equal(supported.healthSupportUntil % day, 0);
+  assert.ok(!('healthSupportUntil' in await roster(1, formats)));
+  assert.ok(!('healthSupportUntil' in await roster(1, { ...formats, 'x-denoti-health-discovery': 'v2' })));
+  t.mock.timers.tick(day);
+  await roster(2);
+  assert.equal((await roster(1)).healthSupportUntil, supported.healthSupportUntil + day);
+  await setImmediate();
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
+  t.mock.timers.tick(30 * day + 1);
+  assert.equal((await roster(1)).healthSupportUntil, 0);
+  await roster(2);
+  assert.ok((await roster(1)).healthSupportUntil > Date.now());
+  await setImmediate();
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+  const restarted = await open();
+  app = restarted.app;
+  const subscriber = await restarted.queued(1, 'v1');
+  assert.equal((await roster(1)).healthSupportUntil, 0);
+  await roster(2, {});
+  await roster(2, {});
+  assert.ok(!('healthSupportUntil' in await roster(1)));
+  await setImmediate();
+  assert.deepEqual(rosterFrames(subscriber.frames), [hint(1)]);
+  await roster(2, days);
+  assert.equal((await roster(1)).workoutSessions, false);
+  await roster(2, {});
+  const old = await roster(1);
+  assert.equal(old.healthDays, false);
+  assert.ok(!('healthSupportUntil' in old));
+  await roster(2);
+  peer.publicKey = opaque(9);
+  assert.equal((await roster(1)).healthSupportUntil, 0);
+  peer.trusted = false;
+  assert.ok(!('healthSupportUntil' in await roster(1)));
+  peer.trusted = true;
+  caller.trusted = false;
+  assert.ok(!('healthSupportUntil' in await roster(1)));
+});
+
 test('health summaries require area entries, compatible headers and a trusted current key', async t => {
   const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
   const { app, queued } = await suite(t, async () => [{ ...peer, appRules: false }]);

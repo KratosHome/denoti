@@ -73,6 +73,7 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsStatsPreferences,
     bool Function(String peer)? supportsScreenTime,
     bool Function(String peer)? supportsHealthDays,
+    bool Function(String peer)? supportsWorkoutSessions,
     Uri? origin,
     bool Function(String peer)? supportsNoteFolders,
     bool Function(String peer)? supportsNoteSort,
@@ -97,6 +98,7 @@ extension JournalExchange on JournalStore {
     supportsStatsPreferences,
     supportsScreenTime,
     supportsHealthDays,
+    supportsWorkoutSessions,
     origin == null ? profileId : '$origin/$profileId',
     supportsNoteFolders,
     supportsNoteSort,
@@ -127,6 +129,7 @@ class JournalSync {
     this._statsPreferenceSupport,
     this._screenTimeSupport,
     this._healthSupport,
+    this._workoutSupport,
     this._healthProfile,
     this._noteFolderSupport,
     this._noteSortSupport,
@@ -220,6 +223,7 @@ class JournalSync {
   final bool Function(String peer)? _statsPreferenceSupport;
   final bool Function(String peer)? _screenTimeSupport;
   final bool Function(String peer)? _healthSupport;
+  final bool Function(String peer)? _workoutSupport;
   final String _healthProfile;
   final bool Function(String peer)? _noteFolderSupport;
   final bool Function(String peer)? _noteSortSupport;

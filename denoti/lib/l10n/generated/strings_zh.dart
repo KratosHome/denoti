@@ -4025,7 +4025,7 @@ class StringsZh extends Strings {
 
   @override
   String get healthAutoHint =>
-      '睡眠时长和各类运动的训练时长会自动更新，包括之前几天的数据。开启同步后，这些汇总数据会发送到你的受信任设备。';
+      '睡眠时长以及每次锻炼的类型和时长都会自动更新，包括之前几天的数据。开启同步后，这些信息会发送到你的受信任设备。';
 
   @override
   String get healthAutoRemove => '要从日记和已同步的设备中移除已关闭类别的自动汇总数据吗？手动记录会保留。';
@@ -4113,6 +4113,9 @@ class StringsZh extends Strings {
 
   @override
   String get healthOverlap => '时间重叠的体能训练不计入总时长。';
+
+  @override
+  String get healthWalking => '步行';
 
   @override
   String get healthRunning => '跑步';

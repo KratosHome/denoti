@@ -4239,7 +4239,7 @@ class StringsVi extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Thời lượng ngủ và thời gian tập luyện theo từng loại hoạt động sẽ tự động cập nhật, kể cả cho những ngày trước. Nếu bật đồng bộ hóa, các tổng thời gian này sẽ được gửi đến thiết bị đáng tin cậy của bạn.';
+      'Thời lượng ngủ cùng loại hình và thời lượng của từng buổi tập sẽ tự động cập nhật, kể cả cho những ngày trước. Khi bật đồng bộ hóa, thông tin này được gửi đến các thiết bị đáng tin cậy của bạn.';
 
   @override
   String get healthAutoRemove =>
@@ -4333,6 +4333,9 @@ class StringsVi extends Strings {
   @override
   String get healthOverlap =>
       'Các buổi tập trùng thời gian không được tính vào tổng thời lượng.';
+
+  @override
+  String get healthWalking => 'Đi bộ';
 
   @override
   String get healthRunning => 'Chạy bộ';

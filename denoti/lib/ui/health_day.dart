@@ -258,7 +258,9 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
             for (final item in result.preview.included)
               _workout(result, item, showDistance: false),
             if (result.preview.walkingDuration > Duration.zero)
-              Text('${s.walk} · ${_duration(result.preview.walkingDuration)}'),
+              Text(
+                '${s.healthWalking} · ${_duration(result.preview.walkingDuration)}',
+              ),
             if (manual > Duration.zero) ...[
               Text('${s.healthManual} · ${_duration(manual)}'),
               Text(

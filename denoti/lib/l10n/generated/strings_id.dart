@@ -4256,7 +4256,7 @@ class StringsId extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Durasi tidur dan waktu latihan per jenis aktivitas diperbarui secara otomatis, termasuk untuk hari-hari sebelumnya. Jika sinkronisasi aktif, total ini dikirim ke perangkat tepercaya kamu.';
+      'Durasi tidur serta jenis dan durasi setiap latihan diperbarui secara otomatis, termasuk untuk hari-hari sebelumnya. Jika sinkronisasi aktif, data ini dikirim ke perangkat tepercaya Anda.';
 
   @override
   String get healthAutoRemove =>
@@ -4350,6 +4350,9 @@ class StringsId extends Strings {
   @override
   String get healthOverlap =>
       'Latihan yang waktunya tumpang tindih tidak masuk dalam total.';
+
+  @override
+  String get healthWalking => 'Jalan kaki';
 
   @override
   String get healthRunning => 'Lari';

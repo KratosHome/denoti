@@ -4193,7 +4193,7 @@ class StringsAr extends Strings {
 
   @override
   String get healthAutoHint =>
-      'تُحدَّث مدة النوم ومدة التمارين حسب نوع النشاط تلقائيًا، بما في ذلك الأيام السابقة. عند تفعيل المزامنة، تُرسَل هذه الإجماليات إلى أجهزتك الموثوقة.';
+      'يتم تحديث مدة النوم ونوع كل تمرين ومدته تلقائيًا، بما في ذلك الأيام السابقة. عند تفعيل المزامنة، تُرسل هذه البيانات إلى أجهزتك الموثوقة.';
 
   @override
   String get healthAutoRemove =>
@@ -4286,6 +4286,9 @@ class StringsAr extends Strings {
 
   @override
   String get healthOverlap => 'تُستبعد التمارين المتداخلة من المجموع.';
+
+  @override
+  String get healthWalking => 'المشي';
 
   @override
   String get healthRunning => 'الجري';

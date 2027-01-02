@@ -53,6 +53,8 @@ class _Service {
           String? statsPreferences,
           String? screenTime,
           String? healthDays,
+          String? workoutSessions,
+          String? healthDiscovery,
           String? noteFolders,
           String? noteSort,
           String? noteFolderColors,
@@ -80,6 +82,8 @@ class _Service {
       statsPreferences: request.headers.value('X-Denoti-Stats-Preferences'),
       screenTime: request.headers.value('X-Denoti-Screen-Time'),
       healthDays: request.headers.value('X-Denoti-Health-Days'),
+      workoutSessions: request.headers.value('X-Denoti-Workout-Sessions'),
+      healthDiscovery: request.headers.value('X-Denoti-Health-Discovery'),
       noteFolders: request.headers.value('X-Denoti-Note-Folders'),
       noteSort: request.headers.value('X-Denoti-Note-Sort'),
       noteFolderColors: request.headers.value('X-Denoti-Note-Folder-Colors'),
@@ -279,6 +283,7 @@ void main() {
     expect(peer.preferences, isFalse);
     expect(peer.screenTime, isFalse);
     expect(peer.healthDays, isFalse);
+    expect(peer.workoutSessions, isFalse);
     expect(peer.holidayPreferences, isFalse);
     expect(peer.noteFolders, isFalse);
     expect(peer.noteSort, isFalse);
@@ -303,7 +308,11 @@ void main() {
     expect(s.calls.first.statsPreferences, 'v1');
     expect(s.calls.first.screenTime, 'v1');
     expect(s.calls.first.healthDays, 'v1');
+    expect(s.calls.first.workoutSessions, 'v1');
+    expect(s.calls.first.healthDiscovery, 'v1');
+    expect(s.calls.skip(1).map((c) => c.healthDiscovery), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.healthDays), everyElement(isNull));
+    expect(s.calls.skip(1).map((c) => c.workoutSessions), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.screenTime), everyElement(isNull));
     expect(s.calls.first.noteFolders, 'v1');
     expect(s.calls.skip(1).map((c) => c.noteFolders), everyElement(isNull));
@@ -605,6 +614,23 @@ void main() {
 
   _httpTest('Health summaries require a trusted area entries peer', (s) async {
     final peer = {..._device, 'trusted': true, 'areaEntries': true};
+    final deadline = DateTime.utc(2027, 1, 31).millisecondsSinceEpoch;
+    final unknown = {
+      ...peer,
+      'areaEntries': false,
+      'healthDays': false,
+      'healthSupportUntil': 0,
+    };
+    for (final entry in [
+      unknown,
+      {...peer, 'healthDays': true, 'healthSupportUntil': deadline},
+    ]) {
+      s.response = {
+        'devices': [entry],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.healthSupportUntil, entry['healthSupportUntil']);
+    }
     for (final support in [true, false, null]) {
       s.response = {
         'devices': [
@@ -613,6 +639,16 @@ void main() {
       };
       final device = (await s.api.devices(_token)).single;
       expect(device.healthDays, support == true);
+      expect(device.workoutSessions, isFalse);
+      s.response = {
+        'devices': [
+          {...peer, 'healthDays': true, 'workoutSessions': ?support},
+        ],
+      };
+      expect(
+        (await s.api.devices(_token)).single.workoutSessions,
+        support == true,
+      );
       expect(s.calls.last.areaEntries, 'v1');
       expect(s.calls.last.healthDays, 'v1');
       expect(s.calls.last.body, isNull);
@@ -623,6 +659,15 @@ void main() {
       {...peer, 'areaEntries': false, 'healthDays': true},
       for (final value in [1, null, 'true']) {...peer, 'healthDays': value},
       {...peer, 'healthDays': true, 'sleep': 420},
+      {...peer, 'workoutSessions': false},
+      {...unknown, 'trusted': false},
+      {...unknown, 'areaEntries': true},
+      {...unknown, 'healthSupportUntil': deadline},
+      {...peer, 'healthSupportUntil': 0},
+      for (final value in [null, 'true', 0, 1234, -1])
+        {...peer, 'healthDays': true, 'healthSupportUntil': value},
+      {...peer, 'healthDays': false, 'workoutSessions': true},
+      {...peer, 'healthDays': true, 'workoutSessions': 1},
     ]) {
       s.response = {
         'devices': [invalid],

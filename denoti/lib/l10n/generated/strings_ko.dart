@@ -4077,7 +4077,7 @@ class StringsKo extends Strings {
 
   @override
   String get healthAutoHint =>
-      '이전 날짜를 포함해 수면 시간과 운동 종류별 시간이 자동으로 업데이트됩니다. 동기화가 켜져 있으면 이 합계가 신뢰하는 기기로 전송됩니다.';
+      '이전 날짜를 포함해 수면 시간과 각 운동의 종류 및 시간이 자동으로 업데이트됩니다. 동기화를 켜면 이 정보가 신뢰하는 기기로 전송됩니다.';
 
   @override
   String get healthAutoRemove =>
@@ -4168,6 +4168,9 @@ class StringsKo extends Strings {
 
   @override
   String get healthOverlap => '시간이 겹치는 운동은 합계에서 제외됩니다.';
+
+  @override
+  String get healthWalking => '걷기';
 
   @override
   String get healthRunning => '달리기';

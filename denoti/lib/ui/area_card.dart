@@ -445,6 +445,7 @@ class _AreaCardState extends State<AreaCard> {
     final id = area.id;
     final title = areaTitle(s, area);
     final store = widget.store;
+    final summary = _areaTime(s, id, widget.healthSummary, _entry);
     final timer = store == null
         ? null
         : WorkTimerButton(
@@ -452,6 +453,7 @@ class _AreaCardState extends State<AreaCard> {
             initialWork: widget.initialWork,
             target: WorkTarget.area(id, widget.day),
             readOnly: closed,
+            summary: summary,
             title: title,
             areaId: id,
           );
@@ -490,18 +492,35 @@ class _AreaCardState extends State<AreaCard> {
               onChanged: (_) => _setClosed(!closed),
             ),
           );
-    final controls = Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: timer,
-          ),
-        ),
-        ...actions,
-      ],
-    );
+    final controls = summary != null && timer != null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (closed)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: actions,
+                ),
+              timer,
+            ],
+          )
+        : Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: timer,
+                ),
+              ),
+              ...actions,
+            ],
+          );
     final details = [
+      if (summary != null && store == null)
+        _SummaryText(
+          key: ValueKey('area-$id-health-summary'),
+          summary: summary,
+        ),
       const SizedBox(height: 14),
       _AreaFields(
         key: ValueKey((id, widget.day, _revision)),
@@ -551,11 +570,13 @@ class _AreaCardState extends State<AreaCard> {
         children: [
           LayoutBuilder(
             builder: (context, bounds) {
-              final narrow = timer != null && bounds.maxWidth < 446;
+              final narrow =
+                  timer != null && (summary != null || bounds.maxWidth < 446);
               final heading = Row(
                 children: [
                   Expanded(child: _heading(title)),
-                  if (!narrow) ...[?timer, ...actions],
+                  if (!narrow) ?timer,
+                  if (!narrow || summary != null) ...actions,
                   ?check,
                 ],
               );
@@ -823,6 +844,11 @@ class _AreaFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (expanded) ...[
+          if (_areaTime(s, id, healthSummary, entry) case final summary?)
+            _SummaryText(
+              key: ValueKey('$prefix-health-summary'),
+              summary: summary,
+            ),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             spacing: 8,
@@ -877,15 +903,6 @@ class _AreaFields extends StatelessWidget {
           onChanged: (note) => onChanged(readEntry().copyWith(note: note)),
         ),
         if (isSport || id == 'sleep') ...[
-          if (imported)
-            _ImportedDuration(
-              key: ValueKey('$prefix-health-summary'),
-              summary: healthSummary!,
-              sport: isSport,
-              manualMinutes: isSport && entry.validDuration(id)
-                  ? entry.duration ?? 0
-                  : 0,
-            ),
           // A measurement can arrive while the user is typing. Never replace
           // their focused field or prefill it with a second copy of the time.
           Focus(
@@ -912,78 +929,96 @@ class _AreaFields extends StatelessWidget {
   }
 }
 
-class _ImportedDuration extends StatelessWidget {
-  const _ImportedDuration({
-    required super.key,
-    required this.summary,
-    required this.sport,
-    required this.manualMinutes,
-  });
+DailyTimerSummary? _areaTime(
+  Strings s,
+  String id,
+  HealthDaySummary? summary,
+  AreaEntry entry,
+) {
+  if (summary == null || (id != 'sport' && id != 'sleep')) return null;
+  final sport = id == 'sport';
+  final measured = sport ? summary.sport : summary.sleep;
+  if (measured == Duration.zero) return null;
+  final manual = sport && entry.validDuration(id)
+      ? Duration(minutes: entry.duration ?? 0)
+      : Duration.zero;
+  final parts = [
+    if (sport)
+      for (final item in summary.workoutSessions)
+        (workoutLabel(s, item.kind), item.duration)
+    else ...[
+      if (summary.night > Duration.zero) (s.healthNight, summary.night),
+      if (summary.nap > Duration.zero) (s.healthNap, summary.nap),
+    ],
+    if (manual > Duration.zero) (s.healthManual, manual),
+  ];
+  return (
+    label: parts.length == 1 ? parts.single.$1 : s.healthTotal,
+    total: measured + manual,
+    details: parts.length < 2 ? null : _TimeDetails(parts),
+  );
+}
 
-  final HealthDaySummary summary;
-  final bool sport;
-  final int manualMinutes;
+class _TimeDetails extends StatelessWidget {
+  const _TimeDetails(this.parts);
+
+  final List<(String, Duration)> parts;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    String line(String name, Duration value) =>
-        '$name · ${healthDuration(s, value)}';
-    final parts = [
-      if (sport)
-        for (final item in summary.workouts.entries)
-          line(workoutLabel(s, item.key), item.value)
-      else ...[
-        if (summary.night > Duration.zero) line(s.healthNight, summary.night),
-        if (summary.nap > Duration.zero) line(s.healthNap, summary.nap),
-      ],
-    ];
-    final combined = parts.length > 1 || manualMinutes > 0;
-    final total = sport
-        ? summary.sport + Duration(minutes: manualMinutes)
-        : summary.sleep;
-    final palette = context.palette;
-    final title = TextStyle(
-      color: palette.text,
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              Icons.timer_outlined,
-              size: 18,
-              color: areaColor(sport ? 'sport' : 'sleep', palette),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                if (combined) Text(line(s.healthTotal, total), style: title),
-                for (final part in parts)
-                  Text(
-                    part,
-                    semanticsLabel: '${s.healthFrom} · $part',
-                    style: combined
-                        ? TextStyle(
-                            color: palette.muted,
-                            fontWeight: FontWeight.w600,
-                          )
-                        : title,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    Widget row((String, Duration) item) {
+      final line = '${item.$1} · ${healthDuration(s, item.$2)}';
+      return Text(
+        line,
+        semanticsLabel: item.$1 == s.healthManual
+            ? line
+            : '${s.healthFrom} · $line',
+        style: TextStyle(
+          color: context.palette.text,
+          fontWeight: FontWeight.w600,
+        ),
+      );
+    }
+
+    if (parts.length > 6) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 240),
+        child: ListView.separated(
+          primary: false,
+          shrinkWrap: true,
+          itemBuilder: (_, index) => row(parts[index]),
+          separatorBuilder: (_, _) => const SizedBox(height: 6),
+          itemCount: parts.length,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: parts.map(row).toList(),
     );
   }
+}
+
+class _SummaryText extends StatelessWidget {
+  const _SummaryText({required super.key, required this.summary});
+
+  final DailyTimerSummary summary;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Text(
+          '${summary.label} · ${healthDuration(Strings.of(context), summary.total)}',
+          style: _title.copyWith(color: context.palette.text),
+        ),
+        ?summary.details,
+      ],
+    ),
+  );
 }

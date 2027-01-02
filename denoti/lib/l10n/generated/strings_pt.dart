@@ -4262,7 +4262,7 @@ class StringsPt extends Strings {
 
   @override
   String get healthAutoHint =>
-      'A duração do sono e o tempo de treino por atividade serão atualizados automaticamente, inclusive nos dias anteriores. Com a sincronização ativada, esses totais serão enviados aos seus dispositivos de confiança.';
+      'A duração do sono, o tipo e a duração de cada treino serão atualizados automaticamente, inclusive nos dias anteriores. Com a sincronização ativada, esses dados serão enviados aos seus dispositivos de confiança.';
 
   @override
   String get healthAutoRemove =>
@@ -4356,6 +4356,9 @@ class StringsPt extends Strings {
   @override
   String get healthOverlap =>
       'Treinos com horários sobrepostos ficam fora do total.';
+
+  @override
+  String get healthWalking => 'Caminhada';
 
   @override
   String get healthRunning => 'Corrida';

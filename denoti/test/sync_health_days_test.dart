@@ -6,6 +6,7 @@ import 'package:denoti/health/workout_import.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'journal_test_client.dart';
 
@@ -111,6 +112,63 @@ void main() {
     await phone.sync.enable();
     await mac.sync.enable();
   }
+
+  test('upgrade repairs missing sleep once from the importing phone, preserving revisions', () async {
+    final dir = Directory.systemTemp.createTempSync('health-upgrade-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final id = phone.id;
+    JournalTestClient open() =>
+        JournalTestClient(id, mac.id, directory: dir)..healthDays = true;
+    phone.close();
+    phone = open();
+    phone.store.setHealthImportSettings(_profile, sleep: true, workouts: false);
+    final dates = List.generate(9, (i) => DateTime(2026, 12, 31 - i * 2));
+    phone.store.updateHealthDays(
+      _profile,
+      dates.last,
+      dates.first,
+      {for (final day in dates) day: _both},
+      sleep: true,
+      workouts: true,
+    );
+    await enable();
+    final originals = {
+      for (final record in phone.records)
+        if (record.values()['area'] == 'sleep')
+          record.values()['day']: record.encode(),
+    };
+    expect(originals, hasLength(dates.length));
+    phone.close();
+    // Model the earlier schema and an incomplete transfer with no pending job.
+    final db = sqlite3.open('${dir.path}/denoti.sqlite');
+    try {
+      db.execute(
+        'PRAGMA foreign_keys=ON; DELETE FROM sync_pending; DROP TABLE sync_workout_targets;',
+      );
+    } finally {
+      db.close();
+    }
+    phone = open()..healthDays = false;
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+    phone.healthDays = true;
+    await phone.sync.prepare();
+    final recent = dates.take(7);
+    expect(
+      phone.records.map((r) => r.encode()),
+      unorderedEquals(
+        recent.map((day) => originals[day.toIso8601String().substring(0, 10)]),
+      ),
+    );
+    await phone.send(mac);
+    expect(mac.store.healthDays(_profile, dates.last, dates.first), {
+      for (final day in recent) day: _sleep,
+    });
+    phone.close();
+    phone = open();
+    await phone.sync.prepare();
+    expect(phone.records, isEmpty);
+  });
 
   test('Only current profile totals reach a compatible peer, with no duplicate delivery', () async {
     _write(phone.store, _sleep, profile: 'local');
@@ -218,6 +276,94 @@ void main() {
     expect(_read(mac.store), isNull);
     expect(await accept(record), isTrue);
     expect(_read(mac.store), _sleep);
+  });
+
+  final activities = HealthDaySummary.fromWorkouts(const [
+    (kind: WorkoutKind.running, duration: Duration(minutes: 20)),
+    (kind: WorkoutKind.walking, duration: Duration(minutes: 15)),
+    (kind: WorkoutKind.running, duration: Duration(minutes: 25)),
+  ]);
+
+  test('workout detail is backfilled only for upgraded peers and never doubles a total', () async {
+    await enable();
+    _write(phone.store, activities);
+    await phone.sync.prepare();
+    expect(phone.records.single.kind, 'healthDay');
+    await phone.send(mac);
+    expect(_read(mac.store)!.workoutSessions, hasLength(2));
+    expect(_read(mac.store)!.sport, const Duration(hours: 1));
+    phone.workoutSessions = true;
+    mac.workoutSessions = true;
+    await mac.sync.prepare();
+    await phone.sync.prepare();
+    final record = phone.records.single;
+    expect(record.kind, 'workoutDay');
+    expect(
+      record.values()['summary'],
+      '[["running",1200000],["walking",900000],["running",1500000]]',
+    );
+    await phone.send(mac);
+    expect(_read(mac.store), activities);
+    expect(_read(mac.store)!.sport, const Duration(hours: 1));
+    expect(_read(mac.store)!.walk, const Duration(minutes: 15));
+    await mac.sync.prepare();
+    expect(mac.records, isEmpty);
+    final changed = HealthDaySummary.fromWorkouts(
+      activities.workoutSessions.reversed,
+    );
+    _write(phone.store, changed);
+    await phone.sync.prepare();
+    expect(phone.records.single.kind, 'workoutDay');
+    await phone.send(mac);
+    expect(_read(mac.store)!.workoutSessions, changed.workoutSessions);
+    _write(phone.store, null);
+    await phone.sync.prepare();
+    expect(phone.records, hasLength(2));
+    for (final item in phone.records) {
+      expect(item.deleted, isTrue);
+      expect(item.values()['summary'], isNull);
+    }
+    await phone.send(mac);
+    expect(_read(mac.store), isNull);
+    expect(
+      await mac.sync.receive(phone.id, SyncChange.uuid(), record.bytes()),
+      isTrue,
+    );
+    expect(_read(mac.store), isNull);
+  });
+
+  test('out-of-order sessions require matching totals and reject raw data and missing consent', () async {
+    phone.workoutSessions = true;
+    mac.workoutSessions = true;
+    await enable();
+    _write(phone.store, activities);
+    await phone.sync.prepare();
+    final details = phone.records.singleWhere((r) => r.kind == 'workoutDay');
+    final total = phone.records.singleWhere((r) => r.kind == 'healthDay');
+    Future<bool> accept(JournalRecord record) =>
+        mac.sync.receive(phone.id, SyncChange.uuid(), record.bytes());
+    mac.healthDays = false;
+    expect(await accept(details), isFalse);
+    mac.healthDays = true;
+    mac.workoutSessions = false;
+    expect(await accept(details), isFalse);
+    mac.workoutSessions = true;
+    mac.sync.setCategories({SyncCategory.areas});
+    expect(await accept(details), isFalse);
+    mac.sync.setCategories({SyncCategory.areas, SyncCategory.entries});
+    for (final patch in [
+      {'day': '2027-01-02'},
+      {'summary': '[["walking",300, "private"],["walking",600]]'},
+      {'summary': '[["running",300],["running",0]]'},
+      {'summary': '[]'},
+      {'summary': null},
+    ]) {
+      expect(await accept(details.edit(phone.id, patch)), isFalse);
+    }
+    expect(await accept(details), isTrue);
+    expect(_read(mac.store), isNull);
+    expect(await accept(total), isTrue);
+    expect(_read(mac.store)!.workoutSessions, activities.workoutSessions);
   });
 
   test(

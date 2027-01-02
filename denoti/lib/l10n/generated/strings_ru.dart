@@ -4241,7 +4241,7 @@ class StringsRu extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Время сна и длительность тренировок по видам спорта будут обновляться автоматически, в том числе за прошлые дни. Если синхронизация включена, эти итоги будут передаваться на доверенные устройства.';
+      'Длительность сна, вид и продолжительность каждой тренировки будут обновляться автоматически, в том числе за предыдущие дни. Если синхронизация включена, эти данные будут передаваться на доверенные устройства.';
 
   @override
   String get healthAutoRemove =>
@@ -4334,6 +4334,9 @@ class StringsRu extends Strings {
   @override
   String get healthOverlap =>
       'Пересекающиеся по времени тренировки не входят в итог.';
+
+  @override
+  String get healthWalking => 'Ходьба';
 
   @override
   String get healthRunning => 'Бег';

@@ -4280,7 +4280,7 @@ class StringsFr extends Strings {
 
   @override
   String get healthAutoHint =>
-      'La durée du sommeil et le temps d’entraînement par activité se mettent à jour automatiquement, y compris pour les jours précédents. Si la synchronisation est activée, ces totaux sont transmis à vos appareils de confiance.';
+      'La durée du sommeil ainsi que le type et la durée de chaque entraînement sont mis à jour automatiquement, y compris pour les jours précédents. Si la synchronisation est activée, ces données sont envoyées à vos appareils de confiance.';
 
   @override
   String get healthAutoRemove =>
@@ -4374,6 +4374,9 @@ class StringsFr extends Strings {
   @override
   String get healthOverlap =>
       'Les entraînements qui se chevauchent sont exclus du total.';
+
+  @override
+  String get healthWalking => 'Marche';
 
   @override
   String get healthRunning => 'Course à pied';

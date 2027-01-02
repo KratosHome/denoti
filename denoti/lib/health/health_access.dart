@@ -107,7 +107,7 @@ _History _sleepHistory(List<ImportedSleepSample?> samples) {
 }
 
 _History _workoutHistory(List<ImportedWorkout> items) {
-  final days = <DateTime, Map<WorkoutKind, Duration>>{};
+  final days = <DateTime, List<WorkoutSession>>{};
   for (final workout in _nonOverlapping<ImportedWorkout>([
     for (final item in items)
       (
@@ -120,13 +120,13 @@ _History _workoutHistory(List<ImportedWorkout> items) {
         value: item,
       ),
   ])) {
-    final totals = days[_localDay(workout.start)] ??= {};
-    totals[workout.kind] =
-        (totals[workout.kind] ?? Duration.zero) + workout.activeDuration;
+    final sessions = days[_localDay(workout.start)] ??= [];
+    sessions.add((kind: workout.kind, duration: workout.activeDuration));
   }
   return Map.unmodifiable({
     for (final day in days.entries)
-      day.key: HealthDaySummary(workouts: Map.unmodifiable(day.value)),
+      // The interval selection backtracks from the last activity of the day.
+      day.key: HealthDaySummary.fromWorkouts(day.value.reversed),
   });
 }
 

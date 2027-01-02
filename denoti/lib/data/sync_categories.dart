@@ -5,7 +5,7 @@ part of 'journal_store.dart';
 enum SyncCategory {
   day(1, {'day'}),
   areas(2, {'area', 'areaFields', 'areaOrder'}),
-  entries(4, {'areaEntry', 'areaClosure', 'healthDay'}, {areas}),
+  entries(4, {'areaEntry', 'areaClosure', 'healthDay', 'workoutDay'}, {areas}),
   plans(8, {'plan', 'subtask'}, {areas}),
   notes(
     16,

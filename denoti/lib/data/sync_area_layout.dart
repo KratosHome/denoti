@@ -34,10 +34,59 @@ extension _SyncAreaLayout on _ExchangeData {
     return refs.map(localEntryArea).toList();
   }
 
+  // The area definition already appends its own card on every device.
+  // Do not manufacture a new choice of order just because the list grew.
+  bool onlyAppendedAreas(_StoredItem? old, JournalFields patch) {
+    if (old == null || !old.record.conflicting('order')) return false;
+    final before = (jsonDecode(old.values['order']!) as List).cast<String>();
+    final after = (jsonDecode(patch['order']!) as List).cast<String>();
+    return after.length > before.length &&
+        before.indexed.every((item) => after[item.$1] == item.$2);
+  }
+
+  // Older builds kept conflicting order heads after a later move. Each
+  // move also wrote the live flag with the same operation ID and the full
+  // clock. Only recover a move that demonstrably saw every other variant.
+  String? _laterAreaOrder(JournalRecord record) {
+    final live = record.heads['deleted']!.singleOrNull;
+    if (live == null || live.value != '0') return null;
+    final versions = record.heads['order']!;
+    final latest = versions
+        .where((v) => v.id == live.id && v.device == live.device)
+        .singleOrNull;
+    if (latest == null) return null;
+    final refs = (jsonDecode(latest.value!) as List).toSet();
+    for (final version in versions) {
+      if (version.clock.entries.any(
+        (e) => (live.clock[e.key] ?? 0) < e.value,
+      )) {
+        return null;
+      }
+      final ids = jsonDecode(version.value!) as List;
+      if (ids.length != refs.length || !refs.containsAll(ids)) return null;
+    }
+    return latest.value;
+  }
+
+  bool recoverAreaOrder() {
+    final row = db.select(
+      "SELECT * FROM sync_items WHERE scope=? AND kind='areaOrder' AND local_id=? AND conflicted=1",
+      [scope, _areaOrderKey],
+    ).firstOrNull;
+    if (row == null || !localAllows('areaOrder')) return false;
+    final old = _item(row);
+    final order = _laterAreaOrder(old.record);
+    if (order == null) return false;
+    _apply(old.record.edit(deviceId, {'order': order}, resolving: true), old);
+    return true;
+  }
+
   // Simultaneous additions on separate devices may have a compatible
   // order. Keep every ordering constraint and break ties using wire IDs.
   // A cycle means the users actually disagreed and requires a choice.
   String? mergedAreaOrder(JournalRecord record) {
+    final later = _laterAreaOrder(record);
+    if (later != null) return later;
     final successors = <String, Set<String>>{};
     final incoming = <String, int>{};
     for (final version in record.heads['order']!) {

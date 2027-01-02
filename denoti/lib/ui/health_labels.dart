@@ -14,7 +14,7 @@ String healthDuration(Strings s, Duration duration) {
 }
 
 String workoutLabel(Strings s, WorkoutKind kind) => switch (kind) {
-  WorkoutKind.walking => s.walk,
+  WorkoutKind.walking => s.healthWalking,
   WorkoutKind.running => s.healthRunning,
   WorkoutKind.cycling => s.healthCycling,
   WorkoutKind.swimming => s.healthSwimming,

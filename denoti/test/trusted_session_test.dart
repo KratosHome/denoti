@@ -53,6 +53,7 @@ TrustDevice _peer(
   bool noteFolderColors = false,
   bool screenTime = false,
   bool healthDays = false,
+  bool workoutSessions = false,
   String? categories,
   bool attachments = false,
   bool accountSync = false,
@@ -75,6 +76,7 @@ TrustDevice _peer(
   noteFolderColors: noteFolderColors,
   screenTime: screenTime,
   healthDays: healthDays,
+  workoutSessions: workoutSessions,
   categories: categories,
   attachments: attachments,
   accountSync: accountSync,
@@ -671,6 +673,7 @@ void main() {
         bool noteFolderColors = true,
         bool screenTime = true,
         bool healthDays = true,
+        bool workoutSessions = true,
       }) => _peer(
         key,
         areaEntries: true,
@@ -686,6 +689,7 @@ void main() {
         noteFolderColors: noteFolderColors,
         screenTime: screenTime,
         healthDays: healthDays,
+        workoutSessions: workoutSessions,
       );
       final peer = api.peer = device();
       await current.enroll();
@@ -710,6 +714,8 @@ void main() {
       expect(current.supportsHealthDays(_here), isFalse);
       for (final next in [
         device(screenTime: false),
+        device(),
+        device(workoutSessions: false),
         device(),
         device(healthDays: false),
         device(),
@@ -740,6 +746,10 @@ void main() {
           expect(client.supportsReminders(_there), next.reminders);
           expect(client.supportsScreenTime(_there), next.screenTime);
           expect(client.supportsHealthDays(_there), next.healthDays);
+          expect(
+            client.supportsWorkoutSessions(_there),
+            next.healthDays && next.workoutSessions,
+          );
           expect(client.supportsPreferences(_there), next.preferences);
           expect(
             client.supportsHolidayPreferences(_there),

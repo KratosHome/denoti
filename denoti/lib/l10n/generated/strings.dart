@@ -7981,7 +7981,7 @@ abstract class Strings {
   /// No description provided for @healthAutoHint.
   ///
   /// In en, this message translates to:
-  /// **'Sleep duration and workout time by activity type update automatically, including for previous days. When sync is on, these totals are shared with your trusted devices.'**
+  /// **'Sleep duration and the type and duration of each workout update automatically, including for previous days. When sync is on, this information is shared with your trusted devices.'**
   String get healthAutoHint;
 
   /// No description provided for @healthAutoRemove.
@@ -8145,6 +8145,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Overlapping workouts are excluded from the total.'**
   String get healthOverlap;
+
+  /// No description provided for @healthWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get healthWalking;
 
   /// No description provided for @healthRunning.
   ///

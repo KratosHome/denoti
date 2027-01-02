@@ -4235,7 +4235,7 @@ class StringsHi extends Strings {
 
   @override
   String get healthAutoHint =>
-      'नींद की अवधि और हर तरह के वर्कआउट का समय अपने आप अपडेट होगा, पिछले दिनों के लिए भी। सिंक चालू होने पर ये सारांश आपके भरोसेमंद डिवाइसों पर भेजे जाएँगे।';
+      'नींद की अवधि और हर वर्कआउट का प्रकार और अवधि अपने आप अपडेट होंगे, पिछले दिनों के लिए भी। सिंक चालू होने पर यह जानकारी आपके भरोसेमंद डिवाइस पर भेजी जाएगी।';
 
   @override
   String get healthAutoRemove =>
@@ -4328,6 +4328,9 @@ class StringsHi extends Strings {
   @override
   String get healthOverlap =>
       'जिन वर्कआउट का समय आपस में टकराता है, उन्हें कुल समय में नहीं गिना जाता।';
+
+  @override
+  String get healthWalking => 'पैदल चलना';
 
   @override
   String get healthRunning => 'दौड़ना';

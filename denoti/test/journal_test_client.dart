@@ -26,6 +26,7 @@ class JournalTestClient {
       supportsHolidayPreferences: (_) => holidayPreferences,
       supportsStatsPreferences: (_) => statsPreferences,
       supportsHealthDays: (_) => healthDays,
+      supportsWorkoutSessions: (_) => workoutSessions,
       supportsNoteFolders: (_) => noteFolders,
       supportsNoteSort: (_) => noteSort,
       supportsNoteFolderColors: (_) => noteFolderColors,
@@ -45,6 +46,7 @@ class JournalTestClient {
   bool holidayPreferences = false;
   bool statsPreferences = false;
   bool healthDays = false;
+  bool workoutSessions = false;
   bool noteFolders = false;
   bool noteSort = false;
   bool noteFolderColors = false;

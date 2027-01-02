@@ -441,11 +441,14 @@ void main() {
       expect(sinks.keys, unorderedEquals([historyWorkouts, historySleep]));
       expect(_key('health-manual'), findsNothing);
       await returnToDay(t);
-      expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
+      expect(find.text(s.healthNight), findsOneWidget);
+      expect(find.text('07:40:00'), findsOneWidget);
       expect(_key('area-sport-health-summary'), findsNothing);
       await t.choose(_key('day-1'));
-      expect(find.text('${s.healthRunning} · 40 хв'), findsOneWidget);
-      expect(find.text('${s.healthNight} · 8 год 15 хв'), findsOneWidget);
+      expect(find.text(s.healthRunning), findsOneWidget);
+      expect(find.text('00:40:00'), findsOneWidget);
+      expect(find.text(s.healthNight), findsOneWidget);
+      expect(find.text('08:15:00'), findsOneWidget);
       expect(find.textContaining('Example Watch'), findsNothing);
       expect(_key('area-sport-duration'), findsNothing);
       expect(_key('area-sleep-duration'), findsNothing);
@@ -457,8 +460,10 @@ void main() {
       );
       update(channel: historySleep, deleted: ['earlier-night']);
       await t.pumpAndSettle();
-      expect(find.text('${s.healthSwimming} · 30 хв'), findsOneWidget);
-      expect(find.text('${s.healthRunning} · 40 хв'), findsNothing);
+      expect(find.text(s.healthSwimming), findsOneWidget);
+      expect(find.text('00:30:00'), findsOneWidget);
+      expect(find.text(s.healthRunning), findsNothing);
+      expect(find.text('00:40:00'), findsNothing);
       expect(_key('area-sleep-duration'), findsOneWidget);
       expect(_key('area-sleep-health-summary'), findsNothing);
       expect(store.readAreasBetween(yesterday, day), isEmpty);
@@ -485,14 +490,28 @@ void main() {
       expect(sinks.keys, [historyWorkouts]);
       await returnToDay(t);
       expect(find.text('${s.healthRunning} · 40 хв'), findsOneWidget);
-      expect(find.text('${s.healthTotal} · 1 год'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _key('area-sport-health-summary'),
+          matching: find.text(s.healthTotal),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('01:00:00'), findsOneWidget);
       initial = [
         {...run, 'activeMs': 1200000},
       ];
       await backgroundAndResume(t);
       expect(cancelled, [historyWorkouts]);
       expect(find.text('${s.healthRunning} · 20 хв'), findsOneWidget);
-      expect(find.text('${s.healthTotal} · 40 хв'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _key('area-sport-health-summary'),
+          matching: find.text(s.healthTotal),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('00:40:00'), findsOneWidget);
 
       await t.pumpWidget(const SizedBox.shrink());
       initial = [];
@@ -664,7 +683,8 @@ void main() {
     update(added: [run, walk, walk]);
     await t.pumpAndSettle();
     expect(find.text('Разом · 1 год'), findsOneWidget);
-    expect(find.text('Прогулянка · 20 хв'), findsOneWidget);
+    expect(find.text('Ходьба · 20 хв'), findsOneWidget);
+    expect(find.text('Ходьба · Example Watch'), findsOneWidget);
     update(
       added: [
         {...run, 'kind': 'strength', 'activeMs': 1800000},
@@ -806,7 +826,7 @@ void main() {
 
     void expectDay() {
       expect(find.text('${s.healthFrom} · 1 год'), findsOneWidget);
-      expect(find.text('${s.walk} · 20 хв'), findsOneWidget);
+      expect(find.text('${s.healthWalking} · 20 хв'), findsOneWidget);
       expect(find.textContaining('Strava'), findsNothing);
       expect(store.workTimer(timer)?.accumulated, const Duration(minutes: 40));
       expect(store.readAreasBetween(day, day), isEmpty);

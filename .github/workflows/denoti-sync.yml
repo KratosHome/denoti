@@ -14,9 +14,11 @@ on:
       - denoti/lib/sync/**
       - denoti/lib/app_time/**
       - denoti/lib/data/**
+      - denoti/lib/health/**
       - denoti/lib/ui/**
       - denoti/lib/l10n/**
       - denoti/test/change_test.dart
+      - denoti/test/health_*_test.dart
       - denoti/test/day_draft_flow_test.dart
       - denoti/test/alarm_*_test.dart
       - denoti/test/alerts_test.dart
@@ -91,6 +93,9 @@ jobs:
           test/change_test.dart test/journal_sync_test.dart
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
+          test/sync_area_order_test.dart test/sync_health_days_test.dart test/sync_health_discovery_test.dart
+          test/health_workout_sessions_test.dart test/health_history_test.dart test/health_card_test.dart
+          test/health_importer_test.dart test/health_settings_test.dart test/health_stats_test.dart
           test/sync_categories_test.dart test/sync_attachments_test.dart test/sync_preferences_test.dart
           test/sync_queue_consent_test.dart test/sync_status_data_test.dart
           test/sync_feature_recovery_test.dart test/sync_stats_recovery_test.dart

@@ -270,7 +270,12 @@ class _StatsHealth extends ChangeNotifier {
       final first =
           _archive?.first ?? (period.allTime ? DateTime(1900) : period.first);
       final last = _archive?.last ?? period.last;
-      final days = journal.store.healthDays(journal.profile, first, last);
+      final days = journal.store.healthDays(
+        journal.profile,
+        first,
+        last,
+        includeWorkoutSessions: false,
+      );
       if (days.isNotEmpty) {
         sleep = {
           if (period.sleep)

@@ -59,6 +59,7 @@ const journalFields = <String, Set<String>>{
   'holidayPreference': {'key', 'value'},
   'statsPreference': {'key', 'value'},
   'healthDay': {'day', 'area', 'summary'},
+  'workoutDay': {'day', 'summary'},
 };
 
 const _invalid = FormatException('Invalid journal record');
@@ -288,6 +289,7 @@ final class JournalRecord {
     final workRemoval = deleted && (kind == 'timer' || kind == 'subtask');
     final operation =
         kind == 'healthDay' ||
+            kind == 'workoutDay' ||
             noteEdit ||
             workRemoval ||
             (kind == 'timer' && derivedTimerPause)

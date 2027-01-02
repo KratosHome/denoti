@@ -47,6 +47,8 @@ String formatElapsed(Duration duration) {
   return (color: palette.mint, label: s.workTimerRunning);
 }
 
+typedef DailyTimerSummary = ({Duration total, String label, Widget? details});
+
 class WorkTimerButton extends StatelessWidget {
   const WorkTimerButton({
     super.key,
@@ -56,9 +58,11 @@ class WorkTimerButton extends StatelessWidget {
     this.areaId,
     this.initialWork,
     this.readOnly = false,
+    this.summary,
   });
 
   final bool readOnly;
+  final DailyTimerSummary? summary;
   final JournalStore store;
   final DayWorkSnapshot? initialWork;
   final WorkTarget target;
@@ -134,8 +138,11 @@ class WorkTimerButton extends StatelessWidget {
           : timer == null
           ? s.start
           : s.resumeReminder;
+      // A measured day and a stopwatch may describe the same activity.
+      // Only the latter can be started, paused or reset.
+      final daily = summary;
       final value = formatElapsed(timer?.elapsed(now) ?? Duration.zero);
-      if (readOnly) {
+      if (readOnly && daily == null) {
         if (timer == null) return const SizedBox.shrink();
         return Semantics(
           key: ValueKey('work-status-${target.key}'),
@@ -159,67 +166,128 @@ class WorkTimerButton extends StatelessWidget {
         );
       }
       final style = IconButton.styleFrom(
-        minimumSize: const Size.square(44),
+        minimumSize: Size.square(daily == null ? 44 : 48),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: tint,
+      );
+      final time = daily == null || running
+          ? value
+          : formatElapsed(daily.total);
+      final label = daily == null
+          ? null
+          : running
+          ? '${daily.label} · ${formatElapsed(daily.total)}'
+          : daily.label;
+      final digits = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          time,
+          textDirection: TextDirection.ltr,
+          style: _digits.copyWith(
+            color: running || expired
+                ? tint
+                : daily == null
+                ? palette.muted
+                : palette.text,
+            fontSize: daily == null ? 14 : 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+      final display = Semantics(
+        key: ValueKey('work-status-${target.key}'),
+        label: label == null
+            ? status.label
+            : '${running ? status.label : s.healthFrom} · $label',
+        value: time,
+        excludeSemantics: true,
+        child: label == null
+            ? SizedBox(width: 68, child: digits)
+            : Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    digits,
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: palette.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      );
+      final controls = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (readOnly)
+            SizedBox.square(
+              dimension: 48,
+              child: Icon(Icons.timer_outlined, size: 20, color: tint),
+            )
+          else
+            IconButton(
+              key: ValueKey('work-toggle-${target.key}'),
+              tooltip: '$action · ${s.workTimer} · $title',
+              style: style,
+              onPressed: () => _toggle(context),
+              icon: Icon(
+                running ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                size: 22,
+              ),
+            ),
+          Flexible(
+            fit: daily == null ? FlexFit.loose : FlexFit.tight,
+            child: display,
+          ),
+          if (readOnly)
+            const SizedBox(width: 12)
+          else
+            IconButton(
+              key: ValueKey('work-timer-${target.key}'),
+              tooltip: '${s.workTimer} · ${s.workEndTime} · $title',
+              style: style,
+              onPressed: () => _settings(context, timer),
+              icon: Icon(
+                timer?.notify == true && running
+                    ? Icons.notifications_active_outlined
+                    : Icons.more_horiz_rounded,
+                size: 20,
+              ),
+            ),
+        ],
       );
       return Semantics(
         container: true,
         explicitChildNodes: true,
         child: Material(
+          key: daily == null ? null : ValueKey('area-$areaId-health-summary'),
           color: running ? palette.softAccent : palette.raised,
           borderRadius: BorderRadius.circular(math.min(palette.radius, 16.0)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                key: ValueKey('work-toggle-${target.key}'),
-                tooltip: '$action · ${s.workTimer} · $title',
-                style: style,
-                onPressed: () => _toggle(context),
-                icon: Icon(
-                  running ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  size: 22,
-                ),
-              ),
-              Flexible(
-                child: Semantics(
-                  key: ValueKey('work-status-${target.key}'),
-                  label: status.label,
-                  value: value,
-                  excludeSemantics: true,
-                  child: SizedBox(
-                    width: 68,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        value,
-                        textDirection: TextDirection.ltr,
-                        style: _digits.copyWith(
-                          color: running || expired ? tint : palette.muted,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+          child: daily?.details == null
+              ? controls
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    controls,
+                    Divider(
+                      height: 1,
+                      indent: 14,
+                      endIndent: 14,
+                      color: palette.border,
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                      child: daily!.details,
+                    ),
+                  ],
                 ),
-              ),
-              IconButton(
-                key: ValueKey('work-timer-${target.key}'),
-                tooltip: '${s.workTimer} · ${s.workEndTime} · $title',
-                style: style,
-                onPressed: () => _settings(context, timer),
-                icon: Icon(
-                  timer?.notify == true && running
-                      ? Icons.notifications_active_outlined
-                      : Icons.more_horiz_rounded,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
         ),
       );
     },

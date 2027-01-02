@@ -4225,7 +4225,7 @@ class StringsEn extends Strings {
 
   @override
   String get healthAutoHint =>
-      'Sleep duration and workout time by activity type update automatically, including for previous days. When sync is on, these totals are shared with your trusted devices.';
+      'Sleep duration and the type and duration of each workout update automatically, including for previous days. When sync is on, this information is shared with your trusted devices.';
 
   @override
   String get healthAutoRemove =>
@@ -4318,6 +4318,9 @@ class StringsEn extends Strings {
   @override
   String get healthOverlap =>
       'Overlapping workouts are excluded from the total.';
+
+  @override
+  String get healthWalking => 'Walking';
 
   @override
   String get healthRunning => 'Running';

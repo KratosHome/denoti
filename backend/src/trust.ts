@@ -42,9 +42,13 @@ class DeviceFeature<T extends boolean | string = boolean> {
     return !previous || previous.value !== value || previous.expires <= now;
   }
 
-  value(profileId: string, deviceId: string, key: string) {
+  current(profileId: string, deviceId: string, key: string) {
     const entry = this.entries.get(`${profileId}/${deviceId}/${key}`);
-    return entry && entry.expires > Date.now() ? entry.value : undefined;
+    return entry && entry.expires > Date.now() ? entry : undefined;
+  }
+
+  value(profileId: string, deviceId: string, key: string) {
+    return this.current(profileId, deviceId, key)?.value;
   }
 
   supports(profileId: string, deviceId: string, key: string) {
@@ -70,7 +74,9 @@ export async function registerTrust(
   const accounts = new DeviceFeature();
   const appRuleAds = new DeviceFeature();
   const registrations = new DeviceFeature<'pending' | 'approved'>();
-  const entries = new DeviceFeature();
+  // The three formats depend on each other. Keep one expiry and distinguish
+  // a device that explicitly withdrew support from a cold discovery cache.
+  const entries = new DeviceFeature<'none' | 'entries' | 'days' | 'sessions'>();
   const goals = new DeviceFeature();
   const reminders = new DeviceFeature();
   const alarms = new DeviceFeature();
@@ -81,7 +87,6 @@ export async function registerTrust(
   const preferences = new DeviceFeature<'base' | 'holidays'>();
   const statsPreferences = new DeviceFeature();
   const screenTime = new DeviceFeature();
-  const healthDays = new DeviceFeature();
   const noteFolders = new DeviceFeature();
   const noteSort = new DeviceFeature();
   const noteFolderColors = new DeviceFeature();
@@ -103,6 +108,8 @@ export async function registerTrust(
     const statsSync = preferenceSync && req.headers['x-denoti-stats-preferences'] === 'v1';
     const screenTimeSync = req.headers['x-denoti-screen-time'] === 'v1';
     const healthDaySync = areaEntries && req.headers['x-denoti-health-days'] === 'v1';
+    const workoutSync = healthDaySync && req.headers['x-denoti-workout-sessions'] === 'v1';
+    const healthDiscovery = healthDaySync && req.headers['x-denoti-health-discovery'] === 'v1';
     const folderSync = req.headers['x-denoti-note-folders'] === 'v1';
     const sortSync = folderSync && req.headers['x-denoti-note-sort'] === 'v1';
     const colorSync = folderSync && req.headers['x-denoti-note-folder-colors'] === 'v1';
@@ -117,13 +124,14 @@ export async function registerTrust(
       const advertise = (feature: DeviceFeature, enabled: boolean) =>
         feature.advertise(...device, here.trusted && enabled);
       const format = holidaySync ? 'holidays' : 'base';
+      const areaFormat = workoutSync ? 'sessions' : healthDaySync ? 'days' : areaEntries ? 'entries' : 'none';
       // Always update every advertisement. One GET can change several
       // formats, but an unchanged refresh must never trigger a reply loop.
       const changed = [
         // Persisted rules can be withdrawn on the first GET after a restart.
         here.appRulesChanged ?? advertise(appRuleAds, here.appRules),
         advertise(accounts, accountSync),
-        advertise(entries, areaEntries),
+        entries.advertise(...device, here.trusted ? areaFormat : undefined),
         advertise(goals, goalSync),
         advertise(reminders, reminderSync),
         advertise(alarms, alarmSync),
@@ -136,14 +144,15 @@ export async function registerTrust(
         preferences.advertise(...device, here.trusted && preferenceSync ? format : undefined),
         advertise(statsPreferences, statsSync),
         advertise(screenTime, screenTimeSync),
-        advertise(healthDays, healthDaySync),
         categories.advertise(...device, categorySync ? categoryHeader : undefined),
       ];
       if (here.trusted && changed.some(Boolean)) relay.rosterChanged(auth.profileId, auth.deviceId);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
-      const hasEntries = areaEntries && trusted && entries.supports(auth.profileId, id, publicKey);
+      const format = areaEntries && trusted ? entries.current(auth.profileId, id, publicKey) : undefined;
+      const hasEntries = format !== undefined && format.value !== 'none';
+      const hasHealth = healthDaySync && (format?.value === 'days' || format?.value === 'sessions');
       const hasGoals = goalSync && hasEntries && goals.supports(auth.profileId, id, publicKey);
       const hasReminders = reminderSync && hasGoals && reminders.supports(auth.profileId, id, publicKey);
       const hasCounter = counterSync && hasReminders && counter.supports(auth.profileId, id, publicKey);
@@ -164,7 +173,13 @@ export async function registerTrust(
         ...(preferenceSync && { preferences: Boolean(preferenceFormat) }),
         ...(statsSync && { statsPreferences: Boolean(preferenceFormat) && statsPreferences.supports(auth.profileId, id, publicKey) }),
         ...(screenTimeSync && { screenTime: trusted && screenTime.supports(auth.profileId, id, publicKey) }),
-        ...(healthDaySync && { healthDays: hasEntries && healthDays.supports(auth.profileId, id, publicKey) }),
+        ...(healthDaySync && { healthDays: hasHealth }),
+        ...(workoutSync && { workoutSessions: format?.value === 'sessions' }),
+        // Round down to avoid disclosing request times or changing the
+        // cached format on every GET. An ordinary refresh emits no hint.
+        ...(healthDiscovery && here?.trusted && trusted && (!format || hasHealth) && {
+          healthSupportUntil: format ? Math.floor(format.expires / 86_400_000) * 86_400_000 : 0,
+        }),
         ...(holidaySync && { holidayPreferences: preferenceFormat === 'holidays' }),
         ...(folderSync && { noteFolders: hasFolders }),
         ...(sortSync && { noteSort: hasFolders && noteSort.supports(auth.profileId, id, publicKey) }),

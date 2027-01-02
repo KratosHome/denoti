@@ -4198,7 +4198,7 @@ class StringsTh extends Strings {
 
   @override
   String get healthAutoHint =>
-      'ระยะเวลานอนหลับและเวลาออกกำลังกายแยกตามประเภทจะอัปเดตโดยอัตโนมัติ รวมถึงข้อมูลของวันก่อนหน้า เมื่อเปิดการซิงค์ ระบบจะส่งยอดรวมเหล่านี้ไปยังอุปกรณ์ที่เชื่อถือได้ของคุณ';
+      'ระยะเวลาการนอนหลับ รวมถึงประเภทและระยะเวลาของการออกกำลังกายแต่ละครั้งจะอัปเดตโดยอัตโนมัติ รวมถึงข้อมูลของวันก่อน ๆ ด้วย หากเปิดการซิงค์ ข้อมูลนี้จะส่งไปยังอุปกรณ์ที่เชื่อถือได้ของคุณ';
 
   @override
   String get healthAutoRemove =>
@@ -4291,6 +4291,9 @@ class StringsTh extends Strings {
   @override
   String get healthOverlap =>
       'การออกกำลังกายที่มีช่วงเวลาทับซ้อนกันจะไม่นับรวมในยอดรวม';
+
+  @override
+  String get healthWalking => 'เดิน';
 
   @override
   String get healthRunning => 'วิ่ง';

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.25.0
+  version: 1.26.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -420,6 +420,18 @@ paths:
         й тренувань. Перелік пристроїв не містить дозволів чи вимірів.
         Без обох заголовків v1 сервер відкликає оголошення поточного
         пристрою й пропускає поле у відповіді.
+        X-Denoti-Workout-Sessions зі значенням v1 додає workoutSessions
+        за наявності обох заголовків для добових підсумків. Пристрої з
+        цією можливістю можуть передавати тип і тривалість кожного заняття
+        за день у зашифрованому повідомленні.
+        X-Denoti-Health-Discovery зі значенням v1 разом із заголовками
+        добових підсумків додає healthSupportUntil для довіреної пари.
+        Це строк чинності раніше підтвердженого формату для того ж
+        ключа пристрою. Коли після перезапуску сервер ще не отримав
+        оголошення, значення 0 дозволяє скористатися попереднім форматом
+        до збереженої дати. Без поля або після явного відкликання формату
+        клієнт використовує лише можливості поточної відповіді.
+        Доступ до даних визначають налаштування обміну обох пристроїв.
         X-Denoti-Stats-Preferences разом із X-Denoti-Preferences зі значенням
         v1 додає statsPreferences. Це підтримка вибору й порядку карток.
         Без обох заголовків v1 сервер відкликає цю ознаку поточного
@@ -532,6 +544,16 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Screen-Time
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Workout-Sessions
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Health-Discovery
           required: false
           schema: { type: string }
           example: v1
@@ -1297,6 +1319,26 @@ components:
                 then:
                   properties: { areaEntries: { const: true }, trusted: { const: true } }
               - if:
+                  required: [healthSupportUntil]
+                then:
+                  required: [healthDays]
+                  properties: { trusted: { const: true } }
+                  if:
+                    properties: { healthSupportUntil: { const: 0 } }
+                  then:
+                    properties: { healthDays: { const: false }, areaEntries: { const: false } }
+                  else:
+                    properties: { healthDays: { const: true } }
+              - if:
+                  required: [workoutSessions]
+                then:
+                  required: [healthDays]
+              - if:
+                  properties: { workoutSessions: { const: true } }
+                  required: [workoutSessions]
+                then:
+                  properties: { healthDays: { const: true } }
+              - if:
                   required: [statsPreferences]
                 then:
                   required: [preferences]
@@ -1369,6 +1411,15 @@ components:
               screenTime:
                 type: boolean
                 description: Довірений пристрій підтримує формат добових підсумків екранного часу для поточного ключа.
+              workoutSessions:
+                type: boolean
+                description: Довірений пристрій підтримує окремі тренування за день.
+              healthSupportUntil:
+                type: integer
+                minimum: 0
+                maximum: 253402300799999
+                multipleOf: 86400000
+                description: Мілісекунди від епохи Unix до початку останньої доби UTC у 30-денному вікні. Нуль означає, що оголошення для цього ключа поки немає.
               healthDays:
                 type: boolean
                 description: Довірений пристрій підтримує добові підсумки сну й тренувань для поточного ключа.

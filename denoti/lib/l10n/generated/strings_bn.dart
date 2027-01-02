@@ -4225,7 +4225,7 @@ class StringsBn extends Strings {
 
   @override
   String get healthAutoHint =>
-      'আগের দিনগুলোসহ প্রতিদিনের ঘুমের সময়কাল ও ব্যায়ামের ধরন অনুযায়ী মোট সময় স্বয়ংক্রিয়ভাবে আপডেট হবে। সিঙ্ক চালু থাকলে এই সারাংশগুলো আপনার বিশ্বস্ত ডিভাইসে পাঠানো হবে।';
+      'ঘুমের সময়কাল এবং প্রতিটি ব্যায়ামের ধরন ও সময়কাল স্বয়ংক্রিয়ভাবে আপডেট হবে, আগের দিনগুলোর জন্যও। সিঙ্ক চালু থাকলে এই তথ্য আপনার বিশ্বস্ত ডিভাইসগুলোতে পাঠানো হবে।';
 
   @override
   String get healthAutoRemove =>
@@ -4318,6 +4318,9 @@ class StringsBn extends Strings {
   @override
   String get healthOverlap =>
       'যেসব ব্যায়ামের সময় একে অপরের সঙ্গে মিলে যায়, সেগুলো মোট হিসাবে ধরা হয় না।';
+
+  @override
+  String get healthWalking => 'হাঁটা';
 
   @override
   String get healthRunning => 'দৌড়';

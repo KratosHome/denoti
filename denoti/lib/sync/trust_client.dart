@@ -62,6 +62,8 @@ class TrustDevice {
     this.statsPreferences = false,
     this.screenTime = false,
     this.healthDays = false,
+    this.workoutSessions = false,
+    this.healthSupportUntil,
     this.noteFolders = false,
     this.noteSort = false,
     this.noteFolderColors = false,
@@ -86,6 +88,9 @@ class TrustDevice {
   final bool statsPreferences;
   final bool screenTime;
   final bool healthDays;
+  final bool workoutSessions;
+  // Zero is a cold discovery cache. A missing deadline never permits reuse.
+  final int? healthSupportUntil;
   final bool noteFolders;
   final bool noteSort;
   final bool noteFolderColors;
@@ -96,6 +101,12 @@ class TrustDevice {
   static final _categoryToken = RegExp(r'^v1(?:\.[0-9a-f]{32})?$');
   static bool validCategoryToken(Object? value) =>
       value is String && _categoryToken.hasMatch(value);
+
+  static bool validHealthDeadline(Object? value) =>
+      value is int &&
+      value >= 0 &&
+      value <= 253402300799999 &&
+      value % Duration.millisecondsPerDay == 0;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -297,6 +308,8 @@ class TrustClient {
         request.headers.set('X-Denoti-Stats-Preferences', 'v1');
         request.headers.set('X-Denoti-Screen-Time', 'v1');
         request.headers.set('X-Denoti-Health-Days', 'v1');
+        request.headers.set('X-Denoti-Workout-Sessions', 'v1');
+        request.headers.set('X-Denoti-Health-Discovery', 'v1');
         request.headers.set('X-Denoti-Note-Folders', 'v1');
         request.headers.set('X-Denoti-Note-Sort', 'v1');
         request.headers.set('X-Denoti-Note-Folder-Colors', 'v1');
@@ -379,6 +392,7 @@ class TrustClient {
       'statsPreferences',
       'screenTime',
       'healthDays',
+      'workoutSessions',
       'noteFolders',
       'noteSort',
       'noteFolderColors',
@@ -389,6 +403,7 @@ class TrustClient {
           entry.length !=
               4 +
                   features.where(entry.containsKey).length +
+                  (entry.containsKey('healthSupportUntil') ? 1 : 0) +
                   (entry.containsKey('categories') ? 1 : 0) ||
           (entry.containsKey('categories') &&
               (entry['trusted'] != true ||
@@ -414,6 +429,18 @@ class TrustClient {
           (entry.containsKey('healthDays') &&
               !entry.containsKey('areaEntries')) ||
           (entry['healthDays'] == true && entry['areaEntries'] != true) ||
+          (entry.containsKey('workoutSessions') &&
+              !entry.containsKey('healthDays')) ||
+          (entry['workoutSessions'] == true && entry['healthDays'] != true) ||
+          (entry.containsKey('healthSupportUntil') &&
+              (entry['trusted'] != true ||
+                  !TrustDevice.validHealthDeadline(
+                    entry['healthSupportUntil'],
+                  ) ||
+                  (entry['healthSupportUntil'] == 0
+                      ? entry['areaEntries'] != false ||
+                            entry['healthDays'] != false
+                      : entry['healthDays'] != true))) ||
           (entry['noteFolders'] == true && entry['trusted'] != true) ||
           (entry['noteSort'] == true && entry['noteFolders'] != true) ||
           (entry['noteFolderColors'] == true && entry['noteFolders'] != true) ||
@@ -452,6 +479,8 @@ class TrustClient {
         statsPreferences: entry['statsPreferences'] == true,
         screenTime: entry['screenTime'] == true,
         healthDays: entry['healthDays'] == true,
+        workoutSessions: entry['workoutSessions'] == true,
+        healthSupportUntil: entry['healthSupportUntil'] as int?,
         noteFolders: entry['noteFolders'] == true,
         noteSort: entry['noteSort'] == true,
         noteFolderColors: entry['noteFolderColors'] == true,

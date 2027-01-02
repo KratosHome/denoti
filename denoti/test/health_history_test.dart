@@ -137,20 +137,54 @@ void main() {
     final snapshots = await health.watchHistory(HealthType.workouts).toList();
     expect(snapshots, hasLength(4));
     expect(snapshots.first, {
-      day: const HealthDaySummary(
-        workouts: {
-          WorkoutKind.running: Duration(minutes: 52),
-          WorkoutKind.cycling: Duration(minutes: 20),
-        },
-      ),
-      next: const HealthDaySummary(
-        workouts: {WorkoutKind.walking: Duration(minutes: 30)},
-      ),
+      day: HealthDaySummary.fromWorkouts(const [
+        (kind: WorkoutKind.cycling, duration: Duration(minutes: 20)),
+        (kind: WorkoutKind.running, duration: Duration(minutes: 52)),
+      ]),
+      next: HealthDaySummary.fromWorkouts(const [
+        (kind: WorkoutKind.walking, duration: Duration(minutes: 20)),
+        (kind: WorkoutKind.walking, duration: Duration(minutes: 10)),
+      ]),
     });
     expect(snapshots[1][day]!.sport, const Duration(minutes: 50));
     expect(snapshots[2].keys, [next]);
     expect(snapshots.last, isEmpty);
   });
+
+  test(
+    'sessions keep start order and update even when total time is unchanged',
+    () async {
+      final first = row('first', 150, 180, kind: 'running', active: 22);
+      final last = row('last', 220, 250, kind: 'running', active: 27);
+      final walk = row('walk', 180, 205, kind: 'walking');
+      fixture(HealthAccess.historyWorkoutEvents, [
+        batch([last, first, walk], partial: true),
+        batch([row('copy', 150, 180, source: 'garmin', kind: 'other')]),
+        batch([first, last, walk]),
+        batch([
+          {...first, 'activeMs': 27 * 60000},
+          {...last, 'activeMs': 22 * 60000},
+        ]),
+        batch([], remove: ['first', 'copy', 'walk']),
+      ]);
+      final snapshots = await health.watchHistory(HealthType.workouts).toList();
+      expect(snapshots, hasLength(3));
+      final original = snapshots.first[day]!;
+      expect(original.sport.inMinutes, 74);
+      expect(original.walk.inMinutes, 25);
+      expect(original.workoutSessions, const [
+        (kind: WorkoutKind.running, duration: Duration(minutes: 22)),
+        (kind: WorkoutKind.walking, duration: Duration(minutes: 25)),
+        (kind: WorkoutKind.running, duration: Duration(minutes: 27)),
+      ]);
+      final revised = snapshots[1][day]!;
+      expect(revised.workouts, original.workouts);
+      expect(revised.workoutSessions, original.workoutSessions.reversed);
+      expect(snapshots.last[day]!.workoutSessions, [
+        original.workoutSessions.first,
+      ]);
+    },
+  );
 
   test('a bridging duplicate cannot erase two separate workouts', () async {
     fixture(HealthAccess.historyWorkoutEvents, [

@@ -207,8 +207,10 @@ void main() {
       await t.choose('archive-close');
       await t.choose('report-back');
       await t.choose('tab-0');
-      expect(find.text('Біг · 35 хв'), findsOneWidget);
-      expect(find.text('Нічний сон · 7 год 40 хв'), findsOneWidget);
+      expect(find.text('Біг'), findsOneWidget);
+      expect(find.text('00:35:00'), findsOneWidget);
+      expect(find.text('Нічний сон'), findsOneWidget);
+      expect(find.text('07:40:00'), findsOneWidget);
       expect(_key('sport-health'), findsNothing);
       expect(_key('sleep-health'), findsNothing);
       expect(calls, isEmpty);

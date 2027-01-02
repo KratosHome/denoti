@@ -4,6 +4,8 @@ import 'package:denoti/health/workout_import.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/area_card.dart';
+import 'package:denoti/ui/journal_clock.dart';
+import 'package:denoti/ui/work_timer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +41,7 @@ void main() {
     String id, {
     HealthDaySummary? initial,
     int? manual,
+    JournalStore? store,
     AppTheme theme = AppTheme.orbit,
   }) async {
     t.view.devicePixelRatio = 1;
@@ -65,6 +68,7 @@ void main() {
                 builder: (_, update) => ValueListenableBuilder(
                   valueListenable: imported,
                   builder: (_, summary, _) => AreaCard(
+                    store: store,
                     area: Area(id: id, scale: AreaScale.faces),
                     day: DateTime(2026, 12, 29),
                     entry: saved,
@@ -81,6 +85,99 @@ void main() {
     );
     await t.pumpAndSettle();
   }
+
+  final day = DateTime(2026, 12, 29);
+
+  testWidgets('sleep uses the timer even with a paused manual second', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final now = day.add(const Duration(hours: 11));
+    JournalClock.debugNow = now;
+    addTearDown(() => JournalClock.debugNow = null);
+    store.restoreArea('sleep');
+    final target = WorkTarget.area('sleep', day);
+    store.startWorkTimer(target, now: now.subtract(const Duration(seconds: 1)));
+    store.pauseWorkTimer(target, now: now);
+    await open(t, 'sleep', store: store);
+    expect(find.text('00:00:01'), findsOneWidget);
+    await t.enterText(_key('area-sleep-note'), 'Ранок');
+    imported.value = const HealthDaySummary(
+      night: Duration(hours: 7, minutes: 57),
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(WorkTimerButton),
+        matching: find.text('07:57:00'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Нічний сон'), findsOneWidget);
+    expect(find.text('Нічний сон · 7 год 57 хв'), findsNothing);
+    expect(
+      t.getBottomLeft(find.text('07:57:00')).dy,
+      lessThan(t.getTopLeft(_key('area-sleep-note')).dy),
+    );
+    expect(t.testTextInput.isVisible, isTrue);
+    expect(saved.note, 'Ранок');
+    await t.choose('work-toggle-${target.key}');
+    expect(store.workTimer(target)!.runningAt(now), isTrue);
+    JournalClock.debugNow = now.add(const Duration(seconds: 4));
+    await t.pump(const Duration(seconds: 4));
+    expect(find.text('00:00:05'), findsOneWidget);
+    await t.choose('work-toggle-${target.key}');
+    expect(find.text('07:57:00'), findsOneWidget);
+    expect(saved.duration, isNull);
+    imported.value = null;
+    await t.pumpAndSettle();
+    expect(find.text('00:00:05'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('same-kind workouts remain separate next to the daily timer', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final sessions = HealthDaySummary.fromWorkouts(const [
+      (kind: WorkoutKind.running, duration: Duration(minutes: 20)),
+      (kind: WorkoutKind.walking, duration: Duration(minutes: 15)),
+      (kind: WorkoutKind.running, duration: Duration(minutes: 20)),
+      (kind: WorkoutKind.hiit, duration: Duration(minutes: 10)),
+    ]);
+    await open(
+      t,
+      'sport',
+      store: store,
+      initial: sessions,
+      manual: 5,
+      theme: AppTheme.porcelain,
+    );
+    for (final size in [const Size(320, 700), const Size(1040, 780)]) {
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      expect(find.text('01:10:00'), findsOneWidget);
+      expect(find.text('Біг · 20 хв'), findsNWidgets(2));
+      expect(find.text('Ходьба · 15 хв'), findsOneWidget);
+      final hiit = find.text('Високоінтенсивні інтервали · 10 хв');
+      expect(
+        t.getBottomLeft(hiit).dy,
+        lessThan(t.getTopLeft(_key('area-sport-note')).dy),
+      );
+      expect(t.takeException(), isNull);
+    }
+    await t.choose('area-sport-expand');
+    expect(find.text('Біг · 20 хв'), findsWidgets);
+    await t.choose('area-sport-cancel');
+    imported.value = run;
+    await t.pumpAndSettle();
+    expect(find.text('00:45:00'), findsOneWidget);
+    expect(find.text('Біг · 20 хв'), findsNothing);
+    expect(store.workTimer(WorkTarget.area('sport', day)), isNull);
+    expect(saved.duration, 5);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets(
     'workouts replace the empty input without creating a manual copy',
@@ -99,7 +196,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Біг · 40 хв'), findsNothing);
       expect(find.text('Високоінтенсивні інтервали · 25 хв'), findsOneWidget);
-      expect(find.text('Прогулянка · 35 хв'), findsOneWidget);
+      expect(find.text('Ходьба · 35 хв'), findsOneWidget);
       expect(find.text('Разом · 1 год'), findsOneWidget);
       expect(t.testTextInput.isVisible, isTrue);
       expect(saved.note, 'Мій запис');

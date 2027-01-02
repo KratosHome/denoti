@@ -34,6 +34,7 @@ const _watchedTables = {
   'holidayPreference': ['holiday_appearance'],
   'statsPreference': ['stats_layout'],
   'healthDay': ['health_days'],
+  'workoutDay': ['health_workouts'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -61,7 +62,8 @@ enum _PeerFeature {
   noteFolders('folder', {'noteFolder', 'noteFiling'}),
   noteSort('noteSort', {'noteSort'}),
   noteFolderColors('folderColor', {'noteFolderColor'}),
-  health('health', {'healthDay'});
+  health('health', {'healthDay'}),
+  workouts('workout', {'workoutDay'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -75,6 +77,8 @@ enum _PeerFeature {
     areas => sync._areaSupport?.call(peer) ?? false,
     health =>
       areas.supported(sync, peer) && sync._healthSupport?.call(peer) == true,
+    workouts =>
+      health.supported(sync, peer) && sync._workoutSupport?.call(peer) == true,
     goals =>
       sync._areaSupport?.call(peer) == true &&
           sync._goalSupport?.call(peer) == true,
@@ -109,6 +113,8 @@ enum _PeerFeature {
   static _PeerFeature? forKind(String kind) =>
       values.where((feature) => feature.kinds.contains(kind)).firstOrNull;
 }
+
+bool _healthRecord(String kind) => kind == 'healthDay' || kind == 'workoutDay';
 
 bool _goalRecord(String kind) =>
     kind == 'goalAlert' || _PeerFeature.goals.kinds.contains(kind);
@@ -164,11 +170,13 @@ class _ExchangeData {
   ).isNotEmpty;
 
   void _schema() {
-    final legacy = db
+    final existing = db
         .select(
-          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='sync_paused_kinds'",
+          "SELECT name FROM sqlite_schema WHERE type='table' AND name IN ('sync_paused_kinds','sync_health_targets','sync_workout_targets')",
         )
-        .isEmpty;
+        .map((row) => row['name'])
+        .toSet();
+    final legacy = !existing.contains('sync_paused_kinds');
     store._ensurePlanColors();
     store._ensureAlarmCancellations();
     db.execute(_alarmRoutesSchema);
@@ -260,6 +268,11 @@ class _ExchangeData {
       );
     }
     if (legacy && _consented()) _restoreLegacyTargets();
+    if (existing.contains('sync_health_targets') &&
+        !existing.contains('sync_workout_targets') &&
+        _consented()) {
+      recoverRecentHealth();
+    }
   }
 
   // Before +96 a temporary capability loss removed the corresponding targets.
@@ -795,6 +808,7 @@ class _ExchangeData {
         'holidayPreference' => readHolidayPreferences(),
         'statsPreference' => readStatsPreferences(),
         'healthDay' => readHealthDays(),
+        'workoutDay' => readWorkoutDays(),
         'noteFolder' => readNoteFolders(),
         'noteFiling' => readNoteFilings(),
         'noteSort' => readNoteSorts(),
@@ -870,6 +884,7 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
+        if (kind == 'areaOrder' && onlyAppendedAreas(old, patch)) continue;
         if (values != null && _PeerFeature.noteFolders.kinds.contains(kind)) {
           // Only +88 folders can omit the position clock. A move must
           // record the reset even if the old folder had no manual ranks.
@@ -887,7 +902,7 @@ class _ExchangeData {
           if (old?.values['media'] == null) continue;
           patch['media'] = null;
         }
-        if (kind == 'healthDay' && removed) {
+        if (_healthRecord(kind) && removed) {
           // Tombstones must not carry an earlier day's measurements.
           patch['summary'] = null;
           old!.values['summary'] = null;
@@ -929,7 +944,7 @@ class _ExchangeData {
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
-            kind == 'healthDay' ||
+            _healthRecord(kind) ||
             kind == 'attachment' ||
             SyncCategory.preferences.kinds.contains(kind) ||
             _folderDependent(kind) ||
@@ -950,7 +965,7 @@ class _ExchangeData {
           deviceId,
           patch,
           deleted: removed,
-          resolving: removed && _folderDependent(kind),
+          resolving: kind == 'areaOrder' || removed && _folderDependent(kind),
           noteEditMicros: kind == 'note' ? noteTimes[key] : null,
           derivedTimerPause: derivedTimerPause,
         );
@@ -1306,7 +1321,7 @@ class _ExchangeData {
       delta = await _scanNoteArchive('${directory.path}/denoti.sqlite', scope);
       if (!active()) return;
     }
-    _reopening = false;
+    var orderRecovered = false;
     final peers = owner._peers().toSet();
     owner._commit(() {
       if (version != null && version != _version()) delta = null;
@@ -1332,11 +1347,14 @@ class _ExchangeData {
       // An incoming record can clear dirty during the scan. Other connections
       // do not share our TEMP triggers, so always finish the full comparison.
       _capture(all: version != null || expired.isNotEmpty, delta: delta);
+      if (_reopening) orderRecovered = recoverAreaOrder();
       // Withdrawing a private goal can retire the last expired packet.
       // Keep its cancellation, without requiring a replacement baseline.
       expired.retainWhere(_expired);
       _seed(features, expired);
     });
+    _reopening = false;
+    if (orderRecovered) _notify();
     var queued = false;
     for (final peer in peers) {
       if (_contextFor(peer) != null && await offerCategories(peer, active)) {
@@ -1601,6 +1619,9 @@ class _ExchangeData {
         if (incoming.kind == 'healthDay') {
           if (!_PeerFeature.health.supported(owner, peer)) throw _badSnapshot;
           validateHealthDay(incoming);
+        } else if (incoming.kind == 'workoutDay') {
+          if (!_PeerFeature.workouts.supported(owner, peer)) throw _badSnapshot;
+          validateWorkoutDay(incoming);
         } else if (incoming.kind == 'areaEntry' ||
             incoming.kind == 'areaFields') {
           validateAreaChange(incoming);
@@ -1664,7 +1685,7 @@ class _ExchangeData {
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
           preference = SyncCategory.preferences.kinds.contains(incoming.kind);
-          health = incoming.kind == 'healthDay';
+          health = _healthRecord(incoming.kind);
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1720,7 +1741,7 @@ class _ExchangeData {
       state = state.edit(deviceId, {'award': first}, resolving: true);
       except = null;
     }
-    if (kind == 'healthDay' && state.conflicts.isNotEmpty) {
+    if (_healthRecord(kind) && state.conflicts.isNotEmpty) {
       // Multiple phones can observe the same day. A summary is a replacement,
       // never a delta. The latest timed revision wins on every replica.
       final latest = state.heads['summary']!.last.value;
@@ -1750,6 +1771,7 @@ class _ExchangeData {
       'areaOrder' => _areaOrderKey,
       'areaEntry' => areaEntryKey(values),
       'healthDay' => healthKey(values),
+      'workoutDay' => workoutKey(values),
       'areaClosure' => areaClosureKey(values),
       'area' => values['builtin'],
       'timer' => timerKey(values),
@@ -1829,6 +1851,7 @@ class _ExchangeData {
       'areaOrder' => applyAreaOrder(values),
       'areaEntry' => applyAreaEntry(key, values, removed),
       'healthDay' => applyHealthDay(values, removed),
+      'workoutDay' => applyWorkoutDay(values, removed),
       'areaClosure' => applyAreaClosure(values, removed),
       'goal' => applyGoal(key, values),
       'goalVersion' => applyGoalVersion(

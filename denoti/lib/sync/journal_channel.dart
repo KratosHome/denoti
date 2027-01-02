@@ -115,6 +115,7 @@ final class JournalChannel {
   bool _running = false;
   bool _connecting = false;
   bool _busy = false;
+  bool _reconnectedDuringRun = false;
   bool _wake = false;
   bool _dirty = false;
   bool _refresh = false;
@@ -212,6 +213,7 @@ final class JournalChannel {
     if (_closed) return;
     _epoch++;
     _running = _wake = _manual = false;
+    _reconnectedDuringRun = false;
     _timer?.cancel();
     sync.pausePreparation();
     unawaited(_disconnect());
@@ -233,6 +235,21 @@ final class JournalChannel {
     }
     _publish();
     _schedule(Duration.zero);
+  }
+
+  bool get _waitingForNetwork =>
+      _issue == DeliveryIssue.connection && _retryAt != null;
+
+  /// A usable route is a hint to retry, not confirmation of a live relay.
+  void networkRestored() {
+    if (!_enabled || _trust.needsUnlock) return;
+    if (_busy) {
+      _reconnectedDuringRun = true;
+    } else if (_waitingForNetwork) {
+      _failures = 0;
+      _retryAt = null;
+      _schedule(Duration.zero);
+    }
   }
 
   /// Bypass the retry delay, never the lifecycle, consent or trust checks.
@@ -283,6 +300,7 @@ final class JournalChannel {
     if (!_enabled || _trust.needsUnlock || _busy) return;
     final epoch = _epoch;
     _busy = true;
+    _reconnectedDuringRun = false;
     _wake = false;
     _publish();
     var reportExchange = false;
@@ -354,7 +372,9 @@ final class JournalChannel {
       _busy = _manual = false;
       _publish();
       if (_enabled && !_trust.needsUnlock) {
-        if (_wake) {
+        if (_reconnectedDuringRun && _waitingForNetwork) {
+          networkRestored();
+        } else if (_wake) {
           _schedule();
         } else if ((_retryAt ?? deadline) case final at?) {
           _schedule(at.difference(DateTime.now()));

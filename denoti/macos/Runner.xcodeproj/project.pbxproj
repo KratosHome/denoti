@@ -32,6 +32,7 @@
 		DE8548782AA346C1973FC441 /* DenotiMarkdownFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */; };
 		8707C753B702471BA57BD498 /* DenotiSupportScreenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D748E45221CF497599B4DD33 /* DenotiSupportScreenshot.swift */; };
 		4487517A24A44C2780948B2E /* DenotiWebAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2039E5DD65D4B8D8D34246D /* DenotiWebAuth.swift */; };
+		72F43315CA774F138520A360 /* DenotiNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D42EF4495E6414F9A8E035F /* DenotiNetwork.swift */; };
 		A73B5E164E7F3F9AC3D1F23C /* DenotiAlarmReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
@@ -110,6 +111,7 @@
 		38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiMarkdownFiles.swift; path = "../apple/DenotiMarkdownFiles.swift"; sourceTree = SOURCE_ROOT; };
 		D748E45221CF497599B4DD33 /* DenotiSupportScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiSupportScreenshot.swift; path = "../apple/DenotiSupportScreenshot.swift"; sourceTree = SOURCE_ROOT; };
 		F2039E5DD65D4B8D8D34246D /* DenotiWebAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiWebAuth.swift; path = "../apple/DenotiWebAuth.swift"; sourceTree = SOURCE_ROOT; };
+		5D42EF4495E6414F9A8E035F /* DenotiNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiNetwork.swift; path = "../apple/DenotiNetwork.swift"; sourceTree = SOURCE_ROOT; };
 		F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiAlarmReminders.swift; path = "../apple/DenotiAlarmReminders.swift"; sourceTree = SOURCE_ROOT; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		33CC10F22044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Runner/Assets.xcassets; sourceTree = "<group>"; };
@@ -229,6 +231,7 @@
 				38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */,
 				D748E45221CF497599B4DD33 /* DenotiSupportScreenshot.swift */,
 				F2039E5DD65D4B8D8D34246D /* DenotiWebAuth.swift */,
+				5D42EF4495E6414F9A8E035F /* DenotiNetwork.swift */,
 				F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */,
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				A26200000000000000000000 /* AppUsageStore.swift */,
@@ -456,6 +459,7 @@
 				DE8548782AA346C1973FC441 /* DenotiMarkdownFiles.swift in Sources */,
 				8707C753B702471BA57BD498 /* DenotiSupportScreenshot.swift in Sources */,
 				4487517A24A44C2780948B2E /* DenotiWebAuth.swift in Sources */,
+				72F43315CA774F138520A360 /* DenotiNetwork.swift in Sources */,
 				A73B5E164E7F3F9AC3D1F23C /* DenotiAlarmReminders.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,

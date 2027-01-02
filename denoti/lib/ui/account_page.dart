@@ -16,6 +16,7 @@ import '../sync/sync_traffic.dart';
 import '../sync/trust_client.dart';
 import '../sync/trusted_session.dart';
 import 'app_theme.dart';
+import 'native_services.dart';
 import 'protection.dart';
 import 'sync_conflicts.dart';
 
@@ -27,13 +28,14 @@ const _traceSync = SyncTraffic.enabled;
 
 /// Owned by the journal shell. The journal database never receives credentials.
 class AccountSession extends ChangeNotifier {
-  AccountSession(this.client, {this.trust});
+  AccountSession(this.client, {this.trust, this.network});
 
   factory AccountSession.configured() {
     final client = AuthClient.configured();
     if (_traceSync) debugPrint('[DenotiSync] configured=${client != null}');
     return AccountSession(
       client,
+      network: hasAppleServices ? networkAvailability : null,
       trust: client == null
           ? null
           : TrustedSession(
@@ -44,6 +46,7 @@ class AccountSession extends ChangeNotifier {
   }
   final TrustedSession? trust;
   final AuthClient? client;
+  final Stream<bool>? network;
   String? _token;
   Timer? _expiry;
   JournalChannel? _channel;
@@ -96,6 +99,8 @@ class AccountSession extends ChangeNotifier {
   bool _autoStartSync = false;
   int _generation = 0;
   Timer? _restoreRetry;
+  StreamSubscription<bool>? _networkSubscription;
+  bool _reconnectedDuringRestore = false;
   int _recoveryAttempts = 0;
   bool _hasPeers = false;
   bool _needsUnlock = false;
@@ -307,11 +312,16 @@ class AccountSession extends ChangeNotifier {
         _restoreRetry?.isActive == true) {
       return;
     }
+    _reconnectedDuringRestore = false;
     _booting.value = true;
     unawaited(
       (connected ? _resumeDevice(store) : _restoreSession(store, attempt))
           .whenComplete(() {
-            if (!_disposed) _booting.value = false;
+            if (_disposed) return;
+            _booting.value = false;
+            if (_reconnectedDuringRestore && _channel == null) {
+              _networkRestored(store);
+            }
           }),
     );
   }
@@ -424,8 +434,24 @@ class AccountSession extends ChangeNotifier {
     _startRestore(store);
   }
 
+  void _networkRestored(JournalStore store) {
+    if (_disposed || _paused || trust?.needsUnlock == true) return;
+    final channel = _channel;
+    if (channel != null) {
+      if (identical(store, _store)) channel.networkRestored();
+    } else if (restoring) {
+      _reconnectedDuringRestore = true;
+    } else if (restoreIssue == DeliveryIssue.connection &&
+        _restoreRetry?.isActive == true) {
+      retrySync(store);
+    }
+  }
+
   void pause() {
     _paused = true;
+    _networkSubscription?.cancel();
+    _networkSubscription = null;
+    _reconnectedDuringRestore = false;
     _restoreRetry?.cancel();
     _recoveryAttempts = 0;
     _channel?.pause();
@@ -435,6 +461,11 @@ class AccountSession extends ChangeNotifier {
     if (_disposed) return;
     _paused = false;
     if (client == null) return;
+    // The first path is a snapshot. Only an offline-to-online transition
+    // can shorten a retry, and the timer still covers an unreachable API.
+    _networkSubscription ??= network?.distinct().skip(1).listen((online) {
+      if (online) _networkRestored(store);
+    }, onError: (Object _) {});
     if (_channel != null) {
       _channel!.resume();
       return;
@@ -466,6 +497,7 @@ class AccountSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _networkSubscription?.cancel();
     _expiry?.cancel();
     _token = null;
     onIncoming = null;

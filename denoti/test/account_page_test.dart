@@ -517,8 +517,9 @@ void main() {
     late JournalStore store;
     late AccountSession account;
 
-    AccountSession createAccount() => AccountSession(
+    AccountSession createAccount({Stream<bool>? network}) => AccountSession(
       client,
+      network: network,
       trust: TrustedSession(api: api, origin: client.origin, vault: vault),
     );
 
@@ -541,10 +542,10 @@ void main() {
       return t.showAccount(client, account, store);
     }
 
-    Future<void> restart(WidgetTester t) async {
+    Future<void> restart(WidgetTester t, {Stream<bool>? network}) async {
       await t.pumpWidget(const SizedBox.shrink());
       account.dispose();
-      account = createAccount()..resume(store);
+      account = createAccount(network: network)..resume(store);
       await t.pumpAndSettle();
     }
 
@@ -1003,6 +1004,71 @@ void main() {
         expect(store.hasSyncEnabled, isTrue);
         expect(api.registrations, 1);
         expect(find.text('Google'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Network recovery retries an offline sign-in once, respecting pause and manual stop',
+      (t) async {
+        final network = StreamController<bool>.broadcast();
+        addTearDown(network.close);
+        await start(t);
+        await t.verify('google');
+        await account.syncChannel!.disable();
+        api.rotationFailure = AuthFailure.unavailable;
+        await restart(t, network: network.stream);
+        expect(account.syncChannel, isNull);
+        expect(account.restoreIssue, DeliveryIssue.connection);
+        expect(api.rotations, hasLength(1));
+        network.add(false);
+        network.add(true);
+        network.add(true);
+        await t.pump(Duration.zero);
+        expect(api.rotations, hasLength(2));
+        expect(account.restoreIssue, DeliveryIssue.connection);
+        // The route was ready before the API. Restart the delay at one second.
+        await t.pump(const Duration(seconds: 1));
+        expect(api.rotations, hasLength(3));
+        account.pause();
+        api.rotationFailure = null;
+        network.add(false);
+        network.add(true);
+        await t.pump(const Duration(seconds: 4));
+        expect(api.rotations, hasLength(3));
+        account.resume(store);
+        await t.pumpAndSettle();
+        expect(api.rotations, hasLength(4));
+        expect(account.connected, isTrue);
+        network.add(false);
+        network.add(true);
+        await t.pump(const Duration(seconds: 4));
+        expect(api.rotations, hasLength(4));
+        expect(account.syncChannel!.sync.enabled, isFalse);
+      },
+    );
+
+    testWidgets(
+      'Reconnection during account restoration waits for the failed request',
+      (t) async {
+        final network = StreamController<bool>.broadcast();
+        addTearDown(network.close);
+        await start(t);
+        await t.verify('google');
+        await account.syncChannel!.disable();
+        api.rotationFailure = AuthFailure.unavailable;
+        api.rotationGate = Completer<void>();
+        await restart(t, network: network.stream);
+        expect(account.restoring, isTrue);
+        network.add(false);
+        network.add(true);
+        await t.pump(Duration.zero);
+        expect(api.rotations, hasLength(1));
+        api.rotationGate!.complete();
+        await t.pump(Duration.zero);
+        expect(api.rotations, hasLength(2));
+        expect(account.restoreIssue, DeliveryIssue.connection);
+        await t.pump(const Duration(milliseconds: 500));
+        expect(api.rotations, hasLength(2));
       },
     );
 
@@ -1482,6 +1548,41 @@ void main() {
       expect(value('decisions'), '1');
     },
   );
+
+  for (final failure in [AuthFailure.unavailable, AuthFailure.conflict]) {
+    testWidgets(
+      'Reconnection during delivery retries only connection errors ($failure)',
+      (t) async {
+        final store = JournalStore.memory();
+        addTearDown(store.close);
+        final (:account, :trust, s: _) = await t.openOfflineStatus(store);
+        final channel = account.syncChannel!;
+        trust.failure = failure;
+        trust.retryGate = Completer<void>();
+        account.pause();
+        account.resume(store);
+        await t.pump(Duration.zero);
+        expect(channel.status.value.busy, isTrue);
+        final started = trust.attempts;
+        channel.networkRestored();
+        channel.networkRestored();
+        await t.pump(Duration.zero);
+        expect(trust.attempts, started);
+        trust.retryGate!.complete();
+        await t.pump(Duration.zero);
+        final retry = failure == AuthFailure.unavailable;
+        expect(
+          channel.status.value.issue,
+          retry ? DeliveryIssue.connection : DeliveryIssue.trust,
+        );
+        expect(trust.attempts, started + (retry ? 1 : 0));
+        account.pause();
+        channel.networkRestored();
+        await t.pump(const Duration(seconds: 3));
+        expect(trust.attempts, started + (retry ? 1 : 0));
+      },
+    );
+  }
 
   testWidgets(
     'Outdated devices receive no data until updated, and manual disable still works',

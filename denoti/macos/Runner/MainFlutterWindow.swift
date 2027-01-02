@@ -29,6 +29,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     let messenger = flutterViewController.engine.binaryMessenger
+    DenotiNetwork.register(messenger)
     appUsage.register(messenger)
     notifications.register(messenger)
     protection.register(messenger)

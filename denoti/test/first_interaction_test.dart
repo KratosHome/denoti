@@ -16,6 +16,7 @@ import 'package:denoti/ui/alarm_screen.dart';
 import 'package:denoti/ui/alarm_session.dart';
 import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/journal_shell.dart';
+import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/protection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,13 +146,18 @@ Future<void> _fill(JournalStore store, _Session session) async {
 Future<AccountSession> _launch(
   WidgetTester t,
   JournalStore store,
-  _Session session,
-) async {
+  _Session session, {
+  Stream<bool>? network,
+}) async {
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = const Size(402, 874);
   addTearDown(t.view.reset);
   t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-  final account = AccountSession(AuthClient(origin: _origin), trust: session);
+  final account = AccountSession(
+    AuthClient(origin: _origin),
+    trust: session,
+    network: network,
+  );
   final protection = ProtectionController(store, protectionChannel)
     ..loading = false
     ..locked = false
@@ -193,6 +199,71 @@ ResultSet _packets(Database db, _Session session, String op) => db.select(
 );
 
 void main() {
+  testWidgets(
+    'A restored network retries sync and seals the offline edit once',
+    (t) async {
+      const path = EventChannel('app.denoti.journal/network');
+      final messenger = t.binding.defaultBinaryMessenger;
+      late MockStreamHandlerEventSink events;
+      var cancelled = false;
+      messenger.setMockStreamHandler(
+        path,
+        MockStreamHandler.inline(
+          onListen: (_, sink) {
+            events = sink;
+          },
+          onCancel: (_) {
+            cancelled = true;
+          },
+        ),
+      );
+      addTearDown(() => messenger.setMockStreamHandler(path, null));
+      final session = _Session(true)..renewal.complete();
+      final store = JournalStore.memory()
+        ..markStarted()
+        ..setLanguage('uk');
+      addTearDown(store.close);
+      await _fill(store, session);
+      final edits = <String>[];
+      session.beforeSeal = (op, bytes) async {
+        final item = JournalRecord.decode(utf8.decode(bytes));
+        if (item.kind == 'day' && item.values()['mood'] == '5') edits.add(op);
+      };
+      final account = await _launch(
+        t,
+        store,
+        session,
+        network: networkAvailability,
+      );
+      await t.pump(Duration.zero);
+      final channel = account.syncChannel!;
+      expect(channel.status.value.issue, DeliveryIssue.connection);
+      events.success(true);
+      events.success(true);
+      await t.tap(find.text('Почати'));
+      await t.pump(Duration.zero);
+      await t.tap(find.byKey(const ValueKey('mood-5')));
+      await t.pump(Duration.zero);
+      expect(session.attempts, 1);
+      events.success(false);
+      events.success(false);
+      await t.pump(Duration.zero);
+      expect(session.attempts, 1);
+      session.offline = false;
+      events.success(true);
+      events.success(true);
+      await t.pump(const Duration(milliseconds: 250));
+      expect(account.connected, isTrue);
+      expect(account.syncChannel, same(channel));
+      expect(session.attempts, 2);
+      expect(edits, hasLength(1));
+      expect(channel.status.value.retrying, isFalse);
+      await _close(t, session);
+      expect(cancelled, isTrue);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets(
     'First tap opens a populated day while a restored channel seals an offline edit',
     (t) async {

@@ -37,6 +37,7 @@ on:
       - denoti/test/trusted_session_test.dart
       - denoti/test/auth_client_test.dart
       - denoti/test/account_page_test.dart
+      - denoti/test/first_interaction_test.dart
       - denoti/test/app_rule_*_test.dart
       - denoti/test/screen_time_consent_test.dart
       - denoti/test/usage_devices_test.dart
@@ -118,7 +119,7 @@ jobs:
           test/sync_plans_test.dart test/plan_flow_test.dart
           test/journal_conflicts_test.dart test/sync_conflicts_test.dart test/day_draft_flow_test.dart
           test/sync_concurrent_editor_test.dart test/sync_concurrent_resolution_test.dart
-          test/account_page_test.dart test/onboarding_settings_test.dart
+          test/account_page_test.dart test/first_interaction_test.dart test/onboarding_settings_test.dart
           test/trust_client_test.dart test/trusted_session_test.dart
         working-directory: denoti
       - name: Check opt-in sync counters

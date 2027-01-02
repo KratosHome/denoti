@@ -3713,6 +3713,37 @@ void main() {
   );
 
   test(
+    'Network recovery bypasses backoff and delivers the offline edit once',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      final channel = sender.channel;
+      sender.api.offline = true;
+      sender.store.putArea(_reading);
+      await channel.enable();
+      await _until(
+        () => channel.status.value.issue == DeliveryIssue.connection,
+      );
+      expect(channel.sync.pendingCount, 1);
+      final gate = sender.api.block = Completer<void>();
+      sender.api.offline = false;
+      channel.networkRestored();
+      channel.networkRestored();
+      await Future<void>.delayed(Duration.zero);
+      expect(channel.status.value.busy, isTrue);
+      expect(channel.status.value.retrying, isFalse);
+      gate.complete();
+      await receiver.channel.enable();
+      await _until(
+        () => receiver.has('Reading') && sender.settled && receiver.settled,
+      );
+      expect(net.changes, hasLength(1));
+      expect(net.deliveries, net.changes);
+      expect(channel.status.value.issue, isNull);
+      expect(net.upgrades, 2);
+    }),
+  );
+
+  test(
     'Manual retry bypasses backoff once and preserves the offline edit',
     () => _withPeers(2, (net, clients) async {
       final sender = clients.first, receiver = clients.last;

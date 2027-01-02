@@ -42,9 +42,12 @@ private final class AutomaticBackupPermit: @unchecked Sendable {
 private struct BackupFolder: Codable, Sendable {
   var destination: DenotiBackupDestination
   var pending: Int64?
+  var lastSavedAt: Int64?
 
   var status: [String: Any] {
-    ["name": destination.name, "pending": pending != nil]
+    var value: [String: Any] = ["name": destination.name, "pending": pending != nil]
+    value["lastSavedAt"] = lastSavedAt
+    return value
   }
 }
 
@@ -426,12 +429,15 @@ final class DenotiBackupChannel: NSObject {
       do {
         let file = try Self.archive().exportAutomatic(expected: stamp)
         try folder.destination.save(file) { target.isValid && permit.isValid }
+        // A retry may deliver an older snapshot hours after local creation.
+        let savedAt = Int64(Date().timeIntervalSince1970 * 1000)
         let updated = folder.destination
         DispatchQueue.main.sync {
           do {
             guard target === Self.delivery.permit, var latest = try self.readFolder(),
                   latest.destination.id == updated.id else { return reply(nil) }
             latest.destination = updated
+            latest.lastSavedAt = savedAt
             if latest.pending == stamp { latest.pending = nil }
             try self.storeFolder(latest)
             reply(latest.status)

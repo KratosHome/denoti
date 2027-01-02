@@ -632,7 +632,13 @@ class StringsZh extends Strings {
   String get backupAutomaticExport => '保存自动备份…';
 
   @override
-  String get backupAutomaticLatest => '最新自动备份';
+  String get backupAutomaticLatest => '此设备上次备份时间';
+
+  @override
+  String get backupFolderLatest => '上次保存到文件夹的时间';
+
+  @override
+  String get backupTimeUnknown => '暂无数据';
 
   @override
   String get backupFolder => '额外备份文件夹';

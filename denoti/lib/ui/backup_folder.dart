@@ -2,10 +2,12 @@ part of 'protection_page.dart';
 
 enum _FolderOperation { load, choose, remove, deliver }
 
-/// Flutter only sees the display name and whether the local file needs copying.
+/// The folder permission and archive history stay on the native side.
 class _BackupFolder extends ChangeNotifier {
-  String? name;
-  bool pending = false;
+  ({String name, bool pending, int? lastSavedAt})? _status;
+  String? get name => _status?.name;
+  bool get pending => _status?.pending ?? false;
+  int? get lastSavedAt => _status?.lastSavedAt;
   bool error = false;
   int _generation = 0;
   _FolderOperation? _operation;
@@ -40,8 +42,7 @@ class _BackupFolder extends ChangeNotifier {
         );
         if (generation != _generation) return;
         if (removed != true) throw const FormatException();
-        name = null;
-        pending = false;
+        _status = null;
         return;
       }
       final status = await _backupChannel.invokeMapMethod<String, Object?>(
@@ -53,10 +54,7 @@ class _BackupFolder extends ChangeNotifier {
       );
       if (generation != _generation) return;
       if (status == null) {
-        if (operation != _FolderOperation.choose) {
-          name = null;
-          pending = false;
-        }
+        if (operation != _FolderOperation.choose) _status = null;
         return;
       }
       final label = status['name'];
@@ -64,8 +62,11 @@ class _BackupFolder extends ChangeNotifier {
       if (label is! String || label.isEmpty || waiting is! bool) {
         throw const FormatException();
       }
-      name = label;
-      pending = waiting;
+      final savedAt = status['lastSavedAt'] as int?;
+      if (savedAt != null && (savedAt <= 0 || savedAt > 8640000000000000)) {
+        throw const FormatException();
+      }
+      _status = (name: label, pending: waiting, lastSavedAt: savedAt);
     } on Object {
       if (generation == _generation) error = true;
     } finally {
@@ -82,9 +83,9 @@ class _BackupFolder extends ChangeNotifier {
 
   void reset() {
     _generation++;
-    name = null;
+    _status = null;
     _operation = null;
-    pending = error = _queued = false;
+    error = _queued = false;
   }
 }
 
@@ -138,6 +139,12 @@ class _BackupFolderPanel extends StatelessWidget {
                   ],
                 ),
               Text(s.backupFolderHint, style: _body(context)),
+              if (selected)
+                _BackupTime(
+                  key: const ValueKey('backup-folder-time'),
+                  label: s.backupFolderLatest,
+                  stamp: folder.lastSavedAt,
+                ),
               if (folder.busy) const LinearProgressIndicator(),
               if (folder.error || failed)
                 Semantics(

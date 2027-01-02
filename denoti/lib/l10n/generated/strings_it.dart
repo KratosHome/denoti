@@ -678,7 +678,13 @@ class StringsIt extends Strings {
   String get backupAutomaticExport => 'Salva backup automatico…';
 
   @override
-  String get backupAutomaticLatest => 'Ultimo backup automatico';
+  String get backupAutomaticLatest => 'Ultimo backup su questo dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Ultimo salvataggio nella cartella';
+
+  @override
+  String get backupTimeUnknown => 'Ancora nessun dato';
 
   @override
   String get backupFolder => 'Cartella per il backup aggiuntivo';

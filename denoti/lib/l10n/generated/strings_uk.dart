@@ -672,7 +672,13 @@ class StringsUk extends Strings {
   String get backupAutomaticExport => 'Зберегти автоматичну копію…';
 
   @override
-  String get backupAutomaticLatest => 'Остання автоматична копія';
+  String get backupAutomaticLatest => 'Остання автокопія на пристрої';
+
+  @override
+  String get backupFolderLatest => 'Останній запис у папку';
+
+  @override
+  String get backupTimeUnknown => 'Поки немає даних';
 
   @override
   String get backupFolder => 'Додаткова папка для копій';

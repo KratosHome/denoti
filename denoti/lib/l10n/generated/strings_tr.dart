@@ -674,7 +674,13 @@ class StringsTr extends Strings {
   String get backupAutomaticExport => 'Otomatik yedeği kaydet…';
 
   @override
-  String get backupAutomaticLatest => 'Son otomatik yedek';
+  String get backupAutomaticLatest => 'Bu aygıttaki son yedek';
+
+  @override
+  String get backupFolderLatest => 'Klasöre son kayıt';
+
+  @override
+  String get backupTimeUnknown => 'Henüz veri yok';
 
   @override
   String get backupFolder => 'Ek yedekleme klasörü';

@@ -678,7 +678,13 @@ class StringsId extends Strings {
   String get backupAutomaticExport => 'Simpan cadangan otomatis…';
 
   @override
-  String get backupAutomaticLatest => 'Cadangan otomatis terbaru';
+  String get backupAutomaticLatest => 'Cadangan terakhir di perangkat ini';
+
+  @override
+  String get backupFolderLatest => 'Terakhir disimpan ke folder';
+
+  @override
+  String get backupTimeUnknown => 'Belum ada data';
 
   @override
   String get backupFolder => 'Folder cadangan tambahan';

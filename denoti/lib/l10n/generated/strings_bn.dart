@@ -671,7 +671,13 @@ class StringsBn extends Strings {
   String get backupAutomaticExport => 'স্বয়ংক্রিয় ব্যাকআপ সংরক্ষণ করুন…';
 
   @override
-  String get backupAutomaticLatest => 'সর্বশেষ স্বয়ংক্রিয় ব্যাকআপ';
+  String get backupAutomaticLatest => 'এই ডিভাইসে সর্বশেষ ব্যাকআপ';
+
+  @override
+  String get backupFolderLatest => 'ফোল্ডারে শেষবার সেভ';
+
+  @override
+  String get backupTimeUnknown => 'এখনও কোনো তথ্য নেই';
 
   @override
   String get backupFolder => 'অতিরিক্ত ব্যাকআপ ফোল্ডার';

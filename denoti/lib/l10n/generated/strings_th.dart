@@ -670,7 +670,13 @@ class StringsTh extends Strings {
   String get backupAutomaticExport => 'บันทึกข้อมูลสำรองอัตโนมัติ…';
 
   @override
-  String get backupAutomaticLatest => 'ข้อมูลสำรองอัตโนมัติล่าสุด';
+  String get backupAutomaticLatest => 'ข้อมูลสำรองล่าสุดบนอุปกรณ์นี้';
+
+  @override
+  String get backupFolderLatest => 'บันทึกลงโฟลเดอร์ล่าสุด';
+
+  @override
+  String get backupTimeUnknown => 'ยังไม่มีข้อมูล';
 
   @override
   String get backupFolder => 'โฟลเดอร์สำรองข้อมูลเพิ่มเติม';

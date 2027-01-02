@@ -355,10 +355,15 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     for method in [getFolder, chooseFolder, removeFolder, saveFolder] {
       expect(await messenger.call(method, ["path": "/not-allowed"]), "unavailable")
     }
-    func expectFolder(_ result: Any?, pending: Bool, name: String = "Journal") {
+    @discardableResult
+    func expectFolder(_ result: Any?, pending: Bool, name: String = "Journal",
+                      saved: Bool = false) -> Int64? {
       let info = result as! [String: Any]
-      precondition(info.count == 2 && info["name"] as? String == name)
+      let savedAt = info["lastSavedAt"] as? Int64
+      precondition(info.count == (saved ? 3 : 2) && info["name"] as? String == name)
+      precondition((savedAt != nil) == saved)
       expectFlag(info["pending"], pending)
+      return savedAt
     }
     let local = await messenger.call(getFolder)
     precondition(local == nil)
@@ -383,10 +388,22 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     expect(await messenger.call(saveFolder), "stale")
     await expectResume(0)
     DenotiBackupDestination.unavailable = false
-    expectFolder(await messenger.call(saveFolder), pending: false)
-    expectFolder(await messenger.call(saveFolder), pending: false)
+    let started = Int64(Date().timeIntervalSince1970 * 1000)
+    let delivered = expectFolder(await messenger.call(saveFolder), pending: false, saved: true)!
+    precondition(delivered >= started && delivered <= Int64(Date().timeIntervalSince1970 * 1000))
+    let idle = expectFolder(await messenger.call(saveFolder), pending: false, saved: true)
+    precondition(idle == delivered)
     precondition(DenotiBackupDestination.deliveries == ["Journal"])
     _ = await messenger.call(automatic)
+    DenotiBackupDestination.unavailable = true
+    let failed = expectFolder(await messenger.call(saveFolder), pending: true, saved: true)
+    precondition(failed == delivered)
+    channel.disconnect()
+    channel.register(messenger, host: window)
+    let remembered = expectFolder(await messenger.call(getFolder), pending: true, saved: true)
+    precondition(remembered == delivered)
+    await expectResume(0)
+    DenotiBackupDestination.unavailable = false
     NSOpenPanel.choice = choice?.appendingPathComponent("Other", isDirectory: true)
     expectFolder(await messenger.call(chooseFolder), pending: false, name: "Other")
     expectFolder(await messenger.call(saveFolder), pending: false, name: "Other")
@@ -406,7 +423,7 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
             NSOpenPanel.choice = choice
             expectFolder(await messenger.call(chooseFolder), pending: false)
             _ = await messenger.call(automatic)
-            expectFolder(await messenger.call(saveFolder), pending: false)
+            expectFolder(await messenger.call(saveFolder), pending: false, saved: true)
             release.signal()
           }
         }
@@ -415,6 +432,7 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
       messenger.invoke(saveFolder, nil) { _ in done.resume() }
     }
     precondition(DenotiBackupDestination.deliveries == ["Journal", "Journal"])
+    expectFolder(await messenger.call(getFolder), pending: false, saved: true)
     expectFlag(await messenger.call(write, false), false)
     let off = await messenger.call(getFolder)
     precondition(off == nil)

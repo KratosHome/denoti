@@ -677,7 +677,13 @@ class StringsVi extends Strings {
   String get backupAutomaticExport => 'Lưu bản sao lưu tự động…';
 
   @override
-  String get backupAutomaticLatest => 'Bản sao lưu tự động mới nhất';
+  String get backupAutomaticLatest => 'Bản sao lưu gần nhất trên thiết bị này';
+
+  @override
+  String get backupFolderLatest => 'Lần lưu gần nhất vào thư mục';
+
+  @override
+  String get backupTimeUnknown => 'Chưa có dữ liệu';
 
   @override
   String get backupFolder => 'Thư mục sao lưu bổ sung';

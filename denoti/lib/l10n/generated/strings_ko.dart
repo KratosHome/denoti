@@ -645,7 +645,13 @@ class StringsKo extends Strings {
   String get backupAutomaticExport => '자동 백업 저장…';
 
   @override
-  String get backupAutomaticLatest => '최근 자동 백업';
+  String get backupAutomaticLatest => '이 기기의 마지막 백업';
+
+  @override
+  String get backupFolderLatest => '폴더에 마지막으로 저장한 시간';
+
+  @override
+  String get backupTimeUnknown => '아직 데이터가 없습니다';
 
   @override
   String get backupFolder => '추가 백업 폴더';

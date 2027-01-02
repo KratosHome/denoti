@@ -678,7 +678,13 @@ class StringsFr extends Strings {
   String get backupAutomaticExport => 'Enregistrer la sauvegarde automatique…';
 
   @override
-  String get backupAutomaticLatest => 'Dernière sauvegarde automatique';
+  String get backupAutomaticLatest => 'Dernière sauvegarde sur cet appareil';
+
+  @override
+  String get backupFolderLatest => 'Dernier enregistrement dans le dossier';
+
+  @override
+  String get backupTimeUnknown => 'Pas encore de données';
 
   @override
   String get backupFolder => 'Dossier de sauvegarde supplémentaire';

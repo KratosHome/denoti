@@ -681,7 +681,13 @@ class StringsNl extends Strings {
   String get backupAutomaticExport => 'Automatische back-up opslaan…';
 
   @override
-  String get backupAutomaticLatest => 'Laatste automatische back-up';
+  String get backupAutomaticLatest => 'Laatste back-up op dit apparaat';
+
+  @override
+  String get backupFolderLatest => 'Laatst opgeslagen in de map';
+
+  @override
+  String get backupTimeUnknown => 'Nog geen gegevens';
 
   @override
   String get backupFolder => 'Extra map voor reservekopieën';

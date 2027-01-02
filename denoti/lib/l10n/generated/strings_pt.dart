@@ -678,7 +678,13 @@ class StringsPt extends Strings {
   String get backupAutomaticExport => 'Salvar backup automático…';
 
   @override
-  String get backupAutomaticLatest => 'Backup automático mais recente';
+  String get backupAutomaticLatest => 'Último backup neste dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Último salvamento na pasta';
+
+  @override
+  String get backupTimeUnknown => 'Ainda não há dados';
 
   @override
   String get backupFolder => 'Pasta de backup adicional';

@@ -674,7 +674,13 @@ class StringsEn extends Strings {
   String get backupAutomaticExport => 'Save automatic backup…';
 
   @override
-  String get backupAutomaticLatest => 'Latest automatic backup';
+  String get backupAutomaticLatest => 'Last backup on this device';
+
+  @override
+  String get backupFolderLatest => 'Last saved to folder';
+
+  @override
+  String get backupTimeUnknown => 'No data yet';
 
   @override
   String get backupFolder => 'Additional backup folder';

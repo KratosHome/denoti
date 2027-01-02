@@ -675,7 +675,13 @@ class StringsRu extends Strings {
   String get backupAutomaticExport => 'Сохранить автоматическую копию…';
 
   @override
-  String get backupAutomaticLatest => 'Последняя автоматическая копия';
+  String get backupAutomaticLatest => 'Последняя автокопия на устройстве';
+
+  @override
+  String get backupFolderLatest => 'Последняя запись в папку';
+
+  @override
+  String get backupTimeUnknown => 'Пока нет данных';
 
   @override
   String get backupFolder => 'Дополнительная папка для копий';

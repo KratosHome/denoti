@@ -682,7 +682,13 @@ class StringsDe extends Strings {
   String get backupAutomaticExport => 'Automatisches Backup speichern…';
 
   @override
-  String get backupAutomaticLatest => 'Letztes automatisches Backup';
+  String get backupAutomaticLatest => 'Letztes Backup auf diesem Gerät';
+
+  @override
+  String get backupFolderLatest => 'Zuletzt im Ordner gespeichert';
+
+  @override
+  String get backupTimeUnknown => 'Noch keine Daten';
 
   @override
   String get backupFolder => 'Zusätzlicher Backup-Ordner';

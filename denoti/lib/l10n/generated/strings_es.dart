@@ -679,7 +679,13 @@ class StringsEs extends Strings {
   String get backupAutomaticExport => 'Guardar copia automática…';
 
   @override
-  String get backupAutomaticLatest => 'Última copia automática';
+  String get backupAutomaticLatest => 'Última copia en este dispositivo';
+
+  @override
+  String get backupFolderLatest => 'Último guardado en la carpeta';
+
+  @override
+  String get backupTimeUnknown => 'Aún no hay datos';
 
   @override
   String get backupFolder => 'Carpeta de copia adicional';

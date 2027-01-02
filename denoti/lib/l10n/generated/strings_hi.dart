@@ -673,7 +673,13 @@ class StringsHi extends Strings {
   String get backupAutomaticExport => 'अपने आप बना बैकअप सेव करें…';
 
   @override
-  String get backupAutomaticLatest => 'अपने आप बना सबसे हाल का बैकअप';
+  String get backupAutomaticLatest => 'इस डिवाइस पर पिछला बैकअप';
+
+  @override
+  String get backupFolderLatest => 'फ़ोल्डर में आखिरी बार सेव किया गया';
+
+  @override
+  String get backupTimeUnknown => 'अभी कोई डेटा नहीं है';
 
   @override
   String get backupFolder => 'अतिरिक्त बैकअप फ़ोल्डर';

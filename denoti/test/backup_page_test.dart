@@ -12,6 +12,7 @@ import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'password_focus.dart';
@@ -298,6 +299,26 @@ void main() {
   const clearFolder = 'removeAutomaticBackupFolder';
   const saveFolder = 'saveAutomaticBackupToFolder';
 
+  void expectTime(Strings s, String location, int? stamp) {
+    final time = keyed('backup-$location-time');
+    final label = location == 'device'
+        ? s.backupAutomaticLatest
+        : s.backupFolderLatest;
+    final value = stamp == null
+        ? s.backupTimeUnknown
+        : DateFormat.yMMMd(s.localeName)
+              .add_Hm()
+              .format(DateTime.fromMillisecondsSinceEpoch(stamp));
+    expect(
+      find.descendant(of: time, matching: find.text(label)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: time, matching: find.text(value)),
+      findsOneWidget,
+    );
+  }
+
   testWidgets(
     'Folder selection is optional and survives cancellation and reopening',
     (t) async {
@@ -312,7 +333,13 @@ void main() {
           selected = null;
           return true;
         }
-        return selected == null ? null : {'name': selected, 'pending': false};
+        return selected == null
+            ? null
+            : {
+                'name': selected,
+                'pending': false,
+                if (selected == 'Мої копії') 'lastSavedAt': date,
+              };
       };
       final s = await t.openStorage(size: passwordWindow);
       await t.choose(keyed('storage-backup'));
@@ -320,6 +347,8 @@ void main() {
       expect(chooseFolder, findsNothing);
       await t.choose(automatic);
       expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expectTime(s, 'device', null);
+      expect(find.text(s.backupFolderLatest), findsNothing);
       expect(find.text(s.backupFolderHint), findsOneWidget);
       expect(s.backupFolderHint, contains('7'));
       await t.choose(chooseFolder);
@@ -328,15 +357,19 @@ void main() {
       choice = null;
       await t.choose(chooseFolder);
       expect(find.text('Мої копії'), findsOneWidget);
+      expectTime(s, 'folder', date);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       await t.choose(keyed('storage-backup'));
       expect(find.text('Мої копії'), findsOneWidget);
+      expectTime(s, 'folder', date);
       choice = 'Щоденник';
       await t.choose(chooseFolder);
       expect(find.text('Щоденник'), findsOneWidget);
+      expectTime(s, 'folder', null);
       await t.choose(removeFolder);
       expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expect(find.text(s.backupFolderLatest), findsNothing);
       expect(removeFolder, findsNothing);
       expect(folderCalls, [
         getFolder,
@@ -358,17 +391,40 @@ void main() {
     (t) async {
       final store = JournalStore.memory();
       var offline = true;
+      const earlier = date - 3600000;
+      const delivered = date + 7200000;
+      automaticStamp = earlier;
       folderRequest = (method) async => {
         'name': 'Архів',
         'pending': method == saveFolder && offline,
+        'lastSavedAt': offline ? earlier : delivered,
       };
       final s = await startAutomatic(t, store);
+      expectTime(s, 'device', earlier);
+      expectTime(s, 'folder', earlier);
+      for (final location in ['device', 'folder']) {
+        final indicator = keyed('backup-$location-time');
+        final label = location == 'device'
+            ? s.backupAutomaticLatest
+            : s.backupFolderLatest;
+        final labelPosition = t.getTopLeft(find.text(label));
+        final timePosition = t.getTopLeft(
+          find.descendant(of: indicator, matching: find.byType(Text)).last,
+        );
+        if (passwordWindow.width < 500) {
+          expect(timePosition.dy, greaterThan(labelPosition.dy));
+        } else {
+          expect(timePosition.dy, labelPosition.dy);
+        }
+      }
       store.save(day, (mood: 3, note: 'Committed'));
       await t.pump();
       await t.pump(delay);
       await t.pumpAndSettle();
       expect(writes(), hasLength(1));
       expect(folderCalls.last, saveFolder);
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', earlier);
       expect(find.text(s.backupFolderWriteError), findsOneWidget);
       expect(find.text(s.backupAutomaticFailed), findsNothing);
       expect(find.text(s.backupAutomaticExport), findsOneWidget);
@@ -378,6 +434,13 @@ void main() {
       expect(writes(), hasLength(1));
       expect(find.text(s.backupFolderWriteError), findsNothing);
       expect(find.text('Архів'), findsOneWidget);
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', delivered);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      expectTime(s, 'device', date + 1000);
+      expectTime(s, 'folder', delivered);
       await t.pumpWidget(const SizedBox.shrink());
     },
     variant: passwordPlatforms,
@@ -436,9 +499,10 @@ void main() {
     await t.tap(removeFolder);
     await t.pump();
     expect(folderCalls.last, clearFolder);
-    pending.complete({'name': 'Архів', 'pending': true});
+    pending.complete({'name': 'Архів', 'pending': false, 'lastSavedAt': date});
     await t.pumpAndSettle();
     expect(find.text(s.backupFolderLocal), findsOneWidget);
+    expect(find.text(s.backupFolderLatest), findsNothing);
     expect(writes(), isEmpty);
     await t.pumpWidget(const SizedBox.shrink());
   });
@@ -474,7 +538,12 @@ void main() {
     t,
   ) async {
     final longName = 'Щоденник-' * 18;
-    folderRequest = (_) async => {'name': longName, 'pending': false};
+    automaticStamp = date;
+    folderRequest = (_) async => {
+      'name': longName,
+      'pending': false,
+      'lastSavedAt': date,
+    };
     final s = await t.openStorage(size: passwordWindow);
     await t.choose(keyed('storage-backup'));
     await t.choose(automatic);
@@ -484,6 +553,8 @@ void main() {
       t.view.physicalSize = size;
       await t.pumpAndSettle();
       expect(find.text(longName), findsOneWidget);
+      expectTime(s, 'device', date);
+      expectTime(s, 'folder', date);
       await t.ensureVisible(chooseFolder);
       await t.pumpAndSettle();
       expect(chooseFolder.hitTestable(), findsOneWidget);
@@ -826,7 +897,7 @@ void main() {
     'A failed automatic backup retains the previous export and permits retry',
     (t) async {
       final store = JournalStore.memory();
-      automaticStamp = date - 1000;
+      automaticStamp = date - 3600000;
       final s = await startAutomatic(t, store);
       handle = (call) async =>
           throw PlatformException(code: 'unavailable', message: 'private');
@@ -835,12 +906,14 @@ void main() {
       await t.pump(delay);
       await t.pumpAndSettle();
       expect(find.text(s.backupAutomaticFailed), findsOneWidget);
+      expectTime(s, 'device', date - 3600000);
       expect(find.text(s.backupAutomaticExport), findsOneWidget);
       expect(find.textContaining('private'), findsNothing);
       handle = (call) async => date + 1000;
       await t.choose(find.text(s.retry));
       expect(writes(), hasLength(2));
       expect(find.text(s.backupAutomaticFailed), findsNothing);
+      expectTime(s, 'device', date + 1000);
       await t.pumpWidget(const SizedBox.shrink());
     },
   );

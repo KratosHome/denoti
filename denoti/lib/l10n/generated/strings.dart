@@ -1345,8 +1345,20 @@ abstract class Strings {
   /// No description provided for @backupAutomaticLatest.
   ///
   /// In en, this message translates to:
-  /// **'Latest automatic backup'**
+  /// **'Last backup on this device'**
   String get backupAutomaticLatest;
+
+  /// No description provided for @backupFolderLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved to folder'**
+  String get backupFolderLatest;
+
+  /// No description provided for @backupTimeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get backupTimeUnknown;
 
   /// No description provided for @backupFolder.
   ///

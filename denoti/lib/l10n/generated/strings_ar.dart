@@ -669,7 +669,13 @@ class StringsAr extends Strings {
   String get backupAutomaticExport => 'حفظ النسخة الاحتياطية التلقائية…';
 
   @override
-  String get backupAutomaticLatest => 'آخر نسخة احتياطية تلقائية';
+  String get backupAutomaticLatest => 'آخر نسخة احتياطية على هذا الجهاز';
+
+  @override
+  String get backupFolderLatest => 'آخر حفظ في المجلد';
+
+  @override
+  String get backupTimeUnknown => 'لا توجد بيانات بعد';
 
   @override
   String get backupFolder => 'مجلد النسخة الاحتياطية الإضافية';

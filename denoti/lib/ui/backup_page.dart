@@ -444,6 +444,65 @@ class _BackupPageState extends State<_BackupPage> {
   }
 }
 
+class _BackupTime extends StatelessWidget {
+  const _BackupTime({
+    required super.key,
+    required this.label,
+    required this.stamp,
+  });
+
+  final String label;
+  final int? stamp;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final value = switch (stamp) {
+      final time? => DateFormat.yMMMd(
+        s.localeName,
+      ).add_Hm().format(DateTime.fromMillisecondsSinceEpoch(time)),
+      null => s.backupTimeUnknown,
+    };
+    final body = _body(context);
+    final children = [
+      Text(label, style: body),
+      Text(
+        value,
+        style: stamp == null
+            ? body
+            : body.copyWith(
+                color: context.palette.text,
+                fontWeight: FontWeight.w600,
+              ),
+      ),
+    ];
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 400) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: children,
+            );
+          }
+          return SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 2,
+              children: children,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _AutomaticBackupPreference extends StatefulWidget {
   const _AutomaticBackupPreference({
     required this.enabled,
@@ -520,6 +579,11 @@ class _AutomaticBackupPreferenceState
           .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
     );
     final automatic = widget.automatic;
+    Widget deviceTime() => _BackupTime(
+      key: const ValueKey('backup-device-time'),
+      label: s.backupAutomaticLatest,
+      stamp: automatic.lastModified,
+    );
     return ListenableBuilder(
       listenable: automatic,
       builder: (context, _) => Column(
@@ -537,6 +601,7 @@ class _AutomaticBackupPreferenceState
                 child: Text(s.retry),
               ),
             ],
+            if (automatic.lastModified != null) deviceTime(),
           ] else
             _Panel(
               children: [
@@ -582,6 +647,14 @@ class _AutomaticBackupPreferenceState
                     ),
                   ),
                 ),
+                if (value || automatic.lastModified != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: deviceTime(),
+                  ),
                 if (_failed)
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -613,11 +686,7 @@ class _AutomaticBackupPreferenceState
                 child: Text(s.retry),
               ),
           ],
-          if (automatic.lastModified case final stamp?) ...[
-            Text(
-              '${s.backupAutomaticLatest} · ${DateFormat.yMMMd(s.localeName).add_Hm().format(DateTime.fromMillisecondsSinceEpoch(stamp))}',
-              style: _body(context),
-            ),
+          if (automatic.lastModified != null)
             _Action(
               id: 'backup-automatic-export',
               label: s.backupAutomaticExport,
@@ -625,7 +694,6 @@ class _AutomaticBackupPreferenceState
               secondary: true,
               onTap: canChange && !automatic.saving ? widget.export : null,
             ),
-          ],
         ],
       ),
     );

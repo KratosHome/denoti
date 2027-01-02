@@ -646,7 +646,13 @@ class StringsJa extends Strings {
   String get backupAutomaticExport => '自動バックアップを保存…';
 
   @override
-  String get backupAutomaticLatest => '最新の自動バックアップ';
+  String get backupAutomaticLatest => 'このデバイスの前回のバックアップ';
+
+  @override
+  String get backupFolderLatest => 'フォルダへの最終保存';
+
+  @override
+  String get backupTimeUnknown => 'まだデータがありません';
 
   @override
   String get backupFolder => '追加のバックアップフォルダ';

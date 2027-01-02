@@ -678,7 +678,13 @@ class StringsPl extends Strings {
   String get backupAutomaticExport => 'Zapisz automatyczną kopię…';
 
   @override
-  String get backupAutomaticLatest => 'Ostatnia automatyczna kopia';
+  String get backupAutomaticLatest => 'Ostatnia kopia na tym urządzeniu';
+
+  @override
+  String get backupFolderLatest => 'Ostatni zapis w folderze';
+
+  @override
+  String get backupTimeUnknown => 'Brak danych';
 
   @override
   String get backupFolder => 'Dodatkowy folder kopii zapasowych';

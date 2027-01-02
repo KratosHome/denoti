@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -12,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+
+import 'journal_test_client.dart';
 
 const _local = 'aaaaaaaa-1111-4111-8111-111111111111';
 const _other = 'bbbbbbbb-2222-4222-8222-222222222222';
@@ -229,6 +232,140 @@ void main() {
     expect(find.text(local), findsOneWidget);
     expect(find.text(other), findsOneWidget);
   });
+
+  for (final (field, choice, action) in const [
+    ('body', 'Сад', 'choose the other text'),
+    ('deleted', '0', 'keep the edited note'),
+    ('deleted', '1', 'delete the edited note'),
+  ]) {
+    testWidgets(
+      'Defer a note conflict, reopen both journals and $action',
+      (t) async {
+        final root = Directory.systemTemp.createTempSync('denoti-choice-');
+        addTearDown(() => root.deleteSync(recursive: true));
+        JournalTestClient open(String id, String peer) => JournalTestClient(
+          id,
+          peer,
+          directory: Directory('${root.path}/$id'),
+        )..noteFolders = true;
+        var local = open(_local, _other);
+        var peer = open(_other, _local);
+        await local.sync.enable();
+        await peer.sync.enable();
+        final day = DateTime(2027, 1, 2);
+        final links = NoteLinks(days: [day]);
+        final folder = local.store.createNoteFolder('Подорожі');
+        final original = local.store.saveNote(
+          title: 'Прогулянка',
+          body: 'Парк',
+          links: links,
+          initialFolderId: folder,
+        );
+        await local.send(peer, confirm: true);
+        expect(peer.store.orderedFolderNotes(folder), [
+          peer.store.notes().single.id,
+        ]);
+
+        void edit(JournalStore store, String body) {
+          final note = store.notes().single;
+          store.saveNote(
+            id: note.id,
+            title: note.title,
+            body: body,
+            links: note.links,
+          );
+        }
+
+        if (field == 'deleted') {
+          local.store.deleteNote(original.id);
+        } else {
+          edit(local.store, 'Озеро');
+        }
+        edit(peer.store, 'Сад');
+        await peer.sync.prepare();
+        await local.send(peer, confirm: true);
+        await peer.send(local, confirm: true);
+
+        Future<Strings> compare() async {
+          final s = await t.open(
+            local.sync,
+            size: defaultTargetPlatform == TargetPlatform.iOS
+                ? const Size(390, 844)
+                : const Size(1080, 740),
+          );
+          expect(find.text('${s.syncNeedsChoice} · 1'), findsOneWidget);
+          await t.pressConflict(_key('conflicts'));
+          expect(find.text('Прогулянка'), findsOneWidget);
+          if (field == 'deleted') {
+            expect(find.text(s.syncKeep), findsOneWidget);
+            expect(find.text(s.syncRemoved), findsOneWidget);
+            expect(peer.store.notes().single.body, 'Сад');
+          } else {
+            expect(find.text('Озеро'), findsOneWidget);
+            expect(find.text('Сад'), findsOneWidget);
+          }
+          return s;
+        }
+
+        await compare();
+        await t.pressConflict(_key('later'));
+        final record = local.sync.conflicts.single.recordId;
+        await t.pumpWidget(const SizedBox.shrink());
+        local.close();
+        peer.close();
+        local = open(_local, _other);
+        peer = open(_other, _local);
+        final s = await compare();
+        for (final client in [local, peer]) {
+          final c = client.sync.conflicts.single;
+          expect((c.kind, c.recordId, c.field), ('note', record, field));
+        }
+        final winner = local.sync.conflicts.single.variants.singleWhere(
+          (v) => v.value == choice,
+        );
+        await t.pressConflict(_key('choose-$field-${winner.operationId}'));
+        final selection = switch (choice) {
+          '0' => s.syncKeep,
+          '1' => s.syncRemoved,
+          _ => choice,
+        };
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text(selection),
+          ),
+          findsOneWidget,
+        );
+        expect(local.sync.conflicts, hasLength(1));
+        await t.pressConflict(_key('confirm'));
+        expect(find.text(s.syncNoConflicts), findsOneWidget);
+
+        await local.send(peer, confirm: true);
+        await peer.send(local, confirm: true);
+        for (final client in [local, peer]) {
+          final store = client.store;
+          expect(client.sync.conflicts, isEmpty);
+          if (choice == '1') {
+            expect(store.notes(), isEmpty);
+            expect(store.notes(day: day), isEmpty);
+            expect(store.orderedFolderNotes(folder), isEmpty);
+          } else {
+            final note = store.notes().single;
+            expect(
+              (note.title, note.body, note.links),
+              ('Прогулянка', 'Сад', links),
+            );
+            expect(store.notes(day: day).single.id, note.id);
+            expect(store.orderedFolderNotes(folder), [note.id]);
+          }
+        }
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
+  }
 
   Future<
     ({JournalStore store, JournalSync sync, JournalRecord remote, Strings s})

@@ -264,7 +264,11 @@ extension _SyncNoteFolders on _ExchangeData {
     [scope, note],
   ).isNotEmpty;
 
-  void reconcileFiling(String note, {required bool removed}) {
+  void reconcileFiling(
+    String note, {
+    required bool removed,
+    required bool restored,
+  }) {
     final id = journalId(owner.profileId, 'noteFiling', note);
     final filing = _lookup(id);
     if (filing == null || filing.record.kind != 'noteFiling') return;
@@ -282,7 +286,15 @@ extension _SyncNoteFolders on _ExchangeData {
       }
       return;
     }
-    if (filing.local != null) return;
+    // Deleting the note also retired its filing. Keeping the note must
+    // supersede that deletion, even if the old packet is delivered again.
+    if (restored &&
+        filing.record.deleted &&
+        !deletedFolderOwner(filing.values['folder'])) {
+      _apply(filing.record.edit(deviceId, const {}), filing);
+      return;
+    }
+    if (filing.local != null && !restored) return;
     applyNoteFiling(filing.values, filing.deleted);
     if (!filing.deleted) rememberFilingKey(note);
     db.execute(

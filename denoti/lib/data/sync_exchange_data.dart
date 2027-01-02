@@ -1888,9 +1888,15 @@ class _ExchangeData {
       queue: !legacyCleanup,
       previous: old,
     );
-    if (kind == 'note' &&
-        (state.deleted || !removed && (old == null || old.deleted))) {
-      reconcileFiling(state.id, removed: state.deleted);
+    if (kind == 'note') {
+      final restored =
+          old != null &&
+          (old.deleted || old.record.conflicting('deleted')) &&
+          !removed &&
+          !state.conflicting('deleted');
+      if (state.deleted || old == null || restored) {
+        reconcileFiling(state.id, removed: state.deleted, restored: restored);
+      }
     }
     if (kind == 'noteFolder' &&
         (state.deleted || !removed && (old == null || old.deleted))) {

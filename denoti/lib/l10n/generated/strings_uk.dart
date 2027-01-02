@@ -675,6 +675,33 @@ class StringsUk extends Strings {
   String get backupAutomaticLatest => 'Остання автоматична копія';
 
   @override
+  String get backupFolder => 'Додаткова папка для копій';
+
+  @override
+  String get backupFolderHint =>
+      'Зберігай ще одну зашифровану копію на пристрої або в iCloud Drive. Кожна нова копія замінює попередню в цій папці.';
+
+  @override
+  String get backupFolderChoose => 'Вибрати папку…';
+
+  @override
+  String get backupFolderChange => 'Змінити папку…';
+
+  @override
+  String get backupFolderRemove => 'Від’єднати папку';
+
+  @override
+  String get backupFolderError =>
+      'Немає доступу до папки. Перевір дозволи або вибери іншу папку.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Локальну копію збережено. Не вдалося записати додаткову копію.';
+
+  @override
+  String get backupFolderLocal => 'Лише на цьому пристрої';
+
+  @override
   String get backupAutomaticReadError => 'Не вдалося завантажити налаштування.';
 
   @override

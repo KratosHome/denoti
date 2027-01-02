@@ -299,6 +299,47 @@ struct BackupTests {
     exec("UPDATE preferences SET protection_required=1; INSERT INTO sync_consent VALUES(1)")
   }
 
+  private static func checkFolder(_ root: URL, first: DenotiBackupExport, next: DenotiBackupExport) throws {
+    let files = FileManager.default
+    let folder = root.appendingPathComponent("Additional", isDirectory: true)
+    try files.createDirectory(at: folder, withIntermediateDirectories: false)
+    let other = folder.appendingPathComponent("Private.denoti")
+    try Data("unrelated".utf8).write(to: other)
+    try expectFailure(.unavailable) { try DenotiBackupDestination(selecting: other) }
+    var choice = try DenotiBackupDestination(selecting: folder)
+    precondition(choice.name == "Additional")
+    try choice.save(first) { true }
+    let target = folder.appendingPathComponent("Denoti-Automatic-\(choice.id.uuidString).denoti")
+    let persisted = try PropertyListEncoder().encode(choice)
+    var reopened = try PropertyListDecoder().decode(DenotiBackupDestination.self, from: persisted)
+    try expectFailure(.unavailable) { try reopened.save(next) { false } }
+    let preserved = try Data(contentsOf: target)
+    precondition(preserved == first.data)
+    try reopened.save(next) { true }
+    try reopened.save(next) { true }
+    let updated = try Data(contentsOf: target)
+    precondition(updated == next.data)
+    let preview = try DenotiBackupImport(reading: target).preview(password: passphrase)
+    precondition(preview.entries == 2 && preview.attachments == 2)
+    let contents = try files.contentsOfDirectory(atPath: folder.path)
+    precondition(Set(contents) == [other.lastPathComponent, target.lastPathComponent])
+    var secondDevice = try DenotiBackupDestination(selecting: folder)
+    try secondDevice.save(first) { true }
+    let another = try files.contentsOfDirectory(atPath: folder.path)
+    precondition(another.count == 3 && secondDevice.id != choice.id)
+    // An external replacement with a valid but unrelated archive must survive.
+    try first.data.write(to: target)
+    try expectFailure(.unavailable) { try reopened.save(next) { true } }
+    let replaced = try Data(contentsOf: target)
+    precondition(replaced == first.data)
+    try files.removeItem(at: target)
+    try files.createSymbolicLink(at: target, withDestinationURL: other)
+    try expectFailure(.unavailable) { try reopened.save(next) { true } }
+    let untouched = try Data(contentsOf: other)
+    let final = try files.contentsOfDirectory(atPath: folder.path)
+    precondition(untouched == Data("unrelated".utf8) && Set(final) == Set(another))
+  }
+
   private static func checkAutomatic(_ backup: DenotiBackup, session: DenotiBackup.Session,
     manual: Data, exec: (String) -> Void) throws
   {
@@ -324,7 +365,8 @@ struct BackupTests {
     let resumed = try reopened.resumeSession(from: record)
     precondition(resumed.keychainData == record)
     try Data("interrupted".utf8).write(to: pending)
-    _ = try reopened.createAutomatic(session: resumed) { true }
+    let initialDate = try reopened.createAutomatic(session: resumed) { true }
+    let initial = try reopened.exportAutomatic(expected: Int64(initialDate.timeIntervalSince1970 * 1000))
     let first = try Data(contentsOf: file)
     precondition(!files.fileExists(atPath: pending.path))
     exec("INSERT INTO entries VALUES ('2026-12-21', 5, 'new automatic marker')")
@@ -336,6 +378,7 @@ struct BackupTests {
     let stamp = Int64(date.timeIntervalSince1970 * 1000)
     try expectFailure(.stale) { try backup.exportAutomatic(expected: stamp - 1) }
     let exported = try backup.exportAutomatic(expected: stamp)
+    try checkFolder(backup.directory, first: initial, next: exported)
     let marker = Data("new automatic marker".utf8)
     let image = try decrypt(exported.data)
     precondition(exported.data.range(of: marker) == nil && image.range(of: marker) != nil)

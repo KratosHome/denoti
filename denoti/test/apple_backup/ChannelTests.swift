@@ -21,7 +21,17 @@ class NSSavePanel {
 }
 final class NSOpenPanel: NSSavePanel {
   var canChooseFiles = true, canChooseDirectories = false
+  var canCreateDirectories = false
   var allowsMultipleSelection = false, resolvesAliases = false
+  static var choice: URL? = FileManager.default.temporaryDirectory.appendingPathComponent("Journal", isDirectory: true)
+  override func beginSheetModal(for window: NSWindow, completionHandler: (Response) -> Void) {
+    if canChooseDirectories {
+      precondition(!canChooseFiles && !allowsMultipleSelection && canCreateDirectories)
+      url = Self.choice
+      return completionHandler(url == nil ? .cancel : .OK)
+    }
+    super.beginSheetModal(for: window, completionHandler: completionHandler)
+  }
 }
 struct Bundle {
   static let main = Bundle()
@@ -102,6 +112,23 @@ struct DenotiBackup {
 struct DenotiBackupExport {
   let name = "test.denoti"
   func write(to: URL) throws {}
+}
+struct DenotiBackupDestination: Codable, Sendable {
+  let id: UUID
+  let name: String
+  static var unavailable = false
+  static var deliveries: [String] = []
+  static var beforeCommit: (() -> Void)?
+  init(selecting url: URL) throws {
+    id = UUID()
+    if Self.unavailable { throw DenotiBackupError.unavailable }
+    name = url.lastPathComponent
+  }
+  mutating func save(_ file: DenotiBackupExport, canCommit: () -> Bool) throws {
+    Self.beforeCommit?()
+    guard !Self.unavailable && canCommit() else { throw DenotiBackupError.unavailable }
+    Self.deliveries.append(name)
+  }
 }
 struct DenotiBackupImport {
   static var commits = 0
@@ -323,6 +350,78 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     precondition(newer > autoDate)
     let preferences = defaults.persistentDomain(forName: suite)!
     precondition(preferences.count == 2 && preferences.values.allSatisfy { $0 is Bool })
+    let getFolder = "getAutomaticBackupFolder", chooseFolder = "chooseAutomaticBackupFolder"
+    let removeFolder = "removeAutomaticBackupFolder", saveFolder = "saveAutomaticBackupToFolder"
+    for method in [getFolder, chooseFolder, removeFolder, saveFolder] {
+      expect(await messenger.call(method, ["path": "/not-allowed"]), "unavailable")
+    }
+    func expectFolder(_ result: Any?, pending: Bool, name: String = "Journal") {
+      let info = result as! [String: Any]
+      precondition(info.count == 2 && info["name"] as? String == name)
+      expectFlag(info["pending"], pending)
+    }
+    let local = await messenger.call(getFolder)
+    precondition(local == nil)
+    expectFolder(await messenger.call(chooseFolder), pending: false)
+    expectFolder(await messenger.call(saveFolder), pending: false)
+    precondition(DenotiBackupDestination.deliveries.isEmpty)
+    let choice = NSOpenPanel.choice
+    NSOpenPanel.choice = nil
+    let cancelled = await messenger.call(chooseFolder)
+    precondition(cancelled == nil)
+    NSOpenPanel.choice = choice
+    DenotiBackupDestination.unavailable = true
+    expect(await messenger.call(chooseFolder), "unavailable")
+    expectFolder(await messenger.call(getFolder), pending: false)
+    let localDate = await messenger.call(automatic) as! Int64
+    expectFolder(await messenger.call(saveFolder), pending: true)
+    let afterFailure = await messenger.call(stamp) as! Int64
+    precondition(afterFailure == localDate && DenotiBackupDestination.deliveries.isEmpty)
+    channel.disconnect()
+    channel.register(messenger, host: window)
+    expectFolder(await messenger.call(getFolder), pending: true)
+    expect(await messenger.call(saveFolder), "stale")
+    await expectResume(0)
+    DenotiBackupDestination.unavailable = false
+    expectFolder(await messenger.call(saveFolder), pending: false)
+    expectFolder(await messenger.call(saveFolder), pending: false)
+    precondition(DenotiBackupDestination.deliveries == ["Journal"])
+    _ = await messenger.call(automatic)
+    NSOpenPanel.choice = choice?.appendingPathComponent("Other", isDirectory: true)
+    expectFolder(await messenger.call(chooseFolder), pending: false, name: "Other")
+    expectFolder(await messenger.call(saveFolder), pending: false, name: "Other")
+    precondition(DenotiBackupDestination.deliveries == ["Journal"])
+    _ = await messenger.call(automatic)
+    // Simulate an unresponsive provider. Detach and write to another folder
+    // before allowing the cancelled write to complete.
+    let release = DispatchSemaphore(value: 0)
+    await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+      DenotiBackupDestination.beforeCommit = {
+        DispatchQueue.main.async {
+          DenotiBackupDestination.beforeCommit = nil
+          Task { @MainActor in
+            expectFlag(await messenger.call(removeFolder), true)
+            let detached = await messenger.call(getFolder)
+            precondition(detached == nil && DenotiBackupDestination.deliveries == ["Journal"])
+            NSOpenPanel.choice = choice
+            expectFolder(await messenger.call(chooseFolder), pending: false)
+            _ = await messenger.call(automatic)
+            expectFolder(await messenger.call(saveFolder), pending: false)
+            release.signal()
+          }
+        }
+        precondition(release.wait(timeout: .now() + 10) == .success)
+      }
+      messenger.invoke(saveFolder, nil) { _ in done.resume() }
+    }
+    precondition(DenotiBackupDestination.deliveries == ["Journal", "Journal"])
+    expectFlag(await messenger.call(write, false), false)
+    let off = await messenger.call(getFolder)
+    precondition(off == nil)
+    expect(await messenger.call(chooseFolder), "stale")
+    expectFlag(await messenger.call(write, true), true)
+    await arm()
+    expectFolder(await messenger.call(chooseFolder), pending: false)
 
     func pick() async -> String {
       let reply = await messenger.call("pickImport") as! [String: Any]
@@ -390,6 +489,8 @@ final class Messenger: NSObject, FlutterBinaryMessenger {
     expect(await messenger.call("restoreImport", request()), "stale")
     expect(await messenger.call(automatic), "stale")
     precondition(DenotiBackupImport.commits == 1)
+    let reset = await messenger.call(getFolder)
+    precondition(reset == nil)
     expectFlag(await messenger.call(read), true)
     await expectResume(nil)
     precondition(DenotiBackupVault.data == nil)

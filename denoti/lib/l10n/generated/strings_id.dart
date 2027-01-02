@@ -681,6 +681,33 @@ class StringsId extends Strings {
   String get backupAutomaticLatest => 'Cadangan otomatis terbaru';
 
   @override
+  String get backupFolder => 'Folder cadangan tambahan';
+
+  @override
+  String get backupFolderHint =>
+      'Simpan salinan terenkripsi kedua di perangkat ini atau di iCloud Drive. Setiap salinan baru menggantikan salinan sebelumnya di folder ini.';
+
+  @override
+  String get backupFolderChoose => 'Pilih folder…';
+
+  @override
+  String get backupFolderChange => 'Ganti folder…';
+
+  @override
+  String get backupFolderRemove => 'Berhenti memakai folder ini';
+
+  @override
+  String get backupFolderError =>
+      'Folder ini tidak dapat digunakan. Periksa izin atau pilih folder lain.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Salinan lokal aman. Salinan tambahan gagal disimpan.';
+
+  @override
+  String get backupFolderLocal => 'Hanya di perangkat ini';
+
+  @override
   String get backupAutomaticReadError => 'Gagal memuat pengaturan ini.';
 
   @override

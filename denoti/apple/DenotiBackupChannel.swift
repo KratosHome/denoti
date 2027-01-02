@@ -37,6 +37,17 @@ private final class AutomaticBackupPermit: @unchecked Sendable {
   }
 }
 
+// The bookmark stays native. A pending delivery identifies a verified local
+// file, so changing folders never sends an older snapshot to the new location.
+private struct BackupFolder: Codable, Sendable {
+  var destination: DenotiBackupDestination
+  var pending: Int64?
+
+  var status: [String: Any] {
+    ["name": destination.name, "pending": pending != nil]
+  }
+}
+
 @MainActor
 final class DenotiBackupChannel: NSObject {
   // All windows share one archive. Keep SQLite, password derivation and
@@ -46,6 +57,16 @@ final class DenotiBackupChannel: NSObject {
   // Only non-secret state belongs here. False means deletion needs a retry.
   private static let enrolledKey = "app.denoti.journal.automaticBackupEnrolled"
   private static let deadlineKey = "app.denoti.journal.automaticBackupDeadline"
+  private static let folderKey = "app.denoti.journal.automaticBackupFolder"
+  // Serialize writes within one selection. A stalled provider must not block
+  // the next folder after the user disconnects the old one.
+  private struct FolderDelivery {
+    let queue = DispatchQueue(label: "app.denoti.journal.backup.folder", qos: .utility)
+    let permit = AutomaticBackupPermit()
+  }
+  private static var delivery = FolderDelivery() {
+    willSet { delivery.permit.cancel() }
+  }
   private static let windows = NSHashTable<DenotiBackupChannel>.weakObjects()
   private let defaults: UserDefaults
   private var permit = AutomaticBackupPermit()
@@ -68,6 +89,7 @@ final class DenotiBackupChannel: NSObject {
   private var generation = 0
   private var selection: (id: String, file: DenotiBackupImport, previewed: Bool)?
   private var restoring = false
+  private var choosingFolder = false
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
@@ -107,6 +129,7 @@ final class DenotiBackupChannel: NSObject {
         self.defaults.set(requested.boolValue, forKey: Self.automaticBackupKey)
         if !requested.boolValue {
           Self.endAllAutomaticSessions()
+          self.removeFolder()
           return self.clearKey(reply)
         }
         return reply(self.automaticRequested)
@@ -126,6 +149,11 @@ final class DenotiBackupChannel: NSObject {
       if method == "createAutomatic" {
         guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
         return self.createAutomatic(reply)
+      }
+      if ["getAutomaticBackupFolder", "chooseAutomaticBackupFolder",
+          "removeAutomaticBackupFolder", "saveAutomaticBackupToFolder"].contains(method) {
+        guard call.arguments == nil else { return reply(Self.failure(DenotiBackupError.unavailable)) }
+        return self.folderRequest(method, reply)
       }
       if method == "discardImport" {
         guard arguments?.count == 1, let id = arguments?["id"] as? String,
@@ -247,6 +275,7 @@ final class DenotiBackupChannel: NSObject {
   }
 
   private func endAutomaticSession() {
+    if choosingFolder { cancelFolderPicker() }
     permit.cancel()
     permit = AutomaticBackupPermit()
     session = nil
@@ -260,6 +289,7 @@ final class DenotiBackupChannel: NSObject {
     guard automaticRequested, let session else { return reply(Self.failure(DenotiBackupError.stale)) }
     let permit = self.permit
     let scheduled = deadline
+    let destination = Self.delivery.permit
     Self.queue.async {
       do {
         let date = try permit.save(session, to: Self.archive())
@@ -267,7 +297,12 @@ final class DenotiBackupChannel: NSObject {
           if self.permit === permit && self.deadline == scheduled {
             self.defaults.removeObject(forKey: Self.deadlineKey)
           }
-          reply(Int64(date.timeIntervalSince1970 * 1000))
+          let stamp = Int64(date.timeIntervalSince1970 * 1000)
+          if destination === Self.delivery.permit, var folder = try? self.readFolder() {
+            folder.pending = stamp
+            try? self.storeFolder(folder)
+          }
+          reply(stamp)
         }
       } catch {
         DispatchQueue.main.async {
@@ -335,6 +370,129 @@ final class DenotiBackupChannel: NSObject {
     if !arm { return (try milliseconds(archive.create(password: password)), nil) }
     let created = try archive.createSession(password: password)
     return (milliseconds(created.date), created.session)
+  }
+
+  private func readFolder() throws -> BackupFolder? {
+    guard let data = defaults.data(forKey: Self.folderKey) else { return nil }
+    return try PropertyListDecoder().decode(BackupFolder.self, from: data)
+  }
+
+  private func storeFolder(_ folder: BackupFolder) throws {
+    let data = try PropertyListEncoder().encode(folder)
+    defaults.set(data, forKey: Self.folderKey)
+  }
+
+  private func removeFolder() {
+    Self.delivery = FolderDelivery()
+    defaults.removeObject(forKey: Self.folderKey)
+  }
+
+  private func folderRequest(_ method: String, _ reply: @escaping FlutterResult) {
+    do {
+      switch method {
+      case "getAutomaticBackupFolder":
+        reply(try readFolder()?.status)
+      case "removeAutomaticBackupFolder":
+        if choosingFolder { cancelFolderPicker() }
+        removeFolder()
+        reply(true)
+      case "chooseAutomaticBackupFolder":
+        guard automaticRequested else { throw DenotiBackupError.stale }
+        guard pending == nil else {
+          return reply(FlutterError(code: "busy", message: nil, details: nil))
+        }
+        pending = reply
+        choosingFolder = true
+        pickFolder()
+      default:
+        guard automaticRequested, session != nil else { throw DenotiBackupError.stale }
+        let folder = try readFolder()
+        guard let stamp = folder?.pending else { return reply(folder?.status) }
+        deliver(stamp, reply)
+      }
+    } catch { reply(Self.failure(error)) }
+  }
+
+  // File providers can be slow or offline. They must not hold up local backup
+  // creation, Keychain operations or the journal itself.
+  private func deliver(_ stamp: Int64, _ reply: @escaping FlutterResult) {
+    let permit = self.permit
+    let target = Self.delivery.permit
+    Self.delivery.queue.async {
+      let current = DispatchQueue.main.sync { try? self.readFolder() }
+      guard var folder = current, folder.pending == stamp, target.isValid, permit.isValid else {
+        return DispatchQueue.main.async { reply(current?.status) }
+      }
+      do {
+        let file = try Self.archive().exportAutomatic(expected: stamp)
+        try folder.destination.save(file) { target.isValid && permit.isValid }
+        let updated = folder.destination
+        DispatchQueue.main.sync {
+          do {
+            guard target === Self.delivery.permit, var latest = try self.readFolder(),
+                  latest.destination.id == updated.id else { return reply(nil) }
+            latest.destination = updated
+            if latest.pending == stamp { latest.pending = nil }
+            try self.storeFolder(latest)
+            reply(latest.status)
+          } catch { reply(Self.failure(error)) }
+        }
+      } catch {
+        DispatchQueue.main.async {
+          reply(target.isValid ? current?.status : nil)
+        }
+      }
+    }
+  }
+
+  private func pickFolder() {
+    #if os(iOS)
+    present(UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false))
+    #else
+    guard let host, host.isVisible, host.attachedSheet == nil else {
+      return finish(FlutterError(code: "busy", message: nil, details: nil))
+    }
+    let token = generation
+    let panel = NSOpenPanel()
+    self.panel = panel
+    panel.canChooseFiles = false
+    panel.canChooseDirectories = true
+    panel.canCreateDirectories = true
+    panel.allowsMultipleSelection = false
+    panel.resolvesAliases = false
+    panel.beginSheetModal(for: host) { response in
+      guard self.generation == token else { return }
+      guard response == .OK, let url = panel.url else { return self.finish(nil) }
+      self.acceptFolder(url)
+    }
+    #endif
+  }
+
+  private func cancelFolderPicker() {
+    #if os(iOS)
+    picker?.dismiss(animated: false)
+    #else
+    panel?.cancel(nil)
+    #endif
+    if choosingFolder { finish(nil) }
+  }
+
+  private func acceptFolder(_ url: URL) {
+    let token = generation
+    let target = Self.delivery.permit
+    DispatchQueue.global(qos: .userInitiated).async {
+      let selection = Result { try DenotiBackupDestination(selecting: url) }
+      DispatchQueue.main.async {
+        guard self.generation == token else { return }
+        do {
+          guard target === Self.delivery.permit, self.automaticRequested else { throw DenotiBackupError.stale }
+          let folder = BackupFolder(destination: try selection.get())
+          try self.storeFolder(folder)
+          Self.delivery = FolderDelivery()
+          self.finish(folder.status)
+        } catch { self.finish(Self.failure(error)) }
+      }
+    }
   }
 
   private func pickImport() {
@@ -433,6 +591,7 @@ final class DenotiBackupChannel: NSObject {
         self.restoring = false
         switch result {
         case .success:
+          self.removeFolder()
           if self.enrolled != nil { self.clearKey() }
           self.selection = nil
           self.finish(true)
@@ -492,6 +651,7 @@ final class DenotiBackupChannel: NSObject {
 
   private func finish(_ value: Any?) {
     generation += 1
+    choosingFolder = false
     #if os(iOS)
     picker?.delegate = nil
     picker = nil
@@ -559,6 +719,7 @@ extension DenotiBackupChannel: UIDocumentPickerDelegate, UIAdaptivePresentationC
     controller.delegate = nil
     picker = nil
     guard urls.count == 1, let url = urls.first else { return finish(nil) }
+    if choosingFolder { return acceptFolder(url) }
     if exportFolder == nil { readImport(url) } else { finish(url.lastPathComponent) }
   }
 

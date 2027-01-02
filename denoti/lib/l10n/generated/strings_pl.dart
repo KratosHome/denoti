@@ -681,6 +681,33 @@ class StringsPl extends Strings {
   String get backupAutomaticLatest => 'Ostatnia automatyczna kopia';
 
   @override
+  String get backupFolder => 'Dodatkowy folder kopii zapasowych';
+
+  @override
+  String get backupFolderHint =>
+      'Zapisuj drugą zaszyfrowaną kopię na tym urządzeniu lub w iCloud Drive. Każda nowa kopia zastępuje poprzednią w tym folderze.';
+
+  @override
+  String get backupFolderChoose => 'Wybierz folder…';
+
+  @override
+  String get backupFolderChange => 'Zmień folder…';
+
+  @override
+  String get backupFolderRemove => 'Przestań używać folderu';
+
+  @override
+  String get backupFolderError =>
+      'Nie można użyć tego folderu. Sprawdź uprawnienia lub wybierz inny.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Kopia lokalna jest bezpieczna. Nie udało się zapisać dodatkowej kopii.';
+
+  @override
+  String get backupFolderLocal => 'Tylko na tym urządzeniu';
+
+  @override
   String get backupAutomaticReadError =>
       'Nie udało się wczytać tego ustawienia.';
 

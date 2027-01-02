@@ -672,6 +672,33 @@ class StringsAr extends Strings {
   String get backupAutomaticLatest => 'آخر نسخة احتياطية تلقائية';
 
   @override
+  String get backupFolder => 'مجلد النسخة الاحتياطية الإضافية';
+
+  @override
+  String get backupFolderHint =>
+      'احفظ نسخة مشفرة ثانية على هذا الجهاز أو في iCloud Drive. تحل كل نسخة جديدة محل السابقة في هذا المجلد.';
+
+  @override
+  String get backupFolderChoose => 'اختيار مجلد…';
+
+  @override
+  String get backupFolderChange => 'تغيير المجلد…';
+
+  @override
+  String get backupFolderRemove => 'إيقاف استخدام المجلد';
+
+  @override
+  String get backupFolderError =>
+      'تعذر استخدام المجلد. تحقق من الأذونات أو اختر مجلدًا آخر.';
+
+  @override
+  String get backupFolderWriteError =>
+      'النسخة المحلية آمنة. تعذر حفظ النسخة الإضافية.';
+
+  @override
+  String get backupFolderLocal => 'على هذا الجهاز فقط';
+
+  @override
   String get backupAutomaticReadError => 'تعذّر تحميل هذا الإعداد.';
 
   @override

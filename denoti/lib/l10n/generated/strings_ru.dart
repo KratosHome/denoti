@@ -678,6 +678,33 @@ class StringsRu extends Strings {
   String get backupAutomaticLatest => 'Последняя автоматическая копия';
 
   @override
+  String get backupFolder => 'Дополнительная папка для копий';
+
+  @override
+  String get backupFolderHint =>
+      'Сохраняй ещё одну зашифрованную копию на устройстве или в iCloud Drive. Каждая новая копия заменяет предыдущую в этой папке.';
+
+  @override
+  String get backupFolderChoose => 'Выбрать папку…';
+
+  @override
+  String get backupFolderChange => 'Изменить папку…';
+
+  @override
+  String get backupFolderRemove => 'Отключить папку';
+
+  @override
+  String get backupFolderError =>
+      'Не удаётся использовать папку. Проверь доступ или выбери другую.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Локальная копия сохранена. Не удалось записать дополнительную копию.';
+
+  @override
+  String get backupFolderLocal => 'Только на этом устройстве';
+
+  @override
   String get backupAutomaticReadError => 'Не удалось загрузить настройку.';
 
   @override

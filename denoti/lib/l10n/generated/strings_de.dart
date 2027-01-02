@@ -685,6 +685,33 @@ class StringsDe extends Strings {
   String get backupAutomaticLatest => 'Letztes automatisches Backup';
 
   @override
+  String get backupFolder => 'Zusätzlicher Backup-Ordner';
+
+  @override
+  String get backupFolderHint =>
+      'Speichere eine zweite verschlüsselte Kopie auf diesem Gerät oder in iCloud Drive. Jede neue Kopie ersetzt die vorherige in diesem Ordner.';
+
+  @override
+  String get backupFolderChoose => 'Ordner auswählen…';
+
+  @override
+  String get backupFolderChange => 'Ordner ändern…';
+
+  @override
+  String get backupFolderRemove => 'Ordner nicht mehr verwenden';
+
+  @override
+  String get backupFolderError =>
+      'Prüfe die Zugriffsrechte oder wähle einen anderen Ordner.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Das lokale Backup ist sicher. Die zusätzliche Kopie konnte nicht gespeichert werden.';
+
+  @override
+  String get backupFolderLocal => 'Nur auf diesem Gerät';
+
+  @override
   String get backupAutomaticReadError =>
       'Diese Einstellung konnte nicht geladen werden.';
 

@@ -680,6 +680,33 @@ class StringsVi extends Strings {
   String get backupAutomaticLatest => 'Bản sao lưu tự động mới nhất';
 
   @override
+  String get backupFolder => 'Thư mục sao lưu bổ sung';
+
+  @override
+  String get backupFolderHint =>
+      'Lưu thêm một bản sao mã hóa trên thiết bị này hoặc trong iCloud Drive. Mỗi bản sao mới sẽ thay thế bản cũ trong thư mục này.';
+
+  @override
+  String get backupFolderChoose => 'Chọn thư mục…';
+
+  @override
+  String get backupFolderChange => 'Đổi thư mục…';
+
+  @override
+  String get backupFolderRemove => 'Ngừng dùng thư mục này';
+
+  @override
+  String get backupFolderError =>
+      'Không thể dùng thư mục này. Hãy kiểm tra quyền truy cập hoặc chọn thư mục khác.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Bản sao cục bộ vẫn an toàn. Không thể lưu bản sao bổ sung.';
+
+  @override
+  String get backupFolderLocal => 'Chỉ trên thiết bị này';
+
+  @override
   String get backupAutomaticReadError => 'Không thể tải tùy chọn này.';
 
   @override

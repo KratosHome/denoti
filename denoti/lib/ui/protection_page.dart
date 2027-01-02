@@ -15,6 +15,7 @@ import 'protection.dart';
 import 'sync_editor.dart';
 
 part 'automatic_backups.dart';
+part 'backup_folder.dart';
 part 'backup_import.dart';
 part 'backup_page.dart';
 part 'backup_restore.dart';

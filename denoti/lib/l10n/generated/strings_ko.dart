@@ -648,6 +648,31 @@ class StringsKo extends Strings {
   String get backupAutomaticLatest => '최근 자동 백업';
 
   @override
+  String get backupFolder => '추가 백업 폴더';
+
+  @override
+  String get backupFolderHint =>
+      '이 기기 또는 iCloud Drive에 암호화된 사본을 하나 더 저장합니다. 새 사본이 이 폴더의 이전 사본을 대체합니다.';
+
+  @override
+  String get backupFolderChoose => '폴더 선택…';
+
+  @override
+  String get backupFolderChange => '폴더 변경…';
+
+  @override
+  String get backupFolderRemove => '이 폴더 사용 중지';
+
+  @override
+  String get backupFolderError => '이 폴더를 사용할 수 없습니다. 권한을 확인하거나 다른 폴더를 선택하세요.';
+
+  @override
+  String get backupFolderWriteError => '로컬 사본은 안전합니다. 추가 사본을 저장하지 못했습니다.';
+
+  @override
+  String get backupFolderLocal => '이 기기에만';
+
+  @override
   String get backupAutomaticReadError => '설정을 불러오지 못했어요.';
 
   @override

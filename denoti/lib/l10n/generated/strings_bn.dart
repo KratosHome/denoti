@@ -674,6 +674,33 @@ class StringsBn extends Strings {
   String get backupAutomaticLatest => 'সর্বশেষ স্বয়ংক্রিয় ব্যাকআপ';
 
   @override
+  String get backupFolder => 'অতিরিক্ত ব্যাকআপ ফোল্ডার';
+
+  @override
+  String get backupFolderHint =>
+      'এই ডিভাইসে বা iCloud Drive-এ আরেকটি এনক্রিপ্ট করা কপি রাখো। প্রতিটি নতুন কপি এই ফোল্ডারের আগের কপিটি প্রতিস্থাপন করবে।';
+
+  @override
+  String get backupFolderChoose => 'ফোল্ডার বেছে নাও…';
+
+  @override
+  String get backupFolderChange => 'ফোল্ডার বদলাও…';
+
+  @override
+  String get backupFolderRemove => 'এই ফোল্ডার ব্যবহার বন্ধ করো';
+
+  @override
+  String get backupFolderError =>
+      'এই ফোল্ডার ব্যবহার করা যাচ্ছে না। অনুমতি পরীক্ষা করো বা অন্য ফোল্ডার বেছে নাও।';
+
+  @override
+  String get backupFolderWriteError =>
+      'স্থানীয় কপি নিরাপদ আছে। অতিরিক্ত কপি সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get backupFolderLocal => 'শুধু এই ডিভাইসে';
+
+  @override
   String get backupAutomaticReadError => 'এই সেটিং লোড করা যায়নি।';
 
   @override

@@ -677,6 +677,33 @@ class StringsEn extends Strings {
   String get backupAutomaticLatest => 'Latest automatic backup';
 
   @override
+  String get backupFolder => 'Additional backup folder';
+
+  @override
+  String get backupFolderHint =>
+      'Save a second encrypted copy on this device or in iCloud Drive. Each new copy replaces the previous one in this folder.';
+
+  @override
+  String get backupFolderChoose => 'Choose folder…';
+
+  @override
+  String get backupFolderChange => 'Change folder…';
+
+  @override
+  String get backupFolderRemove => 'Stop using this folder';
+
+  @override
+  String get backupFolderError =>
+      'Can’t use this folder. Check access or choose another folder.';
+
+  @override
+  String get backupFolderWriteError =>
+      'The local copy is safe. Couldn’t save the additional copy.';
+
+  @override
+  String get backupFolderLocal => 'Only on this device';
+
+  @override
   String get backupAutomaticReadError => 'Couldn’t load this preference.';
 
   @override

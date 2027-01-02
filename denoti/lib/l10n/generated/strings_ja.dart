@@ -649,6 +649,31 @@ class StringsJa extends Strings {
   String get backupAutomaticLatest => '最新の自動バックアップ';
 
   @override
+  String get backupFolder => '追加のバックアップフォルダ';
+
+  @override
+  String get backupFolderHint =>
+      'このデバイスまたはiCloud Driveに、暗号化したコピーをもう1つ保存します。このフォルダ内の前のコピーは新しいコピーで置き換えられます。';
+
+  @override
+  String get backupFolderChoose => 'フォルダを選択…';
+
+  @override
+  String get backupFolderChange => 'フォルダを変更…';
+
+  @override
+  String get backupFolderRemove => 'このフォルダの使用を停止';
+
+  @override
+  String get backupFolderError => 'このフォルダは使えません。アクセス権を確認するか、別のフォルダを選んでください。';
+
+  @override
+  String get backupFolderWriteError => 'ローカルコピーは保存済みです。追加のコピーを保存できませんでした。';
+
+  @override
+  String get backupFolderLocal => 'このデバイスのみ';
+
+  @override
   String get backupAutomaticReadError => '設定を読み込めませんでした。';
 
   @override

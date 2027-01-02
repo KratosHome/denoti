@@ -684,6 +684,33 @@ class StringsNl extends Strings {
   String get backupAutomaticLatest => 'Laatste automatische back-up';
 
   @override
+  String get backupFolder => 'Extra map voor reservekopieën';
+
+  @override
+  String get backupFolderHint =>
+      'Bewaar een tweede versleutelde kopie op dit apparaat of in iCloud Drive. Elke nieuwe kopie vervangt de vorige in deze map.';
+
+  @override
+  String get backupFolderChoose => 'Kies map…';
+
+  @override
+  String get backupFolderChange => 'Wijzig map…';
+
+  @override
+  String get backupFolderRemove => 'Deze map niet meer gebruiken';
+
+  @override
+  String get backupFolderError =>
+      'Geen toegang tot deze map. Controleer de rechten of kies een andere map.';
+
+  @override
+  String get backupFolderWriteError =>
+      'De lokale kopie is veilig. De extra kopie kon niet worden bewaard.';
+
+  @override
+  String get backupFolderLocal => 'Alleen op dit apparaat';
+
+  @override
   String get backupAutomaticReadError =>
       'Deze voorkeur kon niet worden geladen.';
 

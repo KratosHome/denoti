@@ -42,12 +42,17 @@ class _BackupPageState extends State<_BackupPage> {
   bool _exportingAutomatic = false;
   _ImportFile? _selection;
   bool _picking = false;
+  bool _choosingFolder = false;
   String? _pickError;
   bool _submitting = false;
   bool _verified = false;
   String? _error;
 
-  bool get _busy => _submitting || _picking || _export == _ExportState.saving;
+  bool get _busy =>
+      _submitting ||
+      _picking ||
+      _choosingFolder ||
+      _export == _ExportState.saving;
 
   bool get _creating =>
       _step == _BackupState.create || _step == _BackupState.replace;
@@ -179,6 +184,20 @@ class _BackupPageState extends State<_BackupPage> {
       } else {
         setState(() => _export = _ExportState.failed);
       }
+    }
+  }
+
+  Future<void> _chooseFolder() async {
+    final access = ProtectionScope.of(context);
+    if (_busy || access.busy || access.blocked) return;
+    FocusScope.of(context).unfocus();
+    _password.clear();
+    _repeat.clear();
+    setState(() => _choosingFolder = true);
+    try {
+      await widget.automatic.folder.choose();
+    } finally {
+      if (mounted) setState(() => _choosingFolder = false);
     }
   }
 
@@ -414,6 +433,7 @@ class _BackupPageState extends State<_BackupPage> {
                 enabled: !_busy,
                 automatic: widget.automatic,
                 export: () => _saveFile(automatic: true),
+                chooseFolder: _chooseFolder,
               ),
               if (_exportingAutomatic) ..._exportStatus(s),
             ],
@@ -429,10 +449,12 @@ class _AutomaticBackupPreference extends StatefulWidget {
     required this.enabled,
     required this.automatic,
     required this.export,
+    required this.chooseFolder,
   });
 
   final _AutomaticBackups automatic;
   final VoidCallback export;
+  final VoidCallback chooseFolder;
 
   final bool enabled;
 
@@ -471,6 +493,7 @@ class _AutomaticBackupPreferenceState
         throw const FormatException();
       }
       if (mounted || next != null) automatic.preferenceChanged(result);
+      if (mounted && result) unawaited(automatic.folder.load());
       _requested = result;
     } on Object catch (error) {
       if (error is PlatformException && error.code == 'keyRemoval') {
@@ -563,6 +586,13 @@ class _AutomaticBackupPreferenceState
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: _error(context, s.backupAutomaticError),
+                  ),
+                if (value)
+                  _BackupFolderPanel(
+                    folder: automatic.folder,
+                    enabled: canChange && !automatic.saving,
+                    active: automatic.active,
+                    choose: widget.chooseFolder,
                   ),
               ],
             ),

@@ -91,6 +91,8 @@ void main() {
   late Future<bool> Function() readPreference;
   late Future<bool> Function(bool) writePreference;
   late Future<int?> Function() resume;
+  late Future<Object?> Function(String) folderRequest;
+  late List<String> folderCalls;
   late List<int> deadlines;
   late int resumes;
   setUp(() {
@@ -100,12 +102,19 @@ void main() {
     readPreference = () async => requested;
     writePreference = (value) async => requested = value;
     resume = () async => null;
+    folderRequest = (_) async => null;
+    folderCalls = [];
     deadlines = [];
     resumes = 0;
     handle = (call) async => call.method == 'lastModified' ? null : date;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method.endsWith('Folder')) {
+        expectSync(call.arguments, isNull);
+        folderCalls.add(call.method);
+        return folderRequest(call.method);
+      }
       if (call.method == 'lastAutomaticModified') {
         expectSync(call.arguments, isNull);
         return automaticStamp;
@@ -280,6 +289,207 @@ void main() {
     expect(find.text(s.backupAutomaticActive), findsOneWidget);
     return s;
   }
+
+  final chooseFolder = keyed('backup-folder-choose');
+  final removeFolder = keyed('backup-folder-remove');
+  final retryFolder = keyed('backup-folder-retry');
+  const getFolder = 'getAutomaticBackupFolder';
+  const pickFolder = 'chooseAutomaticBackupFolder';
+  const clearFolder = 'removeAutomaticBackupFolder';
+  const saveFolder = 'saveAutomaticBackupToFolder';
+
+  testWidgets(
+    'Folder selection is optional and survives cancellation and reopening',
+    (t) async {
+      String? selected;
+      String? choice = 'Мої копії';
+      folderRequest = (method) async {
+        if (method == pickFolder) {
+          if (choice == null) return null;
+          selected = choice;
+        }
+        if (method == clearFolder) {
+          selected = null;
+          return true;
+        }
+        return selected == null ? null : {'name': selected, 'pending': false};
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      expect(folderCalls, isEmpty);
+      expect(chooseFolder, findsNothing);
+      await t.choose(automatic);
+      expect(find.text(s.backupFolderLocal), findsOneWidget);
+      await t.choose(chooseFolder);
+      expect(find.text('Мої копії'), findsOneWidget);
+      expect(find.text(s.backupFolderChange), findsOneWidget);
+      choice = null;
+      await t.choose(chooseFolder);
+      expect(find.text('Мої копії'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      expect(find.text('Мої копії'), findsOneWidget);
+      choice = 'Щоденник';
+      await t.choose(chooseFolder);
+      expect(find.text('Щоденник'), findsOneWidget);
+      await t.choose(removeFolder);
+      expect(find.text(s.backupFolderLocal), findsOneWidget);
+      expect(removeFolder, findsNothing);
+      expect(folderCalls, [
+        getFolder,
+        pickFolder,
+        pickFolder,
+        getFolder,
+        pickFolder,
+        clearFolder,
+      ]);
+      expect(writes(), isEmpty);
+      expect(preference(t).value, isTrue);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'Folder delivery retries the verified copy without another journal write',
+    (t) async {
+      final store = JournalStore.memory();
+      var offline = true;
+      folderRequest = (method) async => {
+        'name': 'Архів',
+        'pending': method == saveFolder && offline,
+      };
+      final s = await startAutomatic(t, store);
+      store.save(day, (mood: 3, note: 'Committed'));
+      await t.pump();
+      await t.pump(delay);
+      await t.pumpAndSettle();
+      expect(writes(), hasLength(1));
+      expect(folderCalls.last, saveFolder);
+      expect(find.text(s.backupFolderWriteError), findsOneWidget);
+      expect(find.text(s.backupAutomaticFailed), findsNothing);
+      expect(find.text(s.backupAutomaticExport), findsOneWidget);
+      offline = false;
+      await t.choose(retryFolder);
+      expect(folderCalls.where((m) => m == saveFolder), hasLength(2));
+      expect(writes(), hasLength(1));
+      expect(find.text(s.backupFolderWriteError), findsNothing);
+      expect(find.text('Архів'), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Folder errors keep the last choice and redact native paths', (
+    t,
+  ) async {
+    folderRequest = (method) async {
+      if (method != getFolder) {
+        throw PlatformException(
+          code: 'unavailable',
+          message: '/private/location',
+        );
+      }
+      return {'name': 'Архів', 'pending': false};
+    };
+    final s = await t.openStorage(size: passwordWindow);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    await t.fill(passphrase);
+    await t.choose(chooseFolder);
+    expect(find.text(s.backupFolderError), findsOneWidget);
+    expect(find.text('Архів'), findsOneWidget);
+    expect(find.textContaining('private'), findsNothing);
+    expect(find.text(passphrase), findsNothing);
+    await t.choose(retryFolder);
+    expect(find.text(s.backupFolderError), findsNothing);
+    await t.choose(removeFolder);
+    expect(find.text('Архів'), findsOneWidget);
+    expect(find.text(s.backupFolderError), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A pending folder write can be detached after a cold start', (
+    t,
+  ) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    requested = true;
+    resume = () async => 0;
+    final pending = Completer<Object?>();
+    folderRequest = (method) async {
+      if (method == saveFolder) return pending.future;
+      if (method == clearFolder) return true;
+      return {'name': 'Архів', 'pending': true};
+    };
+    final s = await t.openStorage(size: passwordWindow);
+    expect(folderCalls, [getFolder, saveFolder]);
+    await t.tap(keyed('storage-backup'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(find.text('Архів'), findsOneWidget);
+    await t.ensureVisible(removeFolder);
+    await t.pump();
+    await t.tap(removeFolder);
+    await t.pump();
+    expect(folderCalls.last, clearFolder);
+    pending.complete({'name': 'Архів', 'pending': true});
+    await t.pumpAndSettle();
+    expect(find.text(s.backupFolderLocal), findsOneWidget);
+    expect(writes(), isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A late folder delivery cannot restore a removed selection', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    final pending = Completer<Object?>();
+    folderRequest = (method) async {
+      if (method == saveFolder) return pending.future;
+      if (method == clearFolder) return true;
+      return {'name': 'Архів', 'pending': false};
+    };
+    final s = await startAutomatic(t, store);
+    store.save(day, (mood: 4, note: 'Latest'));
+    await t.pump();
+    await t.pump(delay);
+    await t.pump();
+    await t.ensureVisible(removeFolder);
+    await t.pump();
+    await t.tap(removeFolder);
+    await t.pump();
+    expect(folderCalls.last, clearFolder);
+    pending.complete({'name': 'Архів', 'pending': true});
+    await t.pumpAndSettle();
+    expect(find.text(s.backupFolderLocal), findsOneWidget);
+    expect(find.text(s.backupFolderWriteError), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A long folder name wraps when resizing with large text', (
+    t,
+  ) async {
+    final longName = 'Щоденник-' * 18;
+    folderRequest = (_) async => {'name': longName, 'pending': false};
+    final s = await t.openStorage(size: passwordWindow);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(automatic);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final size in [const Size(320, 568), const Size(980, 720)]) {
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      expect(find.text(longName), findsOneWidget);
+      await t.ensureVisible(chooseFolder);
+      await t.pumpAndSettle();
+      expect(chooseFolder.hitTestable(), findsOneWidget);
+      expect(find.text(s.backupFolderRemove), findsOneWidget);
+      expect(t.takeException(), isNull);
+    }
+    await t.pumpWidget(const SizedBox.shrink());
+  }, variant: passwordPlatforms);
 
   testWidgets(
     'Keychain resumes on cold start without opening settings or sending a password',

@@ -403,6 +403,110 @@ struct DenotiBackupExport {
   #endif
 }
 
+/// Local permission for a directory selected in the system picker.
+/// Each selection owns one file, even when several devices share a folder.
+struct DenotiBackupDestination: Codable, Sendable {
+  let id: UUID
+  private(set) var name: String
+  private var bookmark: Data
+  private var fingerprint: Data?
+
+  #if os(macOS) && !DENOTI_TEST_LOCAL_BOOKMARKS
+  private static let creation: URL.BookmarkCreationOptions = .withSecurityScope
+  private static let resolution: URL.BookmarkResolutionOptions = [.withSecurityScope, .withoutUI, .withoutMounting]
+  #else
+  private static let creation: URL.BookmarkCreationOptions = .minimalBookmark
+  private static let resolution: URL.BookmarkResolutionOptions = [.withoutUI]
+  #endif
+
+  init(selecting url: URL) throws {
+    id = UUID()
+    (name, bookmark) = try Self.access(url) {
+      (try Self.displayName(url), try url.bookmarkData(options: Self.creation))
+    }
+  }
+
+  private static func access<T>(_ url: URL, _ work: () throws -> T) throws -> T {
+    guard url.isFileURL else { throw DenotiBackupError.unavailable }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    #if os(iOS)
+    guard scoped else { throw DenotiBackupError.unavailable }
+    #endif
+    return try work()
+  }
+
+  private static func displayName(_ url: URL) throws -> String {
+    let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isWritableKey])
+    let label = url.lastPathComponent
+    guard values.isDirectory == true, values.isSymbolicLink != true, values.isWritable == true,
+          !label.isEmpty, !label.unicodeScalars.contains(where: {
+            $0.properties.isBidiControl || $0.properties.generalCategory == .control || $0 == "/"
+          }) else { throw DenotiBackupError.unavailable }
+    return label
+  }
+
+  mutating func save(_ file: DenotiBackupExport, canCommit: () -> Bool) throws {
+    var stale = false
+    let folder = try URL(resolvingBookmarkData: bookmark, options: Self.resolution,
+                         relativeTo: nil, bookmarkDataIsStale: &stale)
+    try Self.access(folder) {
+      name = try Self.displayName(folder)
+      if stale { bookmark = try folder.bookmarkData(options: Self.creation) }
+      let target = "Denoti-Automatic-\(id.uuidString).denoti"
+      let previous = fingerprint
+      #if os(macOS) && DENOTI_TEST_LOCAL_BOOKMARKS
+      fingerprint = try Self.publish(file, in: folder, name: target, previous: previous, canCommit: canCommit)
+      #else
+      var error: NSError?
+      var result: Result<Data, Error>?
+      // Coordinate the directory because publishing uses a temporary sibling.
+      NSFileCoordinator().coordinate(writingItemAt: folder, options: .forMerging, error: &error) { url in
+        result = Result {
+          try Self.publish(file, in: url, name: target, previous: previous, canCommit: canCommit)
+        }
+      }
+      guard error == nil, let result else { throw DenotiBackupError.unavailable }
+      fingerprint = try result.get()
+      #endif
+    }
+  }
+
+  private static func publish(_ file: DenotiBackupExport, in folder: URL, name: String,
+                              previous: Data?, canCommit: () -> Bool) throws -> Data {
+    guard canCommit(), folder.isFileURL,
+          folder.resolvingSymlinksInPath() != file.folder.resolvingSymlinksInPath()
+    else { throw DenotiBackupError.unavailable }
+    let target = folder.appendingPathComponent(name, isDirectory: false)
+    let staged = folder.appendingPathComponent(".Denoti-\(UUID().uuidString).pending")
+    try file.data.write(to: staged, options: .withoutOverwriting)
+    defer { _ = unlink(staged.path) }
+    let digest = Data(SHA256.hash(data: file.data))
+    func checkedDigest(_ url: URL) throws -> Data {
+      let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+      return try Data(SHA256.hash(data: DenotiBackup.readEncrypted(fd).bytes))
+    }
+    guard try checkedDigest(staged) == digest else { throw DenotiBackupError.invalidBackup }
+
+    // A user or another file provider may have replaced the previous file.
+    var info = stat()
+    if lstat(target.path, &info) == 0 {
+      guard info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1 else {
+        throw DenotiBackupError.unavailable
+      }
+      let existing = try checkedDigest(target)
+      if existing == digest { return digest }
+      guard existing == previous, canCommit(), rename(staged.path, target.path) == 0
+      else { throw DenotiBackupError.unavailable }
+    } else {
+      guard errno == ENOENT, canCommit(),
+            renamex_np(staged.path, target.path, UInt32(RENAME_EXCL)) == 0
+      else { throw DenotiBackupError.unavailable }
+    }
+    return digest
+  }
+}
+
 private enum JournalImage {
   // The SQLite image and CryptoKit buffers coexist briefly on the device.
   static let maxBytes = 64 * 1024 * 1024

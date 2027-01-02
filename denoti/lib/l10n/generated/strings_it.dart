@@ -681,6 +681,33 @@ class StringsIt extends Strings {
   String get backupAutomaticLatest => 'Ultimo backup automatico';
 
   @override
+  String get backupFolder => 'Cartella per il backup aggiuntivo';
+
+  @override
+  String get backupFolderHint =>
+      'Salva una seconda copia cifrata sul dispositivo o su iCloud Drive. Ogni copia sostituisce la precedente in questa cartella.';
+
+  @override
+  String get backupFolderChoose => 'Scegli cartella…';
+
+  @override
+  String get backupFolderChange => 'Cambia cartella…';
+
+  @override
+  String get backupFolderRemove => 'Smetti di usare la cartella';
+
+  @override
+  String get backupFolderError =>
+      'Cartella non disponibile. Verifica i permessi o scegline un’altra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copia locale è al sicuro. Non è stato possibile salvare la copia aggiuntiva.';
+
+  @override
+  String get backupFolderLocal => 'Solo su questo dispositivo';
+
+  @override
   String get backupAutomaticReadError =>
       'Impossibile caricare questa preferenza.';
 

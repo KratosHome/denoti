@@ -11,6 +11,7 @@ class _AutomaticBackups extends ChangeNotifier with WidgetsBindingObserver {
   static const delay = Duration(minutes: 5);
   final JournalStore store;
   final ProtectionController access;
+  final folder = _BackupFolder();
   StreamSubscription<void>? _changes;
   Timer? _timer;
   DateTime? _deadline;
@@ -86,6 +87,8 @@ class _AutomaticBackups extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       active = true;
+      // Show the saved selection even if the provider stalls during retry.
+      unawaited(folder.load(retryPending: true));
       if (!_dirty && deadline > 0) {
         final remaining = DateTime.fromMillisecondsSinceEpoch(deadline)
             .difference(DateTime.now());
@@ -259,6 +262,7 @@ class _AutomaticBackups extends ChangeNotifier with WidgetsBindingObserver {
       if (epoch != _epoch) return;
       if (stamp == null) throw const FormatException();
       lastModified = stamp;
+      unawaited(folder.deliver());
     } on Object catch (error) {
       if (epoch != _epoch) return;
       if (error is PlatformException && error.code == 'stale') {
@@ -279,7 +283,8 @@ class _AutomaticBackups extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void stop({bool keepPending = false}) {
-    final wasActive = active || _authorizing || checkingKey;
+    final wasActive = active || _authorizing || checkingKey || folder.choosing;
+    if (!requested || access.blocked || _restoring || _disposed) folder.reset();
     _epoch++;
     active = _authorizing = checkingKey = failed = keyFailed = false;
     _dirty = keepPending && (_dirty || saving);
@@ -303,6 +308,7 @@ class _AutomaticBackups extends ChangeNotifier with WidgetsBindingObserver {
     access.removeListener(_checkAccess);
     WidgetsBinding.instance.removeObserver(this);
     stop();
+    folder.dispose();
     super.dispose();
   }
 }

@@ -1348,6 +1348,54 @@ abstract class Strings {
   /// **'Latest automatic backup'**
   String get backupAutomaticLatest;
 
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional backup folder'**
+  String get backupFolder;
+
+  /// No description provided for @backupFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a second encrypted copy on this device or in iCloud Drive. Each new copy replaces the previous one in this folder.'**
+  String get backupFolderHint;
+
+  /// No description provided for @backupFolderChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder…'**
+  String get backupFolderChoose;
+
+  /// No description provided for @backupFolderChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder…'**
+  String get backupFolderChange;
+
+  /// No description provided for @backupFolderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using this folder'**
+  String get backupFolderRemove;
+
+  /// No description provided for @backupFolderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t use this folder. Check access or choose another folder.'**
+  String get backupFolderError;
+
+  /// No description provided for @backupFolderWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'The local copy is safe. Couldn’t save the additional copy.'**
+  String get backupFolderWriteError;
+
+  /// No description provided for @backupFolderLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device'**
+  String get backupFolderLocal;
+
   /// No description provided for @backupAutomaticReadError.
   ///
   /// In en, this message translates to:

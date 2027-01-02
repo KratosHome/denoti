@@ -677,6 +677,33 @@ class StringsTr extends Strings {
   String get backupAutomaticLatest => 'Son otomatik yedek';
 
   @override
+  String get backupFolder => 'Ek yedekleme klasörü';
+
+  @override
+  String get backupFolderHint =>
+      'Bu aygıta veya iCloud Drive’a şifrelenmiş ikinci bir kopya kaydet. Her yeni kopya bu klasördeki önceki kopyanın yerini alır.';
+
+  @override
+  String get backupFolderChoose => 'Klasör seç…';
+
+  @override
+  String get backupFolderChange => 'Klasörü değiştir…';
+
+  @override
+  String get backupFolderRemove => 'Bu klasörü kullanmayı bırak';
+
+  @override
+  String get backupFolderError =>
+      'Klasör kullanılamıyor. Erişim izinlerini kontrol et veya başka bir klasör seç.';
+
+  @override
+  String get backupFolderWriteError =>
+      'Yerel kopya güvende. Ek kopya kaydedilemedi.';
+
+  @override
+  String get backupFolderLocal => 'Yalnızca bu aygıtta';
+
+  @override
   String get backupAutomaticReadError => 'Bu tercih yüklenemedi.';
 
   @override

@@ -682,6 +682,33 @@ class StringsEs extends Strings {
   String get backupAutomaticLatest => 'Última copia automática';
 
   @override
+  String get backupFolder => 'Carpeta de copia adicional';
+
+  @override
+  String get backupFolderHint =>
+      'Guarda una segunda copia cifrada en este dispositivo o en iCloud Drive. Cada copia reemplaza a la anterior en esta carpeta.';
+
+  @override
+  String get backupFolderChoose => 'Elegir carpeta…';
+
+  @override
+  String get backupFolderChange => 'Cambiar carpeta…';
+
+  @override
+  String get backupFolderRemove => 'Dejar de usar esta carpeta';
+
+  @override
+  String get backupFolderError =>
+      'No se puede usar esta carpeta. Revisa los permisos o elige otra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copia local está a salvo. No se pudo guardar la copia adicional.';
+
+  @override
+  String get backupFolderLocal => 'Solo en este dispositivo';
+
+  @override
   String get backupAutomaticReadError => 'No se pudo cargar esta preferencia.';
 
   @override

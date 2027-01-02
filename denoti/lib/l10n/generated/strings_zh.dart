@@ -635,6 +635,30 @@ class StringsZh extends Strings {
   String get backupAutomaticLatest => '最新自动备份';
 
   @override
+  String get backupFolder => '额外备份文件夹';
+
+  @override
+  String get backupFolderHint => '在此设备或 iCloud 云盘中另存一份加密副本。新副本会替换此文件夹中的上一份副本。';
+
+  @override
+  String get backupFolderChoose => '选择文件夹…';
+
+  @override
+  String get backupFolderChange => '更改文件夹…';
+
+  @override
+  String get backupFolderRemove => '停止使用此文件夹';
+
+  @override
+  String get backupFolderError => '无法使用此文件夹。请检查访问权限或选择其他文件夹。';
+
+  @override
+  String get backupFolderWriteError => '本地副本已安全保存。无法保存额外副本。';
+
+  @override
+  String get backupFolderLocal => '仅在此设备上';
+
+  @override
   String get backupAutomaticReadError => '无法加载此设置。';
 
   @override

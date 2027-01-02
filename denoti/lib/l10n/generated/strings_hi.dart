@@ -676,6 +676,33 @@ class StringsHi extends Strings {
   String get backupAutomaticLatest => 'अपने आप बना सबसे हाल का बैकअप';
 
   @override
+  String get backupFolder => 'अतिरिक्त बैकअप फ़ोल्डर';
+
+  @override
+  String get backupFolderHint =>
+      'इस डिवाइस पर या iCloud Drive में दूसरी एन्क्रिप्टेड कॉपी सेव करें। हर नई कॉपी इस फ़ोल्डर में पिछली कॉपी की जगह लेगी।';
+
+  @override
+  String get backupFolderChoose => 'फ़ोल्डर चुनें…';
+
+  @override
+  String get backupFolderChange => 'फ़ोल्डर बदलें…';
+
+  @override
+  String get backupFolderRemove => 'इस फ़ोल्डर का उपयोग बंद करें';
+
+  @override
+  String get backupFolderError =>
+      'इस फ़ोल्डर का उपयोग नहीं हो सकता। अनुमति जाँचें या दूसरा फ़ोल्डर चुनें।';
+
+  @override
+  String get backupFolderWriteError =>
+      'लोकल कॉपी सुरक्षित है। अतिरिक्त कॉपी सेव नहीं हो पाई।';
+
+  @override
+  String get backupFolderLocal => 'सिर्फ़ इस डिवाइस पर';
+
+  @override
   String get backupAutomaticReadError => 'यह सेटिंग लोड नहीं हो सकी।';
 
   @override

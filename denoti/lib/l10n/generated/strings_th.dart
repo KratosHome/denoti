@@ -673,6 +673,33 @@ class StringsTh extends Strings {
   String get backupAutomaticLatest => 'ข้อมูลสำรองอัตโนมัติล่าสุด';
 
   @override
+  String get backupFolder => 'โฟลเดอร์สำรองข้อมูลเพิ่มเติม';
+
+  @override
+  String get backupFolderHint =>
+      'เก็บสำเนาที่เข้ารหัสอีกชุดไว้ในอุปกรณ์นี้หรือ iCloud Drive สำเนาใหม่จะแทนที่สำเนาเดิมในโฟลเดอร์นี้';
+
+  @override
+  String get backupFolderChoose => 'เลือกโฟลเดอร์…';
+
+  @override
+  String get backupFolderChange => 'เปลี่ยนโฟลเดอร์…';
+
+  @override
+  String get backupFolderRemove => 'หยุดใช้โฟลเดอร์นี้';
+
+  @override
+  String get backupFolderError =>
+      'ใช้โฟลเดอร์นี้ไม่ได้ ตรวจสอบสิทธิ์หรือเลือกโฟลเดอร์อื่น';
+
+  @override
+  String get backupFolderWriteError =>
+      'สำเนาในเครื่องปลอดภัย แต่บันทึกสำเนาเพิ่มเติมไม่ได้';
+
+  @override
+  String get backupFolderLocal => 'เฉพาะบนอุปกรณ์นี้';
+
+  @override
   String get backupAutomaticReadError => 'โหลดการตั้งค่านี้ไม่ได้';
 
   @override

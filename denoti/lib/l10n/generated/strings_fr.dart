@@ -681,6 +681,33 @@ class StringsFr extends Strings {
   String get backupAutomaticLatest => 'Dernière sauvegarde automatique';
 
   @override
+  String get backupFolder => 'Dossier de sauvegarde supplémentaire';
+
+  @override
+  String get backupFolderHint =>
+      'Enregistre une seconde copie chiffrée sur cet appareil ou dans iCloud Drive. Chaque copie remplace la précédente dans ce dossier.';
+
+  @override
+  String get backupFolderChoose => 'Choisir un dossier…';
+
+  @override
+  String get backupFolderChange => 'Changer de dossier…';
+
+  @override
+  String get backupFolderRemove => 'Ne plus utiliser ce dossier';
+
+  @override
+  String get backupFolderError =>
+      'Dossier inaccessible. Vérifie les autorisations ou choisis un autre dossier.';
+
+  @override
+  String get backupFolderWriteError =>
+      'La copie locale est en sécurité. Impossible d’enregistrer la copie supplémentaire.';
+
+  @override
+  String get backupFolderLocal => 'Uniquement sur cet appareil';
+
+  @override
   String get backupAutomaticReadError =>
       'Impossible de charger cette préférence.';
 

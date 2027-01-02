@@ -681,6 +681,33 @@ class StringsPt extends Strings {
   String get backupAutomaticLatest => 'Backup automático mais recente';
 
   @override
+  String get backupFolder => 'Pasta de backup adicional';
+
+  @override
+  String get backupFolderHint =>
+      'Salve uma segunda cópia criptografada neste dispositivo ou no iCloud Drive. Cada cópia substitui a anterior nesta pasta.';
+
+  @override
+  String get backupFolderChoose => 'Escolher pasta…';
+
+  @override
+  String get backupFolderChange => 'Alterar pasta…';
+
+  @override
+  String get backupFolderRemove => 'Parar de usar esta pasta';
+
+  @override
+  String get backupFolderError =>
+      'Não foi possível usar esta pasta. Verifique as permissões ou escolha outra.';
+
+  @override
+  String get backupFolderWriteError =>
+      'A cópia local está segura. Não foi possível salvar a cópia adicional.';
+
+  @override
+  String get backupFolderLocal => 'Apenas neste dispositivo';
+
+  @override
   String get backupAutomaticReadError =>
       'Não foi possível carregar essa preferência.';
 

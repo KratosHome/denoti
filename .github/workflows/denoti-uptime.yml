@@ -88,7 +88,7 @@ jobs:
                   return False
 
           def send(token, chat, message):
-              payload = json.dumps(dict(chat_id=chat, protect_content=True,
+              payload = json.dumps(dict(chat_id=chat, protect_content=False,
                                         text='Denoti · Зовнішня перевірка\n' + message)).encode()
               data = json.loads(request('api.telegram.org', f'/bot{token}/sendMessage',
                                         {'Content-Type': 'application/json'}, payload))

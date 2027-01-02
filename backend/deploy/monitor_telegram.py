@@ -62,7 +62,7 @@ def healthy():
 def send(text, credentials=None):
     try:
         token, chat = credentials or load()
-        result = request(token, 'sendMessage', chat_id=chat, text=text, protect_content=True)
+        result = request(token, 'sendMessage', chat_id=chat, text=text, protect_content=False)
         return (result['chat']['id'] == chat and result['chat']['type'] == 'private'
                 and type(result['message_id']) is int and result['message_id'] > 0)
     except Exception:

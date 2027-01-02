@@ -69,7 +69,7 @@ class Uptime(unittest.TestCase):
                 self.assertNotIn('Authorization', headers)
                 data = json.loads(body)
                 self.assertEqual(data['chat_id'], 987654)
-                self.assertTrue(data['protect_content'])
+                self.assertIs(data['protect_content'], False)
                 self.message = data['text']
                 for secret in ENV.values():
                     self.assertNotIn(secret, self.message)

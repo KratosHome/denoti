@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import SwaggerParser from '@apidevtools/swagger-parser';
-import { Ajv2020, type SchemaObject } from 'ajv/dist/2020.js';
+import { Ajv2020, type SchemaObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import { jpeg } from './support_screenshot_fixture.js';
 
 const api = await SwaggerParser.validate('openapi.yaml', { resolve: { external: false } });
@@ -213,10 +213,8 @@ test('public support accepts only the composed text, selected topic and optional
   assert.ok(checkId({ id: sample.id }));
   assert.equal(checkId(sample), false);
   assert.ok(!checkId({ id: 'invalid' }));
-  assert.deepEqual(statusRoute?.post?.responses, route?.post?.responses);
   const photoRoute = api.paths?.['/v1/support/messages/screenshot'];
   assert.deepEqual(Object.keys(photoRoute ?? {}), ['post']);
-  assert.deepEqual(photoRoute?.post?.responses, route?.post?.responses);
   const photoBody = photoRoute?.post?.requestBody;
   assert.ok(photoBody && 'content' in photoBody);
   const validatePhoto = ajv.compile(photoBody.content['application/json']?.schema as SchemaObject);
@@ -234,12 +232,20 @@ test('public support accepts only the composed text, selected topic and optional
     { contact: '@bad' }, { device: { ...device, log: 'text' } }, { chat_id: '1' }, { attachment: 'photo' }]) {
     assert.ok(!validate({ ...sample, ...patch }));
   }
-  for (const [code, status] of Object.entries({
+});
+
+test('support endpoints share response schemas and only 429 accepts daily_limit', () => {
+  const responses = api.paths?.['/v1/support/messages']?.post?.responses;
+  assert.ok(responses);
+  assert.deepEqual(api.paths?.['/v1/support/messages/status']?.post?.responses, responses);
+  assert.deepEqual(api.paths?.['/v1/support/messages/screenshot']?.post?.responses, responses);
+  const statuses = {
     200: 'sent', 202: 'unknown', 400: 'invalid', 413: 'invalid', 415: 'invalid', 429: 'limited', 503: 'unavailable',
-  })) {
-    const response = route?.post?.responses?.[code];
+  };
+  for (const [code, status] of Object.entries(statuses)) {
+    const response: (typeof responses)[string] | undefined = responses[code];
     assert.ok(response && 'content' in response);
-    const check = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
+    const check: ValidateFunction = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
     assert.ok(check({ status }));
     assert.equal(check({ status: 'daily_limit' }), code === '429');
     assert.ok(!check({ status: 'fake' }));

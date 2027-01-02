@@ -33,7 +33,7 @@ class Telegram(unittest.TestCase):
             return [{'message': {'chat': PRIVATE, 'from': {'id': 19, 'is_bot': False},
                                  'text': '/start ' + CODE}}]
         if method == 'sendMessage':
-            self.assertEqual(params, dict(text='Test', chat_id=19, protect_content=True))
+            self.assertEqual(params, dict(text='Test', chat_id=19, protect_content=False))
             return dict(message_id=1, chat=PRIVATE)
         self.fail()
 

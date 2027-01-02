@@ -16,6 +16,7 @@ enum StatsAiMetric {
   sleep,
   hearts,
   areaRatings,
+  notes,
 }
 
 typedef StatsAiRow = ({StatsAiMetric? metric, String label, String value});
@@ -27,6 +28,7 @@ class StatsAiReport {
     this.snapshot,
     this.strings, {
     this.daily = false,
+    this.onlyDaysWithData = false,
     this.compare = true,
     this.question = '',
     Set<StatsAiMetric>? selection,
@@ -40,13 +42,13 @@ class StatsAiReport {
     ];
     selected = [
       for (final key in available)
-        if (selection == null || selection.contains(key)) key,
+        if (selection?.contains(key) ?? key != StatsAiMetric.notes) key,
     ];
   }
 
   final StatsSnapshot snapshot;
   final Strings strings;
-  final bool daily, compare;
+  final bool daily, onlyDaysWithData, compare;
   final String question;
   late final List<StatsAiMetric> available, selected;
   late final _number = NumberFormat('#,##0.###', strings.localeName);
@@ -75,9 +77,15 @@ class StatsAiReport {
       ? strings.calendarAll
       : _areas.values.join(' · ');
 
+  // Other areas can use a heart scale too. Their answers are not about a partner.
+  bool get _relationship =>
+      snapshot.areaIds.length != 1 || snapshot.areaIds.contains('love');
+  String get _high => _relationship ? strings.heartHigh : strings.areaGood;
+
   String label(StatsAiMetric key) => switch (key) {
     StatsAiMetric.tasks => strings.tasks,
-    StatsAiMetric.goals => strings.statsShortGoals,
+    StatsAiMetric.goals => strings.statsAiWeeklyGoals,
+    StatsAiMetric.notes => strings.statsAiNoteCount,
     StatsAiMetric.timer => strings.statsSavedTimers,
     StatsAiMetric.rating =>
       snapshot.areaIds.isEmpty ? strings.mood : strings.calendarAreaScore,
@@ -87,7 +95,7 @@ class StatsAiReport {
     StatsAiMetric.activity => '${strings.sport} · ${strings.duration}',
     StatsAiMetric.walks => strings.statsWalks,
     StatsAiMetric.sleep => '${strings.sleep} · ${strings.statsAverage}',
-    StatsAiMetric.hearts => strings.love,
+    StatsAiMetric.hearts => _relationship ? strings.love : strings.hearts,
     StatsAiMetric.areaRatings => strings.calendarAreaScore,
   };
 
@@ -100,6 +108,7 @@ class StatsAiReport {
   static bool _present(StatsAiMetric key, StatsTotals t) => switch (key) {
     StatsAiMetric.tasks => t.tasks > 0,
     StatsAiMetric.goals => t.goals > 0,
+    StatsAiMetric.notes => t.notes > 0,
     StatsAiMetric.timer => t.timerSessions > 0,
     StatsAiMetric.rating || StatsAiMetric.areaRatings => t.rating != null,
     StatsAiMetric.focus => t.focus != null,
@@ -145,6 +154,7 @@ class StatsAiReport {
       StatsAiMetric.tasks =>
         '${s.notesChecklistProgress(t.done, t.tasks)} · ${_percent.format(t.done / t.tasks)}',
       StatsAiMetric.goals => s.notesChecklistProgress(t.achieved, t.goals),
+      StatsAiMetric.notes => n(t.notes),
       StatsAiMetric.timer => _duration(t.timer),
       StatsAiMetric.rating || StatsAiMetric.areaRatings =>
         '${_rating.format(t.rating)} / 5${day ? "" : " · ${t.ratedDays} ${s.daysUnit}"}',
@@ -154,21 +164,37 @@ class StatsAiReport {
       StatsAiMetric.activity => '${n(t.activity)} ${s.minutes}',
       StatsAiMetric.walks => n(t.walks),
       StatsAiMetric.sleep => '${n(t.sleep)} ${s.hours}',
-      StatsAiMetric.hearts when day =>
-        t.togetherDays > 0 ? s.heartHigh : s.heartLow,
+      StatsAiMetric.hearts when day => t.togetherDays > 0 ? _high : s.heartLow,
       StatsAiMetric.hearts =>
-        '${s.heartHigh} ${t.togetherDays} · ${s.heartLow} ${t.difficultDays}',
+        '$_high ${t.togetherDays} · ${s.heartLow} ${t.difficultDays}',
     };
   }
 
-  int _coverage(StatsSnapshot data) => data.days.entries.where((day) {
-    return selected.any(
-      (key) => key == StatsAiMetric.areaRatings
-          ? data.dailyAreas[day.key]?.values.any((t) => t.rating != null) ==
-                true
-          : _present(key, day.value),
-    );
-  }).length;
+  Iterable<DateTime> _daysWithData(StatsSnapshot data) sync* {
+    for (final day in data.days.entries) {
+      if (selected.any(
+        (key) => key == StatsAiMetric.areaRatings
+            ? data.dailyAreas[day.key]?.values.any((t) => t.rating != null) ==
+                  true
+            : _present(key, day.value),
+      )) {
+        yield day.key;
+      }
+    }
+  }
+
+  late final _filteredDays = _daysWithData(snapshot).toList(growable: false);
+  late final _currentCoverage = onlyDaysWithData
+      ? _filteredDays.length
+      : _daysWithData(snapshot).length;
+
+  int get dailyRowCount =>
+      onlyDaysWithData ? _filteredDays.length : snapshot.dayCount;
+
+  String coverage(StatsSnapshot data) => strings.notesChecklistProgress(
+    data == snapshot ? _currentCoverage : _daysWithData(data).length,
+    data.dayCount,
+  );
 
   List<StatsAiRow> summary(StatsSnapshot data) {
     final s = strings;
@@ -185,12 +211,12 @@ class StatsAiReport {
         else ...[
           (
             metric: key,
-            label: s.heartHigh,
+            label: '${label(key)} · $_high',
             value: '${t.togetherDays} ${s.daysUnit}',
           ),
           (
             metric: null,
-            label: s.heartLow,
+            label: '${label(key)} · ${s.heartLow}',
             value: '${t.difficultDays} ${s.daysUnit}',
           ),
           (
@@ -204,11 +230,7 @@ class StatsAiReport {
             value: s.notesChecklistProgress(heartDays, data.dayCount),
           ),
         ],
-      (
-        metric: null,
-        label: s.activeDays,
-        value: s.notesChecklistProgress(_coverage(data), data.dayCount),
-      ),
+      (metric: null, label: s.activeDays, value: coverage(data)),
       if (snapshot.areaIds.length > 1)
         for (final area in _areas.entries)
           if (data.byArea[area.key] case final totals?)
@@ -236,7 +258,9 @@ class StatsAiReport {
 
   List<String> dailyRow(int index) {
     final start = snapshot.first;
-    final day = DateTime(start.year, start.month, start.day + index);
+    final day = onlyDaysWithData
+        ? _filteredDays[index]
+        : DateTime(start.year, start.month, start.day + index);
     final t = snapshot.days[day];
     return [
       date(day),
@@ -246,6 +270,8 @@ class StatsAiReport {
   }
 
   Iterable<String> _lines({required bool markdown}) sync* {
+    yield strings.statsAiPrompt;
+    yield '';
     yield '${markdown ? "# " : ""}Denoti · $title';
     yield range(snapshot);
     if (question.trim().isNotEmpty) {
@@ -276,7 +302,7 @@ class StatsAiReport {
       yield '';
       yield dailyHeader.join(' | ');
       if (markdown) yield List.filled(selected.length + 1, '---').join(' | ');
-      for (var index = 0; index < snapshot.dayCount; index++) {
+      for (var index = 0; index < dailyRowCount; index++) {
         yield dailyRow(index).join(' | ');
       }
     }
@@ -309,7 +335,7 @@ class StatsAiReport {
         range(data),
         title,
         '',
-        strings.notesChecklistProgress(_coverage(data), data.dayCount),
+        coverage(data),
         data == snapshot ? question : '',
         for (final key in selected)
           optional(value(key, data.totals, areas: data.byArea)),
@@ -317,15 +343,16 @@ class StatsAiReport {
       if (snapshot.areaIds.length > 1) {
         for (final area in _areas.entries) {
           final t = data.byArea[area.key];
-          if (t == null || !selected.any((key) => _present(key, t))) continue;
-          line([
-            range(data),
-            area.value,
-            '',
-            '',
-            '',
-            for (final key in selected) optional(value(key, t)),
-          ]);
+          if (t == null) continue;
+          // In a multi-area report the hearts column belongs only to
+          // Relationships, already shown in the period total.
+          final cells = [
+            for (final key in selected)
+              key == StatsAiMetric.hearts ? '' : optional(value(key, t)),
+          ];
+          if (cells.any((cell) => cell.isNotEmpty)) {
+            line([range(data), area.value, '', '', '', ...cells]);
+          }
         }
       }
     }
@@ -335,7 +362,7 @@ class StatsAiReport {
     if (daily) {
       final period = range(snapshot);
       final scope = title;
-      for (var i = 0; i < snapshot.dayCount; i++) {
+      for (var i = 0; i < dailyRowCount; i++) {
         final row = dailyRow(i);
         line([period, scope, row.first, '', '', ...row.skip(1).map(optional)]);
       }

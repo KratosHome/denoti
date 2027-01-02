@@ -63,6 +63,7 @@ class _ReportFormState extends State<_ReportForm> {
   final _question = TextEditingController();
   final _start = GlobalKey();
   var _daily = false, _preview = false, _compare = true, _busy = false;
+  var _onlyDaysWithData = false;
   Set<StatsAiMetric>? _selection;
   String? _status;
 
@@ -163,6 +164,7 @@ class _ReportFormState extends State<_ReportForm> {
       widget.snapshot,
       s,
       daily: _daily,
+      onlyDaysWithData: _daily && _onlyDaysWithData,
       question: _question.text.trim(),
       selection: _selection,
       compare: _compare,
@@ -219,7 +221,10 @@ class _ReportFormState extends State<_ReportForm> {
                 _Mode.daily: s.statsDaily,
               },
               selected: _daily ? _Mode.daily : _Mode.summary,
-              onChanged: (mode) => setState(() => _daily = mode == _Mode.daily),
+              onChanged: (mode) => setState(() {
+                _daily = mode == _Mode.daily;
+                _status = null;
+              }),
             ),
             const SizedBox(height: 16),
             Text(s.statsAiMetrics, style: p.pageTitle(18)),
@@ -251,7 +256,23 @@ class _ReportFormState extends State<_ReportForm> {
                       label: s.statsPrevious,
                       value: report.range(prev),
                       selected: _compare,
-                      onTap: () => setState(() => _compare = !_compare),
+                      onTap: () => setState(() {
+                        _compare = !_compare;
+                        _status = null;
+                      }),
+                    ),
+                  ],
+                  if (_daily && widget.snapshot.dayCount > 1) ...[
+                    Divider(color: p.border, height: 1),
+                    _Toggle(
+                      key: const ValueKey('ai-days-with-data'),
+                      label: s.statsAiDaysWithData,
+                      value: report.coverage(widget.snapshot),
+                      selected: _onlyDaysWithData,
+                      onTap: () => setState(() {
+                        _onlyDaysWithData = !_onlyDaysWithData;
+                        _status = null;
+                      }),
                     ),
                   ],
                 ],
@@ -275,7 +296,10 @@ class _ReportFormState extends State<_ReportForm> {
                   tooltip: s.statsAiTemplates,
                   color: p.raised,
                   icon: Icon(Icons.edit_outlined, color: p.accent),
-                  onSelected: (text) => setState(() => _question.text = text),
+                  onSelected: (text) => setState(() {
+                    _question.text = text;
+                    _status = null;
+                  }),
                   itemBuilder: (_) => [
                     for (final item in [
                       s.statsAiPatterns,
@@ -431,7 +455,7 @@ class _ReportFormState extends State<_ReportForm> {
     };
     Widget button(_Delivery action) => FilledButton(
       key: ValueKey('ai-${action.name}'),
-      style: action == _Delivery.share || !native
+      style: action == _Delivery.copy
           ? _primary(p)
           : FilledButton.styleFrom(
               minimumSize: const Size(68, 50),
@@ -624,6 +648,11 @@ class _Preview extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
+            s.statsAiPrompt,
+            style: TextStyle(color: p.text, fontSize: 14, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          Text(
             'Denoti · ${report.title}',
             style: TextStyle(
               color: p.text,
@@ -735,17 +764,21 @@ class _Daily extends StatelessWidget {
           children: [
             row(report.dailyHeader, header: true),
             Divider(color: p.border, height: 1),
-            if (report.snapshot.dayCount <= 7)
-              for (var i = 0; i < report.snapshot.dayCount; i++)
+            if (report.dailyRowCount <= 7)
+              for (var i = 0; i < report.dailyRowCount; i++)
                 row(report.dailyRow(i))
             else
               SizedBox(
                 height: 280,
                 child: ListView.builder(
-                  key: ValueKey((report.snapshot.first, report.snapshot.last)),
+                  key: ValueKey((
+                    report.snapshot.first,
+                    report.snapshot.last,
+                    report.onlyDaysWithData,
+                  )),
                   primary: false,
                   padding: EdgeInsets.zero,
-                  itemCount: report.snapshot.dayCount,
+                  itemCount: report.dailyRowCount,
                   itemBuilder: (_, index) => row(report.dailyRow(index)),
                 ),
               ),

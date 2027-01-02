@@ -401,6 +401,41 @@ void main() {
   });
 
   testWidgets(
+    'My AI explains the report and includes note counts only on request',
+    (t) async {
+      final note = store.saveNote(
+        title: 'private title',
+        body: 'private note',
+        links: NoteLinks(days: [today], areas: ['work']),
+      );
+      await open(t);
+      await t.choose('stats-ai');
+      final intro = find.textContaining('Обери період, сфери');
+      expect(intro, findsOneWidget);
+      expect(
+        t.getTopLeft(intro).dy,
+        lessThan(t.getTopLeft(_key('stats-period')).dy),
+      );
+      await t.choose('ai-preview');
+      expect(find.text('Кількість нотаток'), findsNothing);
+      await t.choose('ai-edit');
+      await t.choose('ai-metric-notes');
+      await t.choose('ai-mode-daily');
+      await t.choose('ai-days-with-data');
+      await t.choose('ai-preview');
+      expect(find.text('Кількість нотаток'), findsWidgets);
+      expect(find.text('2026-12-26'), findsNothing);
+      expect(find.text('2026-12-27'), findsOneWidget);
+      expect(find.textContaining('private'), findsNothing);
+      StatsSnapshot snapshot() =>
+          t.widget<StatsAiView>(find.byType(StatsAiView)).snapshot;
+      expect(snapshot().totals.notes, 2);
+      store.setNoteArea(note.id, 'love', linked: true);
+      await t.pumpAndSettle();
+      expect(snapshot().totals.notes, 1);
+    },
+  );
+  testWidgets(
     'One scope survives overview, areas, calendar and redacted report',
     (t) async {
       await open(t);

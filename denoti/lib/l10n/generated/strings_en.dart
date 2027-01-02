@@ -2423,6 +2423,23 @@ class StringsEn extends Strings {
   String get statsShortMeetings => 'Meetings';
 
   @override
+  String get statsAiIntro =>
+      'Choose a period, areas and metrics. Preview the report, then copy it with the prompt and paste it into your AI chat.';
+
+  @override
+  String get statsAiPrompt =>
+      'This is a report from my Denoti journal. Reply in English. Use only the data shown. If I included a question, answer it first. Highlight patterns, compare periods when available and suggest two practical next steps. Point out gaps and don’t treat missing values as zero.';
+
+  @override
+  String get statsAiNoteCount => 'Number of notes';
+
+  @override
+  String get statsAiDaysWithData => 'Only days with data';
+
+  @override
+  String get statsAiWeeklyGoals => 'Weekly goals';
+
+  @override
   String get statsAiSummary => 'Summary';
 
   @override
@@ -2451,7 +2468,7 @@ class StringsEn extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Journal text, attachments, task and custom area names, tracker data, Health data, screen time and calendar events.';
+      'Entry and note text, attachments, task and custom area names, private trackers, Apple Health data, screen time and calendar events. Only heart ratings are included for Relationships.';
 
   @override
   String get statsAiOpen => 'Preview report';

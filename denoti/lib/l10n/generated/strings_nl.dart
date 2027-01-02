@@ -2445,6 +2445,23 @@ class StringsNl extends Strings {
   String get statsShortMeetings => 'Vergaderingen';
 
   @override
+  String get statsAiIntro =>
+      'Kies een periode, gebieden en meetwaarden. Bekijk het rapport, kopieer het samen met de instructies en plak het in je AI-chat.';
+
+  @override
+  String get statsAiPrompt =>
+      'Dit is een rapport uit mijn Denoti-dagboek. Antwoord in het Nederlands en gebruik alleen de getoonde gegevens. Als ik een vraag heb toegevoegd, beantwoord die dan eerst. Benoem patronen, vergelijk waar mogelijk de periodes en stel twee praktische vervolgstappen voor. Geef aan welke gegevens ontbreken en tel ontbrekende waarden niet als nul.';
+
+  @override
+  String get statsAiNoteCount => 'Aantal notities';
+
+  @override
+  String get statsAiDaysWithData => 'Alleen dagen met gegevens';
+
+  @override
+  String get statsAiWeeklyGoals => 'Weekdoelen';
+
+  @override
   String get statsAiSummary => 'Samenvatting';
 
   @override
@@ -2473,7 +2490,7 @@ class StringsNl extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Dagboekteksten, bijlagen, namen van taken en eigen gebieden, privétrackers, gezondheidsgegevens, schermtijd en agenda-afspraken.';
+      'Tekst van dagboekfragmenten en notities, bijlagen, namen van taken en eigen gebieden, privétrackers, gegevens uit Apple Health, schermtijd en agenda-afspraken. Van ‘Relaties’ worden alleen beoordelingen met hartjes opgenomen.';
 
   @override
   String get statsAiOpen => 'Rapport bekijken';

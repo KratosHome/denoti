@@ -196,6 +196,151 @@ void main() {
     }
   });
 
+  test('Note counts are opt-in, distinct and exclude private links', () {
+    final middle = DateTime(2026, 12, 23);
+    final taskId = store.addPlan(
+      PlanDraft(
+        title: 'private plan',
+        start: middle,
+        minutes: 15,
+        areaId: 'love',
+      ),
+    );
+    store
+      ..saveNote(
+        title: 'private multi-day note',
+        body: 'private body',
+        links: NoteLinks(days: [first, middle], areas: ['work', 'sport']),
+      )
+      ..saveNote(
+        title: 'private mixed areas',
+        body: '',
+        links: NoteLinks(days: [last], areas: ['work', 'love']),
+      )
+      ..saveNote(
+        title: 'private task link',
+        body: '',
+        links: NoteLinks(days: [last], tasks: [(planId: taskId, day: null)]),
+      )
+      ..saveDay(
+        last,
+        (mood: 4, note: ''),
+        const {
+          'love': AreaEntry(scale: AreaScale.hearts, note: 'private love'),
+        },
+      );
+    StatsSnapshot read([Set<String> ids = const {}]) => store.statsSnapshot(
+      first,
+      last,
+      areaIds: ids,
+      forExport: true,
+      includeNoteCounts: true,
+      compare: true,
+    );
+    final snapshot = read();
+    expect(snapshot.totals.notes, 3);
+    expect(snapshot.previous!.totals.notes, 2);
+    expect(read({'work'}).totals.notes, 2);
+    expect(read({'work', 'sport'}).totals.notes, 2);
+    expect(read({'love'}).totals.notes, 0);
+    final automatic = StatsAiReport(snapshot, s);
+    expect(automatic.available, contains(StatsAiMetric.notes));
+    expect(automatic.selected, isNot(contains(StatsAiMetric.notes)));
+    expect(automatic.text(), isNot(contains(s.statsAiNoteCount)));
+    final report = StatsAiReport(
+      snapshot,
+      s,
+      selection: {StatsAiMetric.notes},
+      daily: true,
+      onlyDaysWithData: true,
+    );
+    expect(report.dailyRowCount, 2);
+    expect(report.dailyRow(0), ['2026-12-21', '3']);
+    expect(report.dailyRow(1), ['2026-12-23', '1']);
+    expect(report.summary(snapshot).last.value, s.notesChecklistProgress(2, 7));
+    for (final output in [
+      report.csv(),
+      report.text(),
+      report.text(markdown: true),
+    ]) {
+      expect(output, contains(s.statsAiNoteCount));
+      expect(output, contains('2026-12-23'));
+      expect(output, isNot(contains('2026-12-22')));
+      expect(output, isNot(contains('private')));
+    }
+    expect(report.csv(), isNot(contains(s.statsAiPrompt)));
+    expect(report.text(markdown: true), contains(s.statsAiPrompt));
+  });
+
+  test(
+    'Filtering empty days preserves zeroes and ignores unselected metrics',
+    () {
+      store.save(last, (mood: 5, note: 'private'));
+      final snapshot = store.statsSnapshot(first, last, forExport: true);
+      for (final key in [StatsAiMetric.meetings, StatsAiMetric.areaRatings]) {
+        final report = StatsAiReport(
+          snapshot,
+          s,
+          selection: {key},
+          daily: true,
+          onlyDaysWithData: true,
+        );
+        expect(report.dailyRowCount, 1);
+        expect(report.dailyRow(0).first, '2026-12-21');
+        if (key == StatsAiMetric.meetings) expect(report.dailyRow(0).last, '0');
+        expect(report.text(), isNot(contains('2026-12-27 |')));
+        expect(report.csv().split('\r\n'), hasLength(4));
+      }
+    },
+  );
+
+  test('Weekly progress and heart labels describe the selected area', () {
+    const hobby = Area(
+      id: 'hobby',
+      name: 'private hobby',
+      scale: AreaScale.hearts,
+    );
+    store
+      ..putArea(hobby)
+      ..saveDay(
+        last,
+        (mood: null, note: ''),
+        {hobby.id: const AreaEntry(scale: AreaScale.hearts, rating: 2)},
+      )
+      ..saveDayGoal(first, DayGoalKind.walk, 1);
+    final report = StatsAiReport(
+      store.statsSnapshot(first, last, forExport: true),
+      s,
+    );
+    expect(report.text(), contains(s.statsAiWeeklyGoals));
+    expect(report.text(), contains('${s.love} · ${s.heartHigh}'));
+    final custom = StatsAiReport(
+      store.statsSnapshot(first, last, areaIds: {hobby.id}, forExport: true),
+      s,
+      daily: true,
+    );
+    expect(custom.dailyRow(6).last, s.areaGood);
+    for (final output in [custom.text(), custom.csv()]) {
+      expect(output, contains(s.hearts));
+      expect(output, isNot(contains(s.love)));
+      expect(output, isNot(contains(hobby.name)));
+    }
+    final mixed = StatsAiReport(
+      store.statsSnapshot(
+        first,
+        last,
+        areaIds: {hobby.id, 'love'},
+        forExport: true,
+      ),
+      s,
+      selection: {StatsAiMetric.hearts},
+    );
+    expect(
+      mixed.csv().split('\r\n').where((row) => row.contains(s.heartHigh)),
+      hasLength(1),
+    );
+  });
+
   test('A comparison requires previous data for a selected metric', () {
     final report = StatsAiReport(data, s, selection: {StatsAiMetric.tasks});
     expect(report.previous, isNull);
@@ -333,22 +478,41 @@ void main() {
     expect(find.textContaining('2026-12-14'), findsNothing);
   });
 
-  testWidgets('All locales render the daily preview on a narrow screen', (
+  const files = MethodChannel('app.denoti.journal/markdown');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  testWidgets('All locales preview and copy the prompt on a narrow screen', (
     t,
   ) async {
+    final prompts = <String>{};
+    String? copied;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = call.arguments['text'] as String;
+      }
+      return null;
+    });
     for (final locale in Strings.supportedLocales) {
       await mount(t, width: 320, locale: locale);
+      final strings = Strings.of(t.element(_key('ai-question')));
+      expect(
+        prompts.add(strings.statsAiPrompt),
+        isTrue,
+        reason: locale.toString(),
+      );
       await t.choose('ai-mode-daily');
       await t.choose('ai-preview');
+      expect(find.text(strings.statsAiPrompt), findsOneWidget);
       expect(_key('ai-copy'), findsOneWidget, reason: locale.toString());
+      await t.choose('ai-copy');
+      expect(copied, startsWith(strings.statsAiPrompt));
+      expect(copied, contains('2026-12-21'));
       expect(t.takeException(), isNull, reason: locale.toString());
       await t.choose('ai-edit');
     }
   });
 
-  const files = MethodChannel('app.denoti.journal/markdown');
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   testWidgets(
     'Preview is local. Share, Copy and files use only the chosen fields',
     (t) async {
@@ -386,6 +550,9 @@ void main() {
       await t.choose('ai-markdown');
       expect(calls.map((e) => e.method), ['shareText', 'saveCsv', 'save']);
       expect(copies.single, calls.first.arguments);
+      expect(copies.single, startsWith(s.statsAiPrompt));
+      expect(copies.single, contains('Відповідай українською'));
+      expect('Що змінилось?'.allMatches(copies.single), hasLength(1));
       for (final output in [
         copies.single,
         ...calls

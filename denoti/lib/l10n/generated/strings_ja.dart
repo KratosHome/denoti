@@ -2333,6 +2333,23 @@ class StringsJa extends Strings {
   String get statsShortMeetings => '会議';
 
   @override
+  String get statsAiIntro =>
+      '期間、分野、指標を選びます。プレビューで内容を確認し、レポートをプロンプトと一緒にコピーして、AIとのチャットに貼り付けてください。';
+
+  @override
+  String get statsAiPrompt =>
+      'これは私のDenotiの日記から作成したレポートです。ここにあるデータだけを使い、日本語で回答してください。質問があれば、まずそれに答えてください。傾向を示し、可能であれば期間ごとに比較して、次に実践できることを2つ提案してください。データが不足している箇所を示し、欠損値をゼロとして扱わないでください。';
+
+  @override
+  String get statsAiNoteCount => 'メモの数';
+
+  @override
+  String get statsAiDaysWithData => 'データのある日のみ';
+
+  @override
+  String get statsAiWeeklyGoals => '週間目標';
+
+  @override
   String get statsAiSummary => '概要';
 
   @override
@@ -2361,7 +2378,7 @@ class StringsJa extends Strings {
 
   @override
   String get statsAiPrivate =>
-      '日記の本文、添付ファイル、タスク名、独自の分野名、非公開トラッカー、ヘルスケアデータ、スクリーンタイム、カレンダーの予定。';
+      '日記やメモの本文、添付ファイル、タスク名、独自の分野名、非公開トラッカー、Appleのヘルスケアデータ、スクリーンタイム、カレンダーの予定。「人間関係」からはハートによる評価のみが含まれます。';
 
   @override
   String get statsAiOpen => 'レポートを確認';

@@ -2419,6 +2419,23 @@ class StringsUk extends Strings {
   String get statsShortMeetings => 'Зустрічі';
 
   @override
+  String get statsAiIntro =>
+      'Обери період, сфери й показники. Скопіюй звіт із запитом і встав у чат зі своїм ШІ.';
+
+  @override
+  String get statsAiPrompt =>
+      'Це звіт із мого щоденника Denoti. Відповідай українською. Спирайся лише на наведені дані. Якщо є запитання, спочатку дай на нього відповідь. Знайди закономірності, порівняй періоди, якщо їх кілька, і запропонуй два конкретні кроки. Вкажи, де даних замало. Не вважай пропуски нулями.';
+
+  @override
+  String get statsAiNoteCount => 'Кількість нотаток';
+
+  @override
+  String get statsAiDaysWithData => 'Лише дні з даними';
+
+  @override
+  String get statsAiWeeklyGoals => 'Тижневі цілі';
+
+  @override
   String get statsAiSummary => 'Підсумок';
 
   @override
@@ -2447,7 +2464,7 @@ class StringsUk extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Тексти записів, вкладення, назви задач і власних сфер, дані трекерів, дані Здоров’я, екранний час і події календаря.';
+      'Тексти записів і нотаток, вкладення, назви задач і власних сфер, дані приватних трекерів та Apple Health, екранний час і події календаря. Зі «Стосунків» до звіту входять лише оцінки сердечками.';
 
   @override
   String get statsAiOpen => 'Переглянути звіт';

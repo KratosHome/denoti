@@ -2404,6 +2404,23 @@ class StringsAr extends Strings {
   String get statsShortMeetings => 'الاجتماعات';
 
   @override
+  String get statsAiIntro =>
+      'اختر الفترة والمجالات والمؤشرات. عاين التقرير، ثم انسخه مع التعليمات والصقه في محادثتك مع الذكاء الاصطناعي.';
+
+  @override
+  String get statsAiPrompt =>
+      'هذا تقرير من يومياتي في Denoti. أجب بالعربية واعتمد فقط على البيانات المعروضة. إذا أرفقتُ سؤالًا، فأجب عنه أولًا. وضّح الأنماط وقارن بين الفترات إن أمكن، ثم اقترح خطوتين عمليتين. أشر إلى البيانات الناقصة ولا تعتبر القيم المفقودة أصفارًا.';
+
+  @override
+  String get statsAiNoteCount => 'عدد الملاحظات';
+
+  @override
+  String get statsAiDaysWithData => 'الأيام التي فيها بيانات فقط';
+
+  @override
+  String get statsAiWeeklyGoals => 'الأهداف الأسبوعية';
+
+  @override
   String get statsAiSummary => 'ملخّص';
 
   @override
@@ -2432,7 +2449,7 @@ class StringsAr extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'نصوص اليوميات والمرفقات وأسماء المهام والمجالات المخصصة والمتتبعات الخاصة وبيانات الصحة ومدة استخدام الجهاز وأحداث التقويم.';
+      'نصوص اليوميات والملاحظات والمرفقات وأسماء المهام والمجالات المخصصة والمتتبعات الخاصة وبيانات Apple Health ومدة استخدام الجهاز وأحداث التقويم. من مجال «العلاقات»، لا يشمل التقرير سوى التقييمات بالقلوب.';
 
   @override
   String get statsAiOpen => 'معاينة التقرير';

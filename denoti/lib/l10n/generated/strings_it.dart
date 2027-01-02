@@ -2446,6 +2446,23 @@ class StringsIt extends Strings {
   String get statsShortMeetings => 'Riunioni';
 
   @override
+  String get statsAiIntro =>
+      'Scegli il periodo, le aree e gli indicatori. Controlla l’anteprima, poi copia il rapporto con le istruzioni e incollalo nella chat con la tua IA.';
+
+  @override
+  String get statsAiPrompt =>
+      'Questo rapporto proviene dal mio diario Denoti. Rispondi in italiano usando solo i dati mostrati. Se ho incluso una domanda, rispondi prima a quella. Evidenzia gli andamenti ricorrenti, confronta i periodi se possibile e suggerisci due passi concreti da compiere. Segnala le lacune e non considerare pari a zero i valori mancanti.';
+
+  @override
+  String get statsAiNoteCount => 'Numero di note';
+
+  @override
+  String get statsAiDaysWithData => 'Solo giorni con dati';
+
+  @override
+  String get statsAiWeeklyGoals => 'Obiettivi settimanali';
+
+  @override
   String get statsAiSummary => 'Riepilogo';
 
   @override
@@ -2474,7 +2491,7 @@ class StringsIt extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Testi del diario, allegati, nomi delle attività e delle aree personalizzate, registri privati, dati di Salute, tempo di utilizzo ed eventi del calendario.';
+      'Testi delle voci del diario e delle note, allegati, nomi delle attività e delle aree personalizzate, registri privati, dati di Apple Health, tempo di utilizzo ed eventi del calendario. Per «Relazioni» sono incluse solo le valutazioni con i cuori.';
 
   @override
   String get statsAiOpen => 'Anteprima del rapporto';

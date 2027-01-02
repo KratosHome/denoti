@@ -2437,6 +2437,23 @@ class StringsPt extends Strings {
   String get statsShortMeetings => 'Reuniões';
 
   @override
+  String get statsAiIntro =>
+      'Escolha o período, as áreas e os indicadores. Confira a prévia, copie o relatório com as instruções e cole no chat da sua IA.';
+
+  @override
+  String get statsAiPrompt =>
+      'Este é um relatório do meu diário no Denoti. Responda em português e use apenas os dados apresentados. Se eu tiver incluído uma pergunta, responda a ela primeiro. Destaque padrões, compare os períodos quando possível e sugira dois próximos passos práticos. Aponte as lacunas e não trate valores ausentes como zero.';
+
+  @override
+  String get statsAiNoteCount => 'Número de notas';
+
+  @override
+  String get statsAiDaysWithData => 'Apenas dias com dados';
+
+  @override
+  String get statsAiWeeklyGoals => 'Metas semanais';
+
+  @override
   String get statsAiSummary => 'Resumo';
 
   @override
@@ -2465,7 +2482,7 @@ class StringsPt extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Textos do diário, anexos, nomes de tarefas e áreas personalizadas, registros privados, dados de saúde, tempo de tela e eventos do calendário.';
+      'Textos dos registros e das notas, anexos, nomes de tarefas e áreas personalizadas, registros privados, dados do Apple Health, tempo de tela e eventos do calendário. De “Relacionamentos”, só entram as avaliações com corações.';
 
   @override
   String get statsAiOpen => 'Visualizar relatório';

@@ -255,6 +255,8 @@ class _StatsPageState extends State<StatsPage> {
   void _listen(JournalStore store, bool listen) {
     for (final changes in [
       store.noteDaysRevision,
+      store.noteAreasRevision,
+      store.noteTasksRevision,
       store.workRevision,
       store.preferencesRevision,
     ]) {
@@ -328,6 +330,7 @@ class _StatsPageState extends State<StatsPage> {
         areaIds: _ids,
         compare: _compare && _period != _Period.all,
         forExport: _view == _StatsView.ai,
+        includeNoteCounts: _view == _StatsView.ai,
         includeCounter: _showCounter,
         now: JournalClock.now(),
         healthSleep: _health.sleep,

@@ -2435,6 +2435,23 @@ class StringsId extends Strings {
   String get statsShortMeetings => 'Rapat';
 
   @override
+  String get statsAiIntro =>
+      'Pilih periode, bidang, dan metrik. Tinjau laporan, lalu salin beserta instruksinya dan tempel di obrolan dengan AI-mu.';
+
+  @override
+  String get statsAiPrompt =>
+      'Ini laporan dari jurnal Denoti saya. Jawab dalam bahasa Indonesia hanya berdasarkan data yang ditampilkan. Jika saya menyertakan pertanyaan, jawab pertanyaan itu terlebih dahulu. Tunjukkan pola yang terlihat, bandingkan periode jika memungkinkan, dan sarankan dua langkah praktis selanjutnya. Sebutkan data yang belum tersedia dan jangan anggap nilai yang kosong sebagai nol.';
+
+  @override
+  String get statsAiNoteCount => 'Jumlah catatan';
+
+  @override
+  String get statsAiDaysWithData => 'Hanya hari dengan data';
+
+  @override
+  String get statsAiWeeklyGoals => 'Tujuan mingguan';
+
+  @override
   String get statsAiSummary => 'Ringkasan';
 
   @override
@@ -2463,7 +2480,7 @@ class StringsId extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Teks jurnal, lampiran, nama tugas dan bidang buatan sendiri, pelacak pribadi, data kesehatan, durasi layar, dan acara kalender.';
+      'Teks entri dan catatan, lampiran, nama tugas dan bidang buatan sendiri, pelacak pribadi, data Apple Health, durasi layar, dan acara kalender. Dari bidang “Hubungan”, hanya penilaian dengan simbol hati yang disertakan.';
 
   @override
   String get statsAiOpen => 'Pratinjau laporan';

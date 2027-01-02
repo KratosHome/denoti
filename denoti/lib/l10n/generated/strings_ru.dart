@@ -2427,6 +2427,23 @@ class StringsRu extends Strings {
   String get statsShortMeetings => 'Встречи';
 
   @override
+  String get statsAiIntro =>
+      'Выбери период, сферы и показатели. Проверь отчёт, скопируй его вместе с запросом и вставь в чат со своим ИИ.';
+
+  @override
+  String get statsAiPrompt =>
+      'Это отчёт из моего дневника Denoti. Ответь по-русски, опираясь только на приведённые данные. Если в отчёте есть вопрос, сначала ответь на него. Выяви закономерности, по возможности сравни периоды и предложи два конкретных шага на будущее. Укажи, где данных не хватает, и не считай пропуски нулями.';
+
+  @override
+  String get statsAiNoteCount => 'Количество заметок';
+
+  @override
+  String get statsAiDaysWithData => 'Только дни с данными';
+
+  @override
+  String get statsAiWeeklyGoals => 'Цели на неделю';
+
+  @override
   String get statsAiSummary => 'Сводка';
 
   @override
@@ -2455,7 +2472,7 @@ class StringsRu extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Тексты записей, вложения, названия задач и своих сфер, приватные трекеры, данные здоровья, экранное время и события календаря.';
+      'Тексты записей и заметок, вложения, названия задач и своих сфер, приватные трекеры, данные Apple Health, экранное время и события календаря. Из сферы «Отношения» в отчёт попадают только оценки сердечками.';
 
   @override
   String get statsAiOpen => 'Посмотреть отчёт';

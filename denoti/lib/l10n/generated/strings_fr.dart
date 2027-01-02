@@ -2447,6 +2447,23 @@ class StringsFr extends Strings {
   String get statsShortMeetings => 'Réunions';
 
   @override
+  String get statsAiIntro =>
+      'Choisis la période, les domaines et les indicateurs. Vérifie le rapport, puis copie-le avec les consignes et colle-le dans la conversation avec ton IA.';
+
+  @override
+  String get statsAiPrompt =>
+      'Voici un rapport tiré de mon journal Denoti. Réponds en français en utilisant uniquement les données présentées. Si j’ai posé une question, réponds-y d’abord. Repère les tendances, compare les périodes si possible et propose deux actions concrètes pour la suite. Signale les données manquantes sans les assimiler à des zéros.';
+
+  @override
+  String get statsAiNoteCount => 'Nombre de notes';
+
+  @override
+  String get statsAiDaysWithData => 'Jours avec données uniquement';
+
+  @override
+  String get statsAiWeeklyGoals => 'Objectifs de la semaine';
+
+  @override
   String get statsAiSummary => 'Résumé';
 
   @override
@@ -2475,7 +2492,7 @@ class StringsFr extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Textes du journal, pièces jointes, noms des tâches et des domaines personnalisés, suivis privés, données de Santé, temps d’écran et événements du calendrier.';
+      'Textes des entrées et des notes, pièces jointes, noms des tâches et des domaines personnalisés, suivis privés, données d’Apple Health, temps d’écran et événements du calendrier. Pour « Relations », seules les évaluations avec des cœurs sont incluses.';
 
   @override
   String get statsAiOpen => 'Aperçu du rapport';

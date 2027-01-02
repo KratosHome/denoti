@@ -2421,6 +2421,23 @@ class StringsTr extends Strings {
   String get statsShortMeetings => 'Toplantılar';
 
   @override
+  String get statsAiIntro =>
+      'Dönemi, alanları ve ölçütleri seç. Raporu gözden geçir, talimatlarla birlikte kopyala ve yapay zekâ sohbetine yapıştır.';
+
+  @override
+  String get statsAiPrompt =>
+      'Bu rapor Denoti günlüğümden alındı. Türkçe yanıt ver ve yalnızca burada gösterilen verileri kullan. Bir soru eklediysem önce onu yanıtla. Tekrarlanan örüntüleri belirt, mümkünse dönemleri karşılaştır ve atabileceğim iki somut adım öner. Hangi verilerin eksik olduğunu belirt ve eksik değerleri sıfır sayma.';
+
+  @override
+  String get statsAiNoteCount => 'Not sayısı';
+
+  @override
+  String get statsAiDaysWithData => 'Yalnızca veri olan günler';
+
+  @override
+  String get statsAiWeeklyGoals => 'Haftalık hedefler';
+
+  @override
   String get statsAiSummary => 'Özet';
 
   @override
@@ -2449,7 +2466,7 @@ class StringsTr extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Günlük metinleri, ekler, görev ve özel alan adları, gizli takipler, sağlık verileri, ekran süresi ve takvim etkinlikleri.';
+      'Günlük kayıtlarının ve notların metinleri, ekler, görev ve özel alan adları, gizli takipler, Apple Health verileri, ekran süresi ve takvim etkinlikleri. “İlişkiler” alanından yalnızca kalple yapılan değerlendirmeler rapora eklenir.';
 
   @override
   String get statsAiOpen => 'Raporu önizle';

@@ -120,7 +120,7 @@ class _StatsHeader extends StatelessWidget {
       onPressed: onCounter,
       icon: Icon(Icons.numbers_rounded, color: p.muted, size: 21),
     );
-    final prev = snapshot.previous;
+    final prev = ai ? null : snapshot.previous;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -153,6 +153,11 @@ class _StatsHeader extends StatelessWidget {
                 children: [if (onCounter != null) counter, action],
               ),
             ],
+          ),
+        if (ai)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(s.statsAiIntro, style: p.sub),
           ),
         const SizedBox(height: 10),
         if (wide)

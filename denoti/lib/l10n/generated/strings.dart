@@ -4588,6 +4588,36 @@ abstract class Strings {
   /// **'Meetings'**
   String get statsShortMeetings;
 
+  /// No description provided for @statsAiIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a period, areas and metrics. Preview the report, then copy it with the prompt and paste it into your AI chat.'**
+  String get statsAiIntro;
+
+  /// No description provided for @statsAiPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a report from my Denoti journal. Reply in English. Use only the data shown. If I included a question, answer it first. Highlight patterns, compare periods when available and suggest two practical next steps. Point out gaps and don’t treat missing values as zero.'**
+  String get statsAiPrompt;
+
+  /// No description provided for @statsAiNoteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of notes'**
+  String get statsAiNoteCount;
+
+  /// No description provided for @statsAiDaysWithData.
+  ///
+  /// In en, this message translates to:
+  /// **'Only days with data'**
+  String get statsAiDaysWithData;
+
+  /// No description provided for @statsAiWeeklyGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goals'**
+  String get statsAiWeeklyGoals;
+
   /// No description provided for @statsAiSummary.
   ///
   /// In en, this message translates to:
@@ -4645,7 +4675,7 @@ abstract class Strings {
   /// No description provided for @statsAiPrivate.
   ///
   /// In en, this message translates to:
-  /// **'Journal text, attachments, task and custom area names, tracker data, Health data, screen time and calendar events.'**
+  /// **'Entry and note text, attachments, task and custom area names, private trackers, Apple Health data, screen time and calendar events. Only heart ratings are included for Relationships.'**
   String get statsAiPrivate;
 
   /// No description provided for @statsAiOpen.

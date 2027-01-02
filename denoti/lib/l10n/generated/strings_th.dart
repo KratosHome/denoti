@@ -2405,6 +2405,23 @@ class StringsTh extends Strings {
   String get statsShortMeetings => 'การประชุม';
 
   @override
+  String get statsAiIntro =>
+      'เลือกช่วงเวลา ด้านต่าง ๆ และตัวชี้วัด ตรวจดูรายงานแล้วคัดลอกพร้อมคำสั่งไปวางในแชตกับ AI ของคุณ';
+
+  @override
+  String get statsAiPrompt =>
+      'นี่คือรายงานจากบันทึกของฉันใน Denoti โปรดตอบเป็นภาษาไทยโดยใช้เฉพาะข้อมูลที่แสดง หากฉันแนบคำถามมาด้วย ให้ตอบคำถามนั้นก่อน ชี้ให้เห็นรูปแบบที่พบ เปรียบเทียบช่วงเวลาหากทำได้ และแนะนำสิ่งที่ทำได้จริง 2 ข้อเป็นขั้นตอนถัดไป ระบุว่าข้อมูลส่วนใดขาดหายไปและอย่าถือว่าค่าที่หายไปเท่ากับศูนย์';
+
+  @override
+  String get statsAiNoteCount => 'จำนวนโน้ต';
+
+  @override
+  String get statsAiDaysWithData => 'เฉพาะวันที่มีข้อมูล';
+
+  @override
+  String get statsAiWeeklyGoals => 'เป้าหมายรายสัปดาห์';
+
+  @override
   String get statsAiSummary => 'สรุป';
 
   @override
@@ -2433,7 +2450,7 @@ class StringsTh extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'ข้อความในบันทึก ไฟล์แนบ ชื่องานและหมวดหมู่ที่สร้างเอง ตัวติดตามส่วนตัว ข้อมูลสุขภาพ เวลาหน้าจอ และกิจกรรมในปฏิทิน';
+      'ข้อความในบันทึกและโน้ต ไฟล์แนบ ชื่องานและชื่อด้านที่สร้างเอง ตัวติดตามส่วนตัว ข้อมูลจาก Apple Health เวลาหน้าจอ และกิจกรรมในปฏิทิน สำหรับ “ความสัมพันธ์” จะรวมเฉพาะคะแนนที่ให้ด้วยรูปหัวใจ';
 
   @override
   String get statsAiOpen => 'ดูตัวอย่างรายงาน';

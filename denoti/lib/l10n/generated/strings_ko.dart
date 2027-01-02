@@ -2336,6 +2336,23 @@ class StringsKo extends Strings {
   String get statsShortMeetings => '회의';
 
   @override
+  String get statsAiIntro =>
+      '기간, 영역, 지표를 선택하세요. 보고서를 미리 확인한 다음 프롬프트와 함께 복사해 AI 채팅에 붙여넣으세요.';
+
+  @override
+  String get statsAiPrompt =>
+      '제 Denoti 일기를 바탕으로 만든 보고서입니다. 여기에 나온 데이터만 사용해 한국어로 답해주세요. 질문이 있다면 먼저 답해주세요. 반복되는 패턴을 짚어 주고, 가능하면 기간별로 비교한 뒤 다음에 실천할 수 있는 방법 두 가지를 제안해주세요. 데이터가 부족한 부분을 밝히고 누락된 값은 0으로 간주하지 마세요.';
+
+  @override
+  String get statsAiNoteCount => '메모 수';
+
+  @override
+  String get statsAiDaysWithData => '데이터가 있는 날만';
+
+  @override
+  String get statsAiWeeklyGoals => '주간 목표';
+
+  @override
   String get statsAiSummary => '요약';
 
   @override
@@ -2364,7 +2381,7 @@ class StringsKo extends Strings {
 
   @override
   String get statsAiPrivate =>
-      '일기 내용, 첨부 파일, 할 일 및 사용자 지정 영역 이름, 비공개 트래커, 건강 데이터, 스크린 타임, 캘린더 일정.';
+      '일기와 메모 본문, 첨부 파일, 할 일 및 사용자 지정 영역 이름, 비공개 트래커, Apple 건강 데이터, 스크린 타임, 캘린더 일정. ‘인간관계’에서는 하트로 표시한 평가만 포함됩니다.';
 
   @override
   String get statsAiOpen => '보고서 미리 보기';

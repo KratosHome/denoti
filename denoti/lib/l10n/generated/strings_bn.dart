@@ -2422,6 +2422,23 @@ class StringsBn extends Strings {
   String get statsShortMeetings => 'মিটিং';
 
   @override
+  String get statsAiIntro =>
+      'সময়কাল, ক্ষেত্র ও সূচক বেছে নিন। রিপোর্টটি দেখে নিন, তারপর নির্দেশনাসহ কপি করে আপনার এআই চ্যাটে পেস্ট করুন।';
+
+  @override
+  String get statsAiPrompt =>
+      'এটি আমার Denoti ডায়েরির রিপোর্ট। বাংলায় উত্তর দাও। শুধু এখানে দেওয়া তথ্য ব্যবহার করো। আমার কোনো প্রশ্ন থাকলে আগে তার উত্তর দাও। কী কী ধারা দেখা যাচ্ছে তা জানাও, সম্ভব হলে বিভিন্ন সময়কালের তুলনা করো এবং পরবর্তী দুটি বাস্তবসম্মত পদক্ষেপের পরামর্শ দাও। কোথায় তথ্যের ঘাটতি আছে তা জানাও। কোনো মান দেওয়া না থাকলে তা শূন্য ধরে নিয়ো না।';
+
+  @override
+  String get statsAiNoteCount => 'নোটের সংখ্যা';
+
+  @override
+  String get statsAiDaysWithData => 'শুধু যেসব দিনে তথ্য আছে';
+
+  @override
+  String get statsAiWeeklyGoals => 'সাপ্তাহিক লক্ষ্য';
+
+  @override
   String get statsAiSummary => 'সারাংশ';
 
   @override
@@ -2450,7 +2467,7 @@ class StringsBn extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'ডায়েরির লেখা, সংযুক্তি, কাজ ও নিজের তৈরি বিভাগের নাম, ব্যক্তিগত ট্র্যাকার, স্বাস্থ্যতথ্য, স্ক্রিন টাইম ও ক্যালেন্ডারের ইভেন্ট।';
+      'ডায়েরি ও নোটের লেখা, সংযুক্তি, কাজ ও নিজের তৈরি ক্ষেত্রের নাম, ব্যক্তিগত ট্র্যাকার, Apple Health-এর তথ্য, স্ক্রিন টাইম ও ক্যালেন্ডারের ইভেন্ট। ‘সম্পর্ক’ থেকে শুধু হৃদয় চিহ্ন দিয়ে দেওয়া রেটিং অন্তর্ভুক্ত হয়।';
 
   @override
   String get statsAiOpen => 'রিপোর্ট দেখুন';

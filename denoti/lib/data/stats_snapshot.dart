@@ -194,12 +194,14 @@ extension JournalStatistics on JournalStore {
   /// Both intervals and all metrics use the same database revision and clock.
   /// Health maps contain confirmed, local measurements keyed by civil day.
   /// Walks are a subset of sport. Reports only use the original journal.
+  /// Export snapshots omit notes unless anonymous counts are requested.
   StatsSnapshot statsSnapshot(
     DateTime first,
     DateTime last, {
     Set<String> areaIds = const {},
     bool compare = false,
     bool forExport = false,
+    bool includeNoteCounts = false,
     bool includeCounter = false,
     Map<DateTime, Duration> healthSleep = const {},
     Map<DateTime, Duration> healthSport = const {},
@@ -247,6 +249,7 @@ extension JournalStatistics on JournalStore {
         selected,
         clock,
         forExport,
+        !forExport || includeNoteCounts,
         counter,
         health,
       ).read(available, previous);
@@ -280,6 +283,7 @@ final class _StatsReader {
     this.ids,
     this.now,
     this.forExport,
+    this.includeNoteCounts,
     this.includeCounter,
     this.health,
   );
@@ -287,7 +291,7 @@ final class _StatsReader {
   final JournalStore store;
   final DateTime first, last, now;
   final Set<String> ids;
-  final bool forExport, includeCounter;
+  final bool forExport, includeNoteCounts, includeCounter;
   final _HealthMeasurements health;
   final totals = StatsTotals._();
   final days = SplayTreeMap<DateTime, StatsTotals>();
@@ -334,7 +338,7 @@ final class _StatsReader {
     }
     _plansAndTimers();
     _weeklyGoals();
-    if (!forExport) _linkedNotes();
+    if (includeNoteCounts) _linkedNotes();
     void count(StatsTotals day, StatsTotals total) {
       total._entries += day.entries;
       if (day.entries + day.tasks + day.timerSessions + day.notes > 0 ||
@@ -373,12 +377,12 @@ final class _StatsReader {
 
   void _journal() {
     if (ids.isEmpty) {
-      final note = forExport ? '0' : '($_hasNoteText)';
+      final note = includeNoteCounts ? '($_hasNoteText)' : '0';
       for (final row in store._db.select('''
         SELECT day, mood, $note AS has_note FROM entries WHERE day BETWEEN ? AND ?
       ''', bounds)) {
         final mood = row['mood'] as int?;
-        if (forExport && mood == null) continue;
+        if (forExport && mood == null && row['has_note'] != 1) continue;
         final date = DateTime.parse(row['day'] as String);
         final day = days.putIfAbsent(date, StatsTotals._).._entries = 1;
         for (final target in [day, totals]) {
@@ -417,7 +421,10 @@ final class _StatsReader {
                 : double.parse(answer.value.replaceAll(',', '.'));
           }
         }
+        final hasNote =
+            includeNoteCounts && !private && entry.note.trim().isNotEmpty;
         if (forExport &&
+            !hasNote &&
             entry.rating == null &&
             entry.duration == null &&
             !entry.walk &&
@@ -439,7 +446,7 @@ final class _StatsReader {
               }
             }
             if (private) continue;
-            if (!forExport && entry.note.trim().isNotEmpty) target._notes++;
+            if (hasNote) target._notes++;
             values.forEach(
               (field, value) =>
                   target._measurement(id, field, value, forExport),
@@ -599,13 +606,28 @@ final class _StatsReader {
   void _linkedNotes() {
     // A note can have several dates and several areas. Count it once in
     // each applicable day, and only once in the range.
+    // Exclude the whole note if another link or a task version is private.
+    const publicNotes = '''
+      AND NOT EXISTS (
+        SELECT 1 FROM note_areas p
+        WHERE p.note_id = d.note_id AND p.area_id IN ('love', 'cycle')
+      )
+      AND d.note_id NOT IN (
+        SELECT t.note_id FROM note_tasks t WHERE t.plan_id IN (
+          SELECT plan_id FROM plan_schedules WHERE area_id IN ('love', 'cycle')
+          UNION ALL SELECT plan_id FROM plan_days WHERE area_id IN ('love', 'cycle')
+        )
+      )
+    ''';
     final seen = <(int, String?)>{};
     final seenOnDay = <(int, String?)>{};
     DateTime? previous;
     for (final row in store._db.select('''
       SELECT d.day, d.note_id, a.area_id FROM note_days d
       LEFT JOIN note_areas a ON a.note_id = d.note_id
-      WHERE d.day BETWEEN ? AND ? ORDER BY d.day
+      WHERE d.day BETWEEN ? AND ?
+      ${forExport ? publicNotes : ''}
+      ORDER BY d.day
     ''', bounds)) {
       final id = row['area_id'] as String?;
       if (!_accept(id)) continue;

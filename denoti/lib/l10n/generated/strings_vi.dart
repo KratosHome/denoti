@@ -2426,6 +2426,23 @@ class StringsVi extends Strings {
   String get statsShortMeetings => 'Cuộc họp';
 
   @override
+  String get statsAiIntro =>
+      'Chọn khoảng thời gian, lĩnh vực và chỉ số. Xem trước báo cáo, rồi sao chép báo cáo kèm câu lệnh và dán vào cuộc trò chuyện với AI của bạn.';
+
+  @override
+  String get statsAiPrompt =>
+      'Đây là báo cáo từ nhật ký Denoti của tôi. Hãy trả lời bằng tiếng Việt và chỉ dùng dữ liệu được cung cấp. Nếu tôi có gửi kèm câu hỏi, hãy trả lời câu hỏi đó trước. Nêu các quy luật, so sánh các giai đoạn nếu có thể và đề xuất hai bước thực tế tiếp theo. Chỉ rõ chỗ nào thiếu dữ liệu và đừng coi giá trị bị thiếu là số 0.';
+
+  @override
+  String get statsAiNoteCount => 'Số ghi chú';
+
+  @override
+  String get statsAiDaysWithData => 'Chỉ những ngày có dữ liệu';
+
+  @override
+  String get statsAiWeeklyGoals => 'Mục tiêu hằng tuần';
+
+  @override
   String get statsAiSummary => 'Tóm tắt';
 
   @override
@@ -2454,7 +2471,7 @@ class StringsVi extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Nội dung nhật ký, tệp đính kèm, tên nhiệm vụ và lĩnh vực tự tạo, mục theo dõi riêng tư, dữ liệu sức khỏe, thời gian sử dụng màn hình và sự kiện lịch.';
+      'Nội dung nhật ký và ghi chú, tệp đính kèm, tên nhiệm vụ và lĩnh vực tự tạo, mục theo dõi riêng tư, dữ liệu Apple Health, thời gian sử dụng màn hình và sự kiện lịch. Với “Mối quan hệ”, báo cáo chỉ bao gồm các đánh giá bằng biểu tượng trái tim.';
 
   @override
   String get statsAiOpen => 'Xem trước báo cáo';

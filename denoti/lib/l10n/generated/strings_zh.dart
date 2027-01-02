@@ -2301,6 +2301,22 @@ class StringsZh extends Strings {
   String get statsShortMeetings => '会议';
 
   @override
+  String get statsAiIntro => '选择时段、领域和指标。预览报告后，将报告连同提示词一起复制，粘贴到你与 AI 的对话中。';
+
+  @override
+  String get statsAiPrompt =>
+      '这份报告来自我的 Denoti 日记。请用中文回答，只依据报告中的数据进行分析。如果我附了问题，请先回答。请指出数据中的规律，尽可能比较不同时段，并给出两条切实可行的后续建议。请说明哪些数据缺失，不要把缺失值当成零。';
+
+  @override
+  String get statsAiNoteCount => '随记数量';
+
+  @override
+  String get statsAiDaysWithData => '仅限有数据的日期';
+
+  @override
+  String get statsAiWeeklyGoals => '每周目标';
+
+  @override
   String get statsAiSummary => '汇总';
 
   @override
@@ -2328,7 +2344,8 @@ class StringsZh extends Strings {
   String get statsAiExcluded => '报告不包含';
 
   @override
-  String get statsAiPrivate => '日记正文、附件、任务名称、自定义领域名称、私密跟踪记录、健康数据、屏幕使用时间和日历日程。';
+  String get statsAiPrivate =>
+      '日记和随记正文、附件、任务名称、自定义领域名称、私密跟踪记录、Apple 健康数据、屏幕使用时间和日历日程。“人际关系”仅包含爱心评分。';
 
   @override
   String get statsAiOpen => '预览报告';

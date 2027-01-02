@@ -2448,6 +2448,23 @@ class StringsDe extends Strings {
   String get statsShortMeetings => 'Besprechungen';
 
   @override
+  String get statsAiIntro =>
+      'Wähle Zeitraum, Bereiche und Kennzahlen. Prüfe die Vorschau, kopiere den Bericht samt Prompt und füge ihn in deinen KI-Chat ein.';
+
+  @override
+  String get statsAiPrompt =>
+      'Das ist ein Bericht aus meinem Denoti-Tagebuch. Antworte auf Deutsch und nutze nur die angegebenen Daten. Falls ich eine Frage gestellt habe, beantworte sie zuerst. Zeige Muster auf, vergleiche nach Möglichkeit die Zeiträume und schlage zwei konkrete nächste Schritte vor. Weise auf Lücken hin und werte fehlende Angaben nicht als null.';
+
+  @override
+  String get statsAiNoteCount => 'Anzahl der Notizen';
+
+  @override
+  String get statsAiDaysWithData => 'Nur Tage mit Daten';
+
+  @override
+  String get statsAiWeeklyGoals => 'Wochenziele';
+
+  @override
   String get statsAiSummary => 'Übersicht';
 
   @override
@@ -2476,7 +2493,7 @@ class StringsDe extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Tagebuchtexte, Anhänge, Namen von Aufgaben und eigenen Bereichen, private Tracker, Gesundheitsdaten, Bildschirmzeit und Kalendertermine.';
+      'Texte von Einträgen und Notizen, Anhänge, Namen von Aufgaben und eigenen Bereichen, private Tracker, Daten aus Apple Health, Bildschirmzeit und Kalendertermine. Aus „Beziehungen“ werden nur Bewertungen mit Herzen übernommen.';
 
   @override
   String get statsAiOpen => 'Bericht ansehen';

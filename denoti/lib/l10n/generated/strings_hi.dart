@@ -2368,6 +2368,18 @@ class StringsHi extends Strings {
   String get holidayFathersDay => 'पितृ दिवस';
 
   @override
+  String get holidayInternationalYogaDay => 'अंतरराष्ट्रीय योग दिवस';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'अंतरराष्ट्रीय मित्रता दिवस';
+
+  @override
+  String get holidayInternationalPeaceDay => 'अंतरराष्ट्रीय शांति दिवस';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'विश्व मानसिक स्वास्थ्य दिवस';
+
+  @override
   String get holidayBirthday => 'जन्मदिन';
 
   @override

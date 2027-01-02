@@ -2247,6 +2247,18 @@ class StringsZh extends Strings {
   String get holidayFathersDay => '父亲节';
 
   @override
+  String get holidayInternationalYogaDay => '国际瑜伽日';
+
+  @override
+  String get holidayInternationalFriendshipDay => '国际友谊日';
+
+  @override
+  String get holidayInternationalPeaceDay => '国际和平日';
+
+  @override
+  String get holidayWorldMentalHealthDay => '世界精神卫生日';
+
+  @override
   String get holidayBirthday => '生日';
 
   @override

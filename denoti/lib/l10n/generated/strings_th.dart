@@ -2349,6 +2349,18 @@ class StringsTh extends Strings {
   String get holidayFathersDay => 'วันพ่อ';
 
   @override
+  String get holidayInternationalYogaDay => 'วันโยคะสากล';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'วันมิตรภาพสากล';
+
+  @override
+  String get holidayInternationalPeaceDay => 'วันสันติภาพสากล';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'วันสุขภาพจิตโลก';
+
+  @override
   String get holidayBirthday => 'วันเกิด';
 
   @override

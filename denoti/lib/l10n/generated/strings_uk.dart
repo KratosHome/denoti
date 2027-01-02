@@ -2362,6 +2362,19 @@ class StringsUk extends Strings {
   String get holidayFathersDay => 'День батька';
 
   @override
+  String get holidayInternationalYogaDay => 'Міжнародний день йоги';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Міжнародний день дружби';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Міжнародний день миру';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Всесвітній день психічного здоров’я';
+
+  @override
   String get holidayBirthday => 'День народження';
 
   @override

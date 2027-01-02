@@ -2370,6 +2370,19 @@ class StringsRu extends Strings {
   String get holidayFathersDay => 'День отца';
 
   @override
+  String get holidayInternationalYogaDay => 'Международный день йоги';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Международный день дружбы';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Международный день мира';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Всемирный день психического здоровья';
+
+  @override
   String get holidayBirthday => 'День рождения';
 
   @override

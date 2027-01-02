@@ -2369,6 +2369,18 @@ class StringsVi extends Strings {
   String get holidayFathersDay => 'Ngày của Cha';
 
   @override
+  String get holidayInternationalYogaDay => 'Ngày Quốc tế Yoga';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'Ngày Quốc tế Hữu nghị';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Ngày Quốc tế Hòa bình';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'Ngày Sức khỏe Tâm thần Thế giới';
+
+  @override
   String get holidayBirthday => 'Sinh nhật';
 
   @override

@@ -2380,6 +2380,19 @@ class StringsPt extends Strings {
   String get holidayFathersDay => 'Dia dos Pais';
 
   @override
+  String get holidayInternationalYogaDay => 'Dia Internacional do Yoga';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Dia Internacional da Amizade';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Dia Internacional da Paz';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'Dia Mundial da Saúde Mental';
+
+  @override
   String get holidayBirthday => 'Aniversário';
 
   @override

@@ -344,6 +344,10 @@ void main() {
     Holiday.internationalFamilyDay,
     Holiday.worldOceansDay,
     Holiday.fathersDay,
+    Holiday.internationalYogaDay,
+    Holiday.internationalFriendshipDay,
+    Holiday.internationalPeaceDay,
+    Holiday.worldMentalHealthDay,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -363,6 +367,10 @@ void main() {
         const family = Holiday.internationalFamilyDay;
         const oceans = Holiday.worldOceansDay;
         const fathers = Holiday.fathersDay;
+        const yoga = Holiday.internationalYogaDay;
+        const friendship = Holiday.internationalFriendshipDay;
+        const peace = Holiday.internationalPeaceDay;
+        const mentalHealth = Holiday.worldMentalHealthDay;
         const tourism = Holiday.worldTourismDay;
         const coffee = Holiday.internationalCoffeeDay;
         const smile = Holiday.worldSmileDay;
@@ -383,12 +391,17 @@ void main() {
           Holiday.vyshyvanka || Holiday.waisak => (family, 18, day + 7, null),
           Holiday.eidAlAdha => (family, 21, day + 5, oceans),
           oceans => (null, 1, 13, fathers),
-          fathers => (oceans, 14, 23, Holiday.ukraineConstitution),
-          Holiday.ukraineConstitution => (fathers, 24, day + 7, null),
+          fathers => (oceans, 14, 20, yoga),
+          yoga => (fathers, 21, 24, Holiday.ukraineConstitution),
+          Holiday.ukraineConstitution => (yoga, 25, day + 7, null),
           Holiday.italyRepublic => (null, day - 7, 4, oceans),
           Holiday.portugalDay || Holiday.dragonBoat => (oceans, 9, 14, fathers),
-          Holiday.canadaDay => (fathers, day - 5, day + 7, null),
-          Holiday.usIndependence => (fathers, day - 7, day + 7, null),
+          Holiday.canadaDay => (yoga, day - 5, day + 7, null),
+          Holiday.usIndependence => (yoga, day - 6, day + 7, null),
+          Holiday.belgiumNationalDay => (null, day - 7, 25, friendship),
+          Holiday.marineDay => (null, day - 7, 24, friendship),
+          friendship => (null, 23, day + 4, cats),
+          cats => (friendship, 4, day + 7, null),
           Holiday.songkran => (health, 10, 18, earth),
           Holiday.bengaliNewYear => (health, 11, 17, earth),
           Holiday.mountainDay => (cats, 10, 18, dogs),
@@ -397,18 +410,20 @@ void main() {
           Holiday.indonesiaIndependence => (cats, 13, 21, dogs),
           Holiday.ukraineIndependence => (null, 17, 24, dogs),
           dogs => (Holiday.ukraineIndependence, 25, day + 7, null),
-          Holiday.brazilIndependence => (dogs, 1, 14, null),
-          Holiday.midAutumn || Holiday.chuseok => (null, 8, 20, tourism),
-          Holiday.mexicoIndependence => (null, 9, 21, tourism),
-          tourism => (null, 20, 28, coffee),
+          Holiday.brazilIndependence => (dogs, 1, 13, peace),
+          Holiday.midAutumn || Holiday.chuseok => (null, 8, 17, peace),
+          Holiday.mexicoIndependence => (null, 9, 18, peace),
+          peace => (null, 14, 23, tourism),
+          tourism => (peace, 24, 28, coffee),
           coffee => (tourism, 29, 30, smile),
           smile => (coffee, 1, 1, music),
           music => (smile, 2, 2, animals),
-          animals => (music, 3, 11, null),
+          animals => (music, 3, 6, mentalHealth),
+          mentalHealth => (animals, 7, 17, null),
           Holiday.germanUnity => (smile, 2, 3, animals),
-          Holiday.durgaPuja => (animals, 6, 14, null),
-          Holiday.hangulDay => (animals, 7, 16, null),
-          Holiday.spainNationalDay => (animals, 8, 19, null),
+          Holiday.durgaPuja => (animals, 6, 8, mentalHealth),
+          Holiday.hangulDay => (animals, 7, 9, mentalHealth),
+          Holiday.spainNationalDay => (mentalHealth, 11, 19, null),
           Holiday.halloween => (null, 24, day + 6, kindness),
           kindness => (Holiday.halloween, 7, 15, men),
           men => (kindness, 16, 26, null),
@@ -640,35 +655,42 @@ void main() {
       Holiday.vietnamIndependence,
       Holiday.tetTrungThu,
       DateTime(2027, 9, 9),
-      DateTime(2027, 10, 12),
+      DateTime(2027, 10, 18),
     ),
     (
       'VN',
       Holiday.tetTrungThu,
+      Holiday.internationalPeaceDay,
+      DateTime(2027, 9, 18),
+      DateTime(2027, 10, 18),
+    ),
+    (
+      'VN',
+      Holiday.internationalPeaceDay,
       Holiday.worldTourismDay,
-      DateTime(2027, 9, 21),
-      DateTime(2027, 10, 12),
+      DateTime(2027, 9, 24),
+      DateTime(2027, 10, 18),
     ),
     (
       'UA',
       Holiday.internationalCoffeeDay,
       Holiday.internationalMusicDay,
       DateTime(2026, 10, 1),
-      DateTime(2026, 10, 12),
+      DateTime(2026, 10, 18),
     ),
     (
       'UA',
       Holiday.internationalMusicDay,
       Holiday.worldSmileDay,
       DateTime(2026, 10, 2),
-      DateTime(2026, 10, 12),
+      DateTime(2026, 10, 18),
     ),
     (
       'DE',
       Holiday.internationalMusicDay,
       Holiday.germanUnity,
       DateTime(2025, 10, 2),
-      DateTime(2025, 10, 12),
+      DateTime(2025, 10, 18),
     ),
     (
       'TH',
@@ -832,7 +854,15 @@ void main() {
         (5, 23, null),
         (6, 1, Holiday.worldOceansDay),
         (6, 14, Holiday.fathersDay),
-        (6, 28, null),
+        (6, 21, Holiday.internationalYogaDay),
+        (6, 29, null),
+        (7, 23, Holiday.internationalFriendshipDay),
+        (8, 4, Holiday.internationalCatDay),
+        (9, 14, Holiday.internationalPeaceDay),
+        (9, 24, Holiday.worldTourismDay),
+        (10, 6, Holiday.durgaPuja),
+        (10, 9, Holiday.worldMentalHealthDay),
+        (10, 18, null),
         (10, 29, Holiday.diwali),
         (10, 30, Holiday.halloween),
         (11, 7, Holiday.worldKindnessDay),
@@ -873,10 +903,10 @@ void main() {
         await mac.send(phone);
         await t.pumpAndSettle();
         expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
-        expect(_scope(t).holidaySchedule?.next, Holiday.worldTourismDay);
+        expect(_scope(t).holidaySchedule?.next, Holiday.internationalPeaceDay);
         expect(
           _scope(t).holidaySchedule?.nextChange,
-          DateTime.utc(2027, 9, 21),
+          DateTime.utc(2027, 9, 18),
         );
       }
       expect(phone.store.themeKey, 'matcha');

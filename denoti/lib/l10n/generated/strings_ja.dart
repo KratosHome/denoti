@@ -2278,6 +2278,18 @@ class StringsJa extends Strings {
   String get holidayFathersDay => '父の日';
 
   @override
+  String get holidayInternationalYogaDay => '国際ヨガの日';
+
+  @override
+  String get holidayInternationalFriendshipDay => '国際フレンドシップ・デー';
+
+  @override
+  String get holidayInternationalPeaceDay => '国際平和デー';
+
+  @override
+  String get holidayWorldMentalHealthDay => '世界メンタルヘルスデー';
+
+  @override
   String get holidayBirthday => '誕生日';
 
   @override

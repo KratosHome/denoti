@@ -124,10 +124,17 @@ void main() {
       ),
       (
         'UA',
+        DateTime.utc(2026, 6, 21),
+        Holiday.fathersDay,
+        Holiday.fathersDay,
+        DateTime.utc(2026, 7, 6),
+      ),
+      (
+        'UA',
         DateTime.utc(2027, 10, 1),
         Holiday.internationalCoffeeDay,
         Holiday.internationalMusicDay,
-        DateTime.utc(2027, 10, 12),
+        DateTime.utc(2027, 10, 18),
       ),
       (
         'UA',
@@ -273,18 +280,24 @@ void main() {
     },
   );
 
-  test('Five autumn palettes take consecutive turns in Ukraine in 2027', () {
+  test('Seven autumn palettes take consecutive turns in Ukraine in 2027', () {
     final ua = calendar('UA');
-    final back = DateTime.utc(2027, 10, 12);
-    expect(ua.resolve(DateTime(2027, 9, 19, 23, 59)), (
+    final back = DateTime.utc(2027, 10, 18);
+    expect(ua.resolve(DateTime(2027, 9, 13, 23, 59)), (
       active: null,
-      next: Holiday.worldTourismDay,
-      nextChange: DateTime.utc(2027, 9, 20),
+      next: Holiday.internationalPeaceDay,
+      nextChange: DateTime.utc(2027, 9, 14),
     ));
     for (final (holiday, start, next, change) in [
       (
+        Holiday.internationalPeaceDay,
+        DateTime(2027, 9, 14),
         Holiday.worldTourismDay,
-        DateTime(2027, 9, 20),
+        DateTime.utc(2027, 9, 24),
+      ),
+      (
+        Holiday.worldTourismDay,
+        DateTime(2027, 9, 24),
         Holiday.internationalCoffeeDay,
         DateTime.utc(2027, 9, 29),
       ),
@@ -306,7 +319,13 @@ void main() {
         Holiday.worldAnimalDay,
         DateTime.utc(2027, 10, 3),
       ),
-      (Holiday.worldAnimalDay, DateTime(2027, 10, 3), null, back),
+      (
+        Holiday.worldAnimalDay,
+        DateTime(2027, 10, 3),
+        Holiday.worldMentalHealthDay,
+        DateTime.utc(2027, 10, 7),
+      ),
+      (Holiday.worldMentalHealthDay, DateTime(2027, 10, 7), null, back),
     ]) {
       for (final moment in [
         start,
@@ -383,22 +402,28 @@ void main() {
     expect(calendar('DE').resolve(friday).active, Holiday.germanUnity);
     for (final (region, previous, next, change) in [
       (
+        'BR',
+        Holiday.brazilIndependence,
+        Holiday.internationalPeaceDay,
+        DateTime.utc(2027, 9, 14),
+      ),
+      (
         'MX',
         Holiday.mexicoIndependence,
-        Holiday.worldTourismDay,
-        DateTime.utc(2027, 9, 22),
+        Holiday.internationalPeaceDay,
+        DateTime.utc(2027, 9, 19),
       ),
       (
         'CN',
         Holiday.midAutumn,
-        Holiday.worldTourismDay,
-        DateTime.utc(2027, 9, 21),
+        Holiday.internationalPeaceDay,
+        DateTime.utc(2027, 9, 18),
       ),
       (
         'KR',
         Holiday.chuseok,
-        Holiday.worldTourismDay,
-        DateTime.utc(2027, 9, 21),
+        Holiday.internationalPeaceDay,
+        DateTime.utc(2027, 9, 18),
       ),
       (
         'DE',
@@ -419,10 +444,16 @@ void main() {
         DateTime.utc(2027, 10, 7),
       ),
       (
+        'KR',
+        Holiday.hangulDay,
+        Holiday.worldMentalHealthDay,
+        DateTime.utc(2027, 10, 10),
+      ),
+      (
         'ES',
-        Holiday.worldAnimalDay,
+        Holiday.worldMentalHealthDay,
         Holiday.spainNationalDay,
-        DateTime.utc(2027, 10, 8),
+        DateTime.utc(2027, 10, 11),
       ),
     ]) {
       final local = calendar(region);
@@ -445,8 +476,12 @@ void main() {
       (Holiday.worldBookDay, 4, 23),
       (Holiday.internationalFamilyDay, 5, 15),
       (Holiday.worldOceansDay, 6, 8),
+      (Holiday.internationalYogaDay, 6, 21),
+      (Holiday.internationalFriendshipDay, 7, 30),
       (Holiday.internationalCatDay, 8, 8),
       (Holiday.internationalDogDay, 8, 26),
+      (Holiday.internationalPeaceDay, 9, 21),
+      (Holiday.worldMentalHealthDay, 10, 10),
     ]) {
       final date = DateTime.utc(2027, month, day);
       for (final region in [null, 'UA', 'PL', 'CA-QC']) {
@@ -493,6 +528,87 @@ void main() {
           expect(local.resolve(date).active, holiday);
         }
       }
+    }
+  });
+
+  test('Father’s Day wins its 2026 tie with Yoga Day in either rule order', () {
+    final date = DateTime.utc(2026, 6, 21);
+    for (final rules in [holidayCatalog, holidayCatalog.reversed]) {
+      final ua = HolidayCalendar(
+        available: Holiday.values.toSet(),
+        region: 'UA',
+        catalog: rules,
+      );
+      expect(ua.celebration(Holiday.fathersDay, date), date);
+      expect(ua.celebration(Holiday.internationalYogaDay, date), date);
+      expect(ua.resolve(date), (
+        active: Holiday.fathersDay,
+        next: Holiday.ukraineConstitution,
+        nextChange: DateTime.utc(2026, 6, 25),
+      ));
+    }
+    final yoga = calendar('UA', {Holiday.internationalYogaDay});
+    expect(yoga.resolve(date).active, Holiday.internationalYogaDay);
+  });
+
+  test('In Ukraine Yoga Day follows Father’s Day before Constitution Day', () {
+    final ua = calendar('UA');
+    final back = DateTime.utc(2027, 7, 6);
+    for (final (first, active, next, change) in const [
+      (14, Holiday.fathersDay, Holiday.internationalYogaDay, 21),
+      (21, Holiday.internationalYogaDay, Holiday.ukraineConstitution, 25),
+    ]) {
+      for (final moment in [
+        DateTime(2027, 6, first),
+        DateTime(2027, 6, change - 1, 23, 59),
+      ]) {
+        final schedule = ua.resolve(moment);
+        expect(schedule, (
+          active: active,
+          next: next,
+          nextChange: DateTime.utc(2027, 6, change),
+        ));
+        expect(ua.baseReturnDate(schedule), back);
+      }
+    }
+    expect(ua.resolve(DateTime(2027, 6, 25)), (
+      active: Holiday.ukraineConstitution,
+      next: null,
+      nextChange: back,
+    ));
+    expect(ua.resolve(back).active, isNull);
+  });
+
+  test('Friendship Day bridges regional July themes and Cat Day', () {
+    final august = DateTime.utc(2027, 8, 16);
+    for (final (region, previous, first, back) in [
+      ('UA', null, 23, august),
+      // In Japan Mountain Day bridges Cat Day and Dog Day.
+      ('JP', Holiday.marineDay, 25, DateTime.utc(2027, 9, 3)),
+      ('BE', Holiday.belgiumNationalDay, 26, august),
+    ]) {
+      final local = calendar(region);
+      expect(local.resolve(DateTime(2027, 7, first - 1, 23, 59)), (
+        active: previous,
+        next: Holiday.internationalFriendshipDay,
+        nextChange: DateTime.utc(2027, 7, first),
+      ));
+      for (final moment in [
+        DateTime(2027, 7, first),
+        DateTime(2027, 8, 3, 23, 59),
+      ]) {
+        final schedule = local.resolve(moment);
+        expect(schedule, (
+          active: Holiday.internationalFriendshipDay,
+          next: Holiday.internationalCatDay,
+          nextChange: DateTime.utc(2027, 8, 4),
+        ));
+        expect(local.baseReturnDate(schedule), back);
+      }
+      expect(
+        local.resolve(DateTime(2027, 8, 4)).active,
+        Holiday.internationalCatDay,
+      );
     }
   });
 
@@ -880,13 +996,13 @@ void main() {
   });
 
   test(
-    'Durga Puja ends a week after the last local celebration day in 2027',
+    'Durga Puja yields to Mental Health Day in India but wins in Bangladesh',
     () {
       final installed = holidayExamples.keys.toSet();
-      for (final (region, day2026, day2027, first, last) in const [
-        ('IN', 19, 7, 6, 7),
-        ('IN-WB', 19, 7, 6, 7),
-        ('BD', 20, 9, 7, 10),
+      for (final (region, day2026, day2027, first, change, next) in const [
+        ('IN', 19, 7, 6, 9, Holiday.worldMentalHealthDay),
+        ('IN-WB', 19, 7, 6, 9, Holiday.worldMentalHealthDay),
+        ('BD', 20, 9, 7, 18, null),
       ]) {
         final local = calendar(region, installed);
         const holiday = Holiday.durgaPuja;
@@ -904,13 +1020,24 @@ void main() {
           next: holiday,
           nextChange: DateTime.utc(2027, 10, first),
         ));
-        expect(local.resolve(DateTime(2027, 10, first)).active, holiday);
-        expect(local.resolve(DateTime(2027, 10, last + 7, 23, 59)), (
-          active: holiday,
-          next: null,
-          nextChange: DateTime.utc(2027, 10, last + 8),
-        ));
-        expect(local.resolve(DateTime(2027, 10, last + 8)).active, isNull);
+        for (final moment in [
+          DateTime(2027, 10, first),
+          DateTime(2027, 10, change - 1, 23, 59),
+        ]) {
+          expect(local.resolve(moment), (
+            active: holiday,
+            next: next,
+            nextChange: DateTime.utc(2027, 10, change),
+          ));
+        }
+        final mentalHealthDay = DateTime.utc(2027, 10, 10);
+        expect(
+          local.celebration(Holiday.worldMentalHealthDay, mentalHealthDay),
+          mentalHealthDay,
+        );
+        expect(local.resolve(mentalHealthDay).active, next ?? holiday);
+        expect(local.resolve(DateTime(2027, 10, change)).active, next);
+        expect(local.resolve(DateTime(2027, 10, 18)).active, isNull);
       }
     },
   );
@@ -920,7 +1047,12 @@ void main() {
     () {
       final vn = calendar('VN', holidayExamples.keys.toSet());
       expect(vn.resolve(DateTime(2026, 9, 10)).active, isNull);
-      expect(vn.resolve(DateTime(2026, 9, 18)).active, Holiday.tetTrungThu);
+      expect(vn.resolve(DateTime(2026, 9, 18)), (
+        active: Holiday.internationalPeaceDay,
+        next: Holiday.tetTrungThu,
+        nextChange: DateTime.utc(2026, 9, 23),
+      ));
+      expect(vn.resolve(DateTime(2026, 9, 23)).active, Holiday.tetTrungThu);
       for (final date in [
         DateTime(2027, 8, 25),
         DateTime(2027, 8, 29, 23, 59),
@@ -943,10 +1075,15 @@ void main() {
       }
       expect(vn.resolve(DateTime(2027, 9, 9)), (
         active: Holiday.tetTrungThu,
-        next: Holiday.worldTourismDay,
-        nextChange: DateTime.utc(2027, 9, 21),
+        next: Holiday.internationalPeaceDay,
+        nextChange: DateTime.utc(2027, 9, 18),
       ));
-      expect(vn.resolve(DateTime(2027, 9, 21)).active, Holiday.worldTourismDay);
+      expect(vn.resolve(DateTime(2027, 9, 18)), (
+        active: Holiday.internationalPeaceDay,
+        next: Holiday.worldTourismDay,
+        nextChange: DateTime.utc(2027, 9, 24),
+      ));
+      expect(vn.resolve(DateTime(2027, 9, 24)).active, Holiday.worldTourismDay);
       expect(vn.celebration(Holiday.tetTrungThu, DateTime(2028)), isNull);
     },
   );
@@ -1259,9 +1396,13 @@ void main() {
       final date = us ? DateTime.utc(2027, 11, 25) : DateTime.utc(2027, 10, 11);
       final other = us ? DateTime(2027, 10, 11) : DateTime(2027, 11, 25);
       expect(local.celebration(Holiday.thanksgiving, DateTime(2027)), date);
-      final first = us ? DateTime.utc(2027, 11, 22) : DateTime.utc(2027, 10, 8);
-      expect(local.resolve(date.subtract(const Duration(days: 7))), (
-        active: us ? Holiday.internationalMensDay : Holiday.worldAnimalDay,
+      final first = us
+          ? DateTime.utc(2027, 11, 22)
+          : DateTime.utc(2027, 10, 11);
+      expect(local.resolve(first.subtract(const Duration(minutes: 1))), (
+        active: us
+            ? Holiday.internationalMensDay
+            : Holiday.worldMentalHealthDay,
         next: Holiday.thanksgiving,
         nextChange: first,
       ));
@@ -1272,7 +1413,7 @@ void main() {
       ));
       expect(
         local.resolve(other).active,
-        us ? Holiday.worldAnimalDay : Holiday.internationalMensDay,
+        us ? Holiday.worldMentalHealthDay : Holiday.internationalMensDay,
       );
     }
   });
@@ -1284,16 +1425,21 @@ void main() {
     final us = calendar('US', installed);
     expect(quebec.resolve(DateTime(2027, 6, 17)), (
       active: Holiday.fathersDay,
-      next: Holiday.quebecNationalDay,
-      nextChange: DateTime.utc(2027, 6, 22),
+      next: Holiday.internationalYogaDay,
+      nextChange: DateTime.utc(2027, 6, 21),
     ));
-    expect(quebec.resolve(DateTime(2027, 6, 22)), (
+    expect(quebec.resolve(DateTime(2027, 6, 21)), (
+      active: Holiday.internationalYogaDay,
+      next: Holiday.quebecNationalDay,
+      nextChange: DateTime.utc(2027, 6, 23),
+    ));
+    expect(quebec.resolve(DateTime(2027, 6, 23)), (
       active: Holiday.quebecNationalDay,
       next: Holiday.canadaDay,
       nextChange: DateTime.utc(2027, 6, 28),
     ));
     expect(canada.resolve(DateTime(2027, 6, 24)), (
-      active: Holiday.fathersDay,
+      active: Holiday.internationalYogaDay,
       next: Holiday.canadaDay,
       nextChange: DateTime.utc(2027, 6, 26),
     ));
@@ -1419,6 +1565,7 @@ void main() {
           Holiday.ukraineIndependence => Holiday.internationalDogDay,
           Holiday.ukraineConstitution when region == 'US' =>
             Holiday.usIndependence,
+          Holiday.ukraineConstitution => Holiday.internationalYogaDay,
           _ => null,
         };
         final other = calendar(region, installed);
@@ -1468,8 +1615,8 @@ void main() {
     );
   });
 
-  test('All 85 IDs have rules, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 85);
+  test('All 89 IDs have rules, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 89);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -1685,7 +1832,7 @@ void main() {
     expect(calendar('TR').resolve(april).active, Holiday.turkeyChildren);
     final june = DateTime(2027, 6, 24);
     expect(calendar('CA-QC').resolve(june).active, Holiday.quebecNationalDay);
-    expect(calendar('CA').resolve(june).active, Holiday.fathersDay);
+    expect(calendar('CA').resolve(june).active, Holiday.internationalYogaDay);
     expect(
       calendar('CA-QC').resolve(DateTime(2027, 7, 1)).active,
       Holiday.canadaDay,

@@ -2390,6 +2390,20 @@ class StringsNl extends Strings {
   String get holidayFathersDay => 'Vaderdag';
 
   @override
+  String get holidayInternationalYogaDay => 'Internationale Yogadag';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Internationale Dag van de Vriendschap';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Internationale Dag van de Vrede';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Werelddag van de Geestelijke Gezondheid';
+
+  @override
   String get holidayBirthday => 'Verjaardag';
 
   @override

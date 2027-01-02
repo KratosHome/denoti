@@ -4480,6 +4480,30 @@ abstract class Strings {
   /// **'Father’s Day'**
   String get holidayFathersDay;
 
+  /// No description provided for @holidayInternationalYogaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Yoga'**
+  String get holidayInternationalYogaDay;
+
+  /// No description provided for @holidayInternationalFriendshipDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Friendship'**
+  String get holidayInternationalFriendshipDay;
+
+  /// No description provided for @holidayInternationalPeaceDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Day of Peace'**
+  String get holidayInternationalPeaceDay;
+
+  /// No description provided for @holidayWorldMentalHealthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Mental Health Day'**
+  String get holidayWorldMentalHealthDay;
+
   /// No description provided for @holidayBirthday.
   ///
   /// In en, this message translates to:

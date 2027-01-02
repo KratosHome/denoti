@@ -2347,6 +2347,18 @@ class StringsAr extends Strings {
   String get holidayFathersDay => 'عيد الأب';
 
   @override
+  String get holidayInternationalYogaDay => 'اليوم الدولي لليوغا';
+
+  @override
+  String get holidayInternationalFriendshipDay => 'اليوم الدولي للصداقة';
+
+  @override
+  String get holidayInternationalPeaceDay => 'اليوم الدولي للسلام';
+
+  @override
+  String get holidayWorldMentalHealthDay => 'اليوم العالمي للصحة النفسية';
+
+  @override
   String get holidayBirthday => 'عيد ميلادك';
 
   @override

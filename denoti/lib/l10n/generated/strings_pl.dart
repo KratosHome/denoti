@@ -2377,6 +2377,20 @@ class StringsPl extends Strings {
   String get holidayFathersDay => 'Dzień Ojca';
 
   @override
+  String get holidayInternationalYogaDay => 'Międzynarodowy Dzień Jogi';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Międzynarodowy Dzień Przyjaźni';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Międzynarodowy Dzień Pokoju';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Światowy Dzień Zdrowia Psychicznego';
+
+  @override
   String get holidayBirthday => 'Urodziny';
 
   @override

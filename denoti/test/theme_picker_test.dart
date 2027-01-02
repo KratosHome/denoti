@@ -204,6 +204,10 @@ void main() {
         (Holiday.internationalFamilyDay, 'Міжнародний день сім’ї'),
         (Holiday.worldOceansDay, 'Всесвітній день океанів'),
         (Holiday.fathersDay, 'День батька'),
+        (Holiday.internationalYogaDay, 'Міжнародний день йоги'),
+        (Holiday.internationalFriendshipDay, 'Міжнародний день дружби'),
+        (Holiday.internationalPeaceDay, 'Міжнародний день миру'),
+        (Holiday.worldMentalHealthDay, 'Всесвітній день психічного здоров’я'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -347,6 +351,14 @@ void main() {
     (Holiday.worldOceansDay, 'uk', 'Всесвітній'),
     (Holiday.fathersDay, 'en', 'Father’s'),
     (Holiday.fathersDay, 'uk', 'батька'),
+    (Holiday.internationalYogaDay, 'en', 'Yoga'),
+    (Holiday.internationalYogaDay, 'uk', 'йоги'),
+    (Holiday.internationalFriendshipDay, 'en', 'Friendship'),
+    (Holiday.internationalFriendshipDay, 'uk', 'Міжнародний'),
+    (Holiday.internationalPeaceDay, 'en', 'Peace'),
+    (Holiday.internationalPeaceDay, 'uk', 'миру'),
+    (Holiday.worldMentalHealthDay, 'en', 'Mental'),
+    (Holiday.worldMentalHealthDay, 'uk', 'психічного'),
   ]) {
     testWidgets(
       '${holiday.name} wraps between words on small phones in $lang',

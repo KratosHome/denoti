@@ -2391,6 +2391,20 @@ class StringsDe extends Strings {
   String get holidayFathersDay => 'Vatertag';
 
   @override
+  String get holidayInternationalYogaDay => 'Internationaler Tag des Yoga';
+
+  @override
+  String get holidayInternationalFriendshipDay =>
+      'Internationaler Tag der Freundschaft';
+
+  @override
+  String get holidayInternationalPeaceDay => 'Internationaler Tag des Friedens';
+
+  @override
+  String get holidayWorldMentalHealthDay =>
+      'Welttag der psychischen Gesundheit';
+
+  @override
   String get holidayBirthday => 'Geburtstag';
 
   @override

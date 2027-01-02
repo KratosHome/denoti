@@ -4140,9 +4140,6 @@ class StringsId extends Strings {
       'Catatan disimpan di perangkat ini. Dengan izinmu, Denoti menyinkronkan perubahan antarperangkat terverifikasi dengan enkripsi ujung ke ujung. Server menghapus perubahan setelah penyimpanan dikonfirmasi atau paling lambat setelah 30 hari.';
 
   @override
-  String get sourceCode => 'Kode sumber di GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Tugas sekali saja dan tugas berulang.';
 
   @override

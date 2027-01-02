@@ -4109,9 +4109,6 @@ class StringsTr extends Strings {
       'Kayıtların bu cihazda saklanır. Denoti, izninle değişiklikleri doğrulanmış cihazlar arasında uçtan uca şifrelemeyle eşitler. Sunucu, kayıt onaylandığında veya en geç 30 gün sonra değişiklikleri siler.';
 
   @override
-  String get sourceCode => 'GitHub’daki kaynak kodu';
-
-  @override
   String get welcomeTasksDetail => 'Tek seferlik ve tekrarlanan görevler.';
 
   @override

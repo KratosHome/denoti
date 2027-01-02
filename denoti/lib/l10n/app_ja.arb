@@ -1272,7 +1272,6 @@
   "localDevice": "日記はこのデバイスにのみ保存",
   "settingsDevice": "このデバイスに保存",
   "storagePrivacy": "日記はこのデバイスに保存されます。同意すると、Denotiはエンドツーエンド暗号化を使って確認済みのデバイス間で変更を同期します。サーバーは保存が確認された時点、または30日後のいずれか早い方で変更を削除します。",
-  "sourceCode": "GitHub でソースコードを見る",
   "welcomeTasksDetail": "1回限りのタスクと繰り返しタスク。",
   "subtaskList": "サブタスク",
   "subtaskAdd": "サブタスクを追加",

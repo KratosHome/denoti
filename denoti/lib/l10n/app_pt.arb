@@ -1272,7 +1272,6 @@
   "localDevice": "Registros só neste dispositivo",
   "settingsDevice": "Neste dispositivo",
   "storagePrivacy": "As entradas ficam salvas neste dispositivo. Com sua permissão, o Denoti sincroniza alterações entre dispositivos verificados com criptografia de ponta a ponta. O servidor exclui as alterações após a confirmação de que foram salvas ou, no máximo, após 30 dias.",
-  "sourceCode": "Código-fonte no GitHub",
   "welcomeTasksDetail": "Tarefas únicas e recorrentes.",
   "subtaskList": "Subtarefas",
   "subtaskAdd": "Adicionar subtarefa",

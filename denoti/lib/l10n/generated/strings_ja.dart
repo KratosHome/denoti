@@ -3956,9 +3956,6 @@ class StringsJa extends Strings {
       '日記はこのデバイスに保存されます。同意すると、Denotiはエンドツーエンド暗号化を使って確認済みのデバイス間で変更を同期します。サーバーは保存が確認された時点、または30日後のいずれか早い方で変更を削除します。';
 
   @override
-  String get sourceCode => 'GitHub でソースコードを見る';
-
-  @override
   String get welcomeTasksDetail => '1回限りのタスクと繰り返しタスク。';
 
   @override

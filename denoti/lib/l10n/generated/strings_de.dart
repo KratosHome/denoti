@@ -4168,9 +4168,6 @@ class StringsDe extends Strings {
       'Deine Einträge werden auf diesem Gerät gespeichert. Mit deiner Zustimmung synchronisiert Denoti Änderungen zwischen verifizierten Geräten mit Ende-zu-Ende-Verschlüsselung. Der Server löscht die Änderungen nach Bestätigung der Speicherung, spätestens nach 30 Tagen.';
 
   @override
-  String get sourceCode => 'Quellcode auf GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Einmalige und wiederkehrende Aufgaben.';
 
   @override

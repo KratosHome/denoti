@@ -4137,9 +4137,6 @@ class StringsPl extends Strings {
       'Wpisy są przechowywane na tym urządzeniu. Za Twoją zgodą Denoti synchronizuje zmiany między zweryfikowanymi urządzeniami z szyfrowaniem end-to-end. Serwer usuwa zmiany po potwierdzeniu ich zapisania lub najpóźniej po 30 dniach.';
 
   @override
-  String get sourceCode => 'Kod źródłowy na GitHubie';
-
-  @override
   String get welcomeTasksDetail => 'Zadania jednorazowe i cykliczne.';
 
   @override

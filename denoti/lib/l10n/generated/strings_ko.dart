@@ -3965,9 +3965,6 @@ class StringsKo extends Strings {
       '기록은 이 기기에 저장됩니다. 동의하면 Denoti가 종단 간 암호화를 사용하여 인증된 기기 간에 변경 사항을 동기화합니다. 서버는 저장이 확인되는 즉시 또는 늦어도 30일 후에 변경 사항을 삭제합니다.';
 
   @override
-  String get sourceCode => 'GitHub에서 소스 코드 보기';
-
-  @override
   String get welcomeTasksDetail => '한 번만 할 일과 반복할 일을 설정하세요.';
 
   @override

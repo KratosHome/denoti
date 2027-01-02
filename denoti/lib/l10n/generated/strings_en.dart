@@ -4111,9 +4111,6 @@ class StringsEn extends Strings {
       'Entries are stored on this device. With your permission, Denoti syncs changes between verified devices using end-to-end encryption. The server deletes changes once the receiving device confirms it saved them or after 30 days, whichever comes first.';
 
   @override
-  String get sourceCode => 'Source code on GitHub';
-
-  @override
   String get welcomeTasksDetail => 'One-time and recurring tasks.';
 
   @override

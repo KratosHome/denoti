@@ -4159,9 +4159,6 @@ class StringsIt extends Strings {
       'Le voci sono salvate su questo dispositivo. Con il tuo consenso, Denoti sincronizza le modifiche tra dispositivi verificati con crittografia end-to-end. Il server le elimina alla conferma del salvataggio, al più tardi dopo 30 giorni.';
 
   @override
-  String get sourceCode => 'Codice sorgente su GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Attività singole e ricorrenti.';
 
   @override

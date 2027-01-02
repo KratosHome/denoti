@@ -1272,7 +1272,6 @@
   "localDevice": "Entri hanya di perangkat ini",
   "settingsDevice": "Di perangkat ini",
   "storagePrivacy": "Catatan disimpan di perangkat ini. Dengan izinmu, Denoti menyinkronkan perubahan antarperangkat terverifikasi dengan enkripsi ujung ke ujung. Server menghapus perubahan setelah penyimpanan dikonfirmasi atau paling lambat setelah 30 hari.",
-  "sourceCode": "Kode sumber di GitHub",
   "welcomeTasksDetail": "Tugas sekali saja dan tugas berulang.",
   "subtaskList": "Subtugas",
   "subtaskAdd": "Tambah subtugas",

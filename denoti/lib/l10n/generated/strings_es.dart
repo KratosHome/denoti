@@ -4160,9 +4160,6 @@ class StringsEs extends Strings {
       'Las entradas se guardan en este dispositivo. Con tu permiso, Denoti sincroniza los cambios entre dispositivos verificados con cifrado de extremo a extremo. El servidor los elimina cuando se confirma que se guardaron o, como máximo, a los 30 días.';
 
   @override
-  String get sourceCode => 'Código fuente en GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Tareas puntuales y recurrentes.';
 
   @override

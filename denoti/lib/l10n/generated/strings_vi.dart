@@ -4123,9 +4123,6 @@ class StringsVi extends Strings {
       'Nhật ký được lưu trên thiết bị này. Khi bạn đồng ý, Denoti đồng bộ các thay đổi giữa những thiết bị đã xác minh bằng mã hóa đầu cuối. Máy chủ xóa các thay đổi sau khi có xác nhận đã lưu hoặc chậm nhất sau 30 ngày.';
 
   @override
-  String get sourceCode => 'Mã nguồn trên GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Việc cần làm một lần và việc lặp lại.';
 
   @override

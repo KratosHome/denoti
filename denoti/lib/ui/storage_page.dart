@@ -1,13 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection_page.dart';
-
-const _sourceUrl = 'https://github.com/KratosHome/denoti';
 
 extension StorageDevice on TargetPlatform {
   IconData get storageIcon => switch (this) {
@@ -117,38 +113,6 @@ class _StoragePage extends StatelessWidget {
   final Widget? accountAction;
   final bool showBackup;
 
-  Future<void> _openSource(BuildContext context) async {
-    try {
-      if (await launchUrl(
-        Uri.parse(_sourceUrl),
-        mode: LaunchMode.externalApplication,
-      )) {
-        return;
-      }
-    } on PlatformException {
-      // The platform may have no default browser.
-    } on MissingPluginException {
-      // Keep the address available even without a registered URL handler.
-    }
-    if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(Strings.of(context).sourceCode),
-        content: const SelectableText(
-          _sourceUrl,
-          textDirection: TextDirection.ltr,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(Strings.of(context).close),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -237,7 +201,7 @@ class _StoragePage extends StatelessWidget {
                             border: Border.all(color: context.palette.border),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                            padding: const EdgeInsets.all(20),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -271,21 +235,6 @@ class _StoragePage extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(s.syncPrivacy, style: _body(context)),
-                                const SizedBox(height: 4),
-                                TextButton.icon(
-                                  key: const ValueKey('storage-source-code'),
-                                  onPressed: () => _openSource(context),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: context.palette.accent,
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: const Size(44, 44),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.open_in_new_rounded,
-                                    size: 18,
-                                  ),
-                                  label: Text(s.sourceCode),
-                                ),
                               ],
                             ),
                           ),

@@ -1272,7 +1272,6 @@
   "localDevice": "Je dagboek alleen op dit apparaat",
   "settingsDevice": "Op dit apparaat",
   "storagePrivacy": "Je dagboek staat op dit apparaat. Met je toestemming synchroniseert Denoti wijzigingen tussen geverifieerde apparaten met end-to-endversleuteling. De server verwijdert wijzigingen zodra de opslag is bevestigd, uiterlijk na 30 dagen.",
-  "sourceCode": "Broncode op GitHub",
   "welcomeTasksDetail": "Eenmalige en terugkerende taken.",
   "subtaskList": "Subtaken",
   "subtaskAdd": "Subtaak toevoegen",

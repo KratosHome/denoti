@@ -4163,9 +4163,6 @@ class StringsFr extends Strings {
       'Vos entrées sont enregistrées sur cet appareil. Avec votre accord, Denoti synchronise les modifications entre appareils vérifiés avec un chiffrement de bout en bout. Le serveur les supprime dès confirmation de leur enregistrement, au plus tard après 30 jours.';
 
   @override
-  String get sourceCode => 'Code source sur GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Tâches ponctuelles et récurrentes.';
 
   @override

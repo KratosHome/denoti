@@ -4111,9 +4111,6 @@ class StringsBn extends Strings {
       'এন্ট্রিগুলো এই ডিভাইসে সংরক্ষিত থাকে। আপনার অনুমতি নিয়ে Denoti এন্ড-টু-এন্ড এনক্রিপশনের মাধ্যমে যাচাই করা ডিভাইসগুলোর মধ্যে পরিবর্তন সিঙ্ক করে। সংরক্ষণ নিশ্চিত হলে বা সর্বোচ্চ ৩০ দিন পর সার্ভার পরিবর্তনগুলো মুছে দেয়।';
 
   @override
-  String get sourceCode => 'GitHub-এ সোর্স কোড';
-
-  @override
   String get welcomeTasksDetail => 'একবারের কাজ ও নিয়মিত কাজ।';
 
   @override

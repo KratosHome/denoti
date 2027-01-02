@@ -1272,7 +1272,6 @@
   "localDevice": "Nhật ký chỉ lưu trên thiết bị này",
   "settingsDevice": "Trên thiết bị này",
   "storagePrivacy": "Nhật ký được lưu trên thiết bị này. Khi bạn đồng ý, Denoti đồng bộ các thay đổi giữa những thiết bị đã xác minh bằng mã hóa đầu cuối. Máy chủ xóa các thay đổi sau khi có xác nhận đã lưu hoặc chậm nhất sau 30 ngày.",
-  "sourceCode": "Mã nguồn trên GitHub",
   "welcomeTasksDetail": "Việc cần làm một lần và việc lặp lại.",
   "subtaskList": "Việc phụ",
   "subtaskAdd": "Thêm việc phụ",

@@ -1272,7 +1272,6 @@
   "localDevice": "日记只保存在这台设备上",
   "settingsDevice": "保存在这台设备上",
   "storagePrivacy": "日记保存在此设备上。经你同意，Denoti 会在已验证的设备间使用端到端加密同步更改。服务器会在收到保存确认后删除更改，最长保留 30 天。",
-  "sourceCode": "查看 GitHub 上的源代码",
   "welcomeTasksDetail": "设置一次性任务和重复任务。",
   "subtaskList": "子任务",
   "subtaskAdd": "添加子任务",

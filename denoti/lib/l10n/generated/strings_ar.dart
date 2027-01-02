@@ -4078,9 +4078,6 @@ class StringsAr extends Strings {
       'تُحفظ التدوينات على هذا الجهاز. بموافقتك، يزامن Denoti التغييرات بين الأجهزة التي تم التحقق منها باستخدام التشفير التام بين الطرفين. يحذف الخادم التغييرات عند تأكيد حفظها أو بعد 30 يومًا كحد أقصى.';
 
   @override
-  String get sourceCode => 'الشيفرة المصدرية على GitHub';
-
-  @override
   String get welcomeTasksDetail => 'مهام لمرة واحدة ومهام متكررة.';
 
   @override

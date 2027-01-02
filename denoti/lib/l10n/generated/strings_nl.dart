@@ -4161,9 +4161,6 @@ class StringsNl extends Strings {
       'Je dagboek staat op dit apparaat. Met je toestemming synchroniseert Denoti wijzigingen tussen geverifieerde apparaten met end-to-endversleuteling. De server verwijdert wijzigingen zodra de opslag is bevestigd, uiterlijk na 30 dagen.';
 
   @override
-  String get sourceCode => 'Broncode op GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Eenmalige en terugkerende taken.';
 
   @override

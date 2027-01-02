@@ -3914,9 +3914,6 @@ class StringsZh extends Strings {
       '日记保存在此设备上。经你同意，Denoti 会在已验证的设备间使用端到端加密同步更改。服务器会在收到保存确认后删除更改，最长保留 30 天。';
 
   @override
-  String get sourceCode => '查看 GitHub 上的源代码';
-
-  @override
   String get welcomeTasksDetail => '设置一次性任务和重复任务。';
 
   @override

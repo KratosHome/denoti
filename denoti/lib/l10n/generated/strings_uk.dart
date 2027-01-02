@@ -4110,9 +4110,6 @@ class StringsUk extends Strings {
       'Записи зберігаються на цьому пристрої. За твоєю згодою Denoti синхронізує зміни між перевіреними пристроями з наскрізним шифруванням. Сервер видаляє зміни після підтвердження збереження або через 30 днів.';
 
   @override
-  String get sourceCode => 'Вихідний код на GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Разові задачі та задачі з повторами.';
 
   @override

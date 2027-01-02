@@ -193,19 +193,6 @@ void main() {
           await tap(_key('language-uk'));
           await tap(find.text(strings.sync));
           await capture('storage', 'from-welcome');
-          final messenger =
-              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-          const launcher = MethodChannel('plugins.flutter.io/url_launcher');
-          messenger.setMockMethodCallHandler(launcher, (_) async => false);
-          addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
-          await tap(_key('storage-source-code'));
-          expect(
-            find.text('https://github.com/KratosHome/denoti'),
-            findsOneWidget,
-          );
-          await capture('source-link', 'offline');
-          await t.binding.handlePopRoute();
-          await t.pumpAndSettle();
           await tap(find.text(strings.goJournal));
           await capture('day', 'empty');
           await t.pumpWidget(const SizedBox.shrink());

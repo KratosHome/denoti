@@ -1272,7 +1272,6 @@
   "localDevice": "Entrées sur cet appareil uniquement",
   "settingsDevice": "Sur cet appareil",
   "storagePrivacy": "Vos entrées sont enregistrées sur cet appareil. Avec votre accord, Denoti synchronise les modifications entre appareils vérifiés avec un chiffrement de bout en bout. Le serveur les supprime dès confirmation de leur enregistrement, au plus tard après 30 jours.",
-  "sourceCode": "Code source sur GitHub",
   "welcomeTasksDetail": "Tâches ponctuelles et récurrentes.",
   "subtaskList": "Sous-tâches",
   "subtaskAdd": "Ajouter une sous-tâche",

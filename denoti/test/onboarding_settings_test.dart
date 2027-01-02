@@ -34,13 +34,14 @@ extension on WidgetTester {
     final card = _key('storage-sync-card');
     final price = find.text(s.settingsPrice);
     final privacy = find.text(s.syncPrivacy);
-    final link = _key('storage-source-code');
-    for (final item in [price, privacy, link]) {
+    for (final item in [price, privacy]) {
       expect(find.descendant(of: card, matching: item), findsOneWidget);
     }
-    expect(find.text(s.sourceCode), findsOneWidget);
     expect(getRect(privacy).top, greaterThanOrEqualTo(getRect(price).bottom));
-    expect(getRect(link).top, greaterThanOrEqualTo(getRect(privacy).bottom));
+    expect(
+      find.textContaining(RegExp('github', caseSensitive: false)),
+      findsNothing,
+    );
   }
 
   Future<void> open(JournalStore store, Size size, {double scale = 1}) async {
@@ -451,40 +452,17 @@ void main() {
     }
   });
 
-  for (final browserAvailable in [true, false]) {
-    testWidgets(
-      'Source link opens GitHub or shows its URL (browser: $browserAvailable)',
-      (t) async {
-        final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        const channel = MethodChannel('plugins.flutter.io/url_launcher');
-        final requests = <MethodCall>[];
-        messenger.setMockMethodCallHandler(channel, (call) async {
-          requests.add(call);
-          return browserAvailable;
-        });
-        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-        await t.open(store, const Size(360, 510));
-        final s = t.strings;
-        await t.choose(find.text(s.sync));
-        expect(find.text(s.storagePrivacy), findsOneWidget);
-        expect(find.text(s.settingsSoon), findsOneWidget);
-        t.expectSyncCard(s);
-        expect(requests, isEmpty);
-        await t.choose(_key('storage-source-code'));
-        const url = 'https://github.com/KratosHome/denoti';
-        expect(requests.single.method, 'launch');
-        expect(requests.single.arguments['url'], url);
-        expect(requests.single.arguments['useWebView'], isFalse);
-        expect(requests.single.arguments['useSafariVC'], isFalse);
-        expect(
-          find.text(url),
-          browserAvailable ? findsNothing : findsOneWidget,
-        );
-        expect(store.started, isFalse);
-      },
-    );
-  }
+  testWidgets('Welcome shows storage details without a repository link', (
+    t,
+  ) async {
+    await t.open(store, const Size(360, 510));
+    final s = t.strings;
+    await t.choose(find.text(s.sync));
+    expect(find.text(s.storagePrivacy), findsOneWidget);
+    expect(find.text(s.settingsSoon), findsOneWidget);
+    t.expectSyncCard(s);
+    expect(store.started, isFalse);
+  });
 
   for (final (platform, size, scale) in [
     (TargetPlatform.iOS, const Size(320, 568), 1.5),

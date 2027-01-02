@@ -4145,9 +4145,6 @@ class StringsPt extends Strings {
       'As entradas ficam salvas neste dispositivo. Com sua permissão, o Denoti sincroniza alterações entre dispositivos verificados com criptografia de ponta a ponta. O servidor exclui as alterações após a confirmação de que foram salvas ou, no máximo, após 30 dias.';
 
   @override
-  String get sourceCode => 'Código-fonte no GitHub';
-
-  @override
   String get welcomeTasksDetail => 'Tarefas únicas e recorrentes.';
 
   @override

@@ -1272,7 +1272,6 @@
   "localDevice": "Einträge nur auf diesem Gerät",
   "settingsDevice": "Auf diesem Gerät",
   "storagePrivacy": "Deine Einträge werden auf diesem Gerät gespeichert. Mit deiner Zustimmung synchronisiert Denoti Änderungen zwischen verifizierten Geräten mit Ende-zu-Ende-Verschlüsselung. Der Server löscht die Änderungen nach Bestätigung der Speicherung, spätestens nach 30 Tagen.",
-  "sourceCode": "Quellcode auf GitHub",
   "welcomeTasksDetail": "Einmalige und wiederkehrende Aufgaben.",
   "subtaskList": "Unteraufgaben",
   "subtaskAdd": "Unteraufgabe hinzufügen",

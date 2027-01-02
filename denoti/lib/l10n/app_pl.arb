@@ -1272,7 +1272,6 @@
   "localDevice": "Wpisy tylko na tym urządzeniu",
   "settingsDevice": "Na tym urządzeniu",
   "storagePrivacy": "Wpisy są przechowywane na tym urządzeniu. Za Twoją zgodą Denoti synchronizuje zmiany między zweryfikowanymi urządzeniami z szyfrowaniem end-to-end. Serwer usuwa zmiany po potwierdzeniu ich zapisania lub najpóźniej po 30 dniach.",
-  "sourceCode": "Kod źródłowy na GitHubie",
   "welcomeTasksDetail": "Zadania jednorazowe i cykliczne.",
   "subtaskList": "Podzadania",
   "subtaskAdd": "Dodaj podzadanie",

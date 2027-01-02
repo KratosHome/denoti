@@ -1524,7 +1524,6 @@
   "localDevice": "Entries only on this device",
   "settingsDevice": "On this device",
   "storagePrivacy": "Entries are stored on this device. With your permission, Denoti syncs changes between verified devices using end-to-end encryption. The server deletes changes once the receiving device confirms it saved them or after 30 days, whichever comes first.",
-  "sourceCode": "Source code on GitHub",
   "welcomeTasksDetail": "One-time and recurring tasks.",
   "subtaskList": "Subtasks",
   "subtaskAdd": "Add subtask",

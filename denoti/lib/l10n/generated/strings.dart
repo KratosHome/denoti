@@ -7762,12 +7762,6 @@ abstract class Strings {
   /// **'Entries are stored on this device. With your permission, Denoti syncs changes between verified devices using end-to-end encryption. The server deletes changes once the receiving device confirms it saved them or after 30 days, whichever comes first.'**
   String get storagePrivacy;
 
-  /// No description provided for @sourceCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Source code on GitHub'**
-  String get sourceCode;
-
   /// No description provided for @welcomeTasksDetail.
   ///
   /// In en, this message translates to:

@@ -2393,6 +2393,18 @@ class StringsPt extends Strings {
   String get holidayWorldMentalHealthDay => 'Dia Mundial da Saúde Mental';
 
   @override
+  String get holidayWorldChildrensDay => 'Dia Mundial da Criança';
+
+  @override
+  String get holidayWorldMeditationDay => 'Dia Mundial da Meditação';
+
+  @override
+  String get holidayUkraineUnity => 'Dia da Unidade da Ucrânia';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentecostes';
+
+  @override
   String get holidayBirthday => 'Aniversário';
 
   @override

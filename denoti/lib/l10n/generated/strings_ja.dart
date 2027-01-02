@@ -2290,6 +2290,18 @@ class StringsJa extends Strings {
   String get holidayWorldMentalHealthDay => '世界メンタルヘルスデー';
 
   @override
+  String get holidayWorldChildrensDay => '世界子どもの日';
+
+  @override
+  String get holidayWorldMeditationDay => '世界瞑想デー';
+
+  @override
+  String get holidayUkraineUnity => 'ウクライナ統一の日';
+
+  @override
+  String get holidayUkraineTrinity => '聖霊降臨祭';
+
+  @override
   String get holidayBirthday => '誕生日';
 
   @override

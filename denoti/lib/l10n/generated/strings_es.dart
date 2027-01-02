@@ -2400,6 +2400,18 @@ class StringsEs extends Strings {
   String get holidayWorldMentalHealthDay => 'Día Mundial de la Salud Mental';
 
   @override
+  String get holidayWorldChildrensDay => 'Día Mundial de la Infancia';
+
+  @override
+  String get holidayWorldMeditationDay => 'Día Mundial de la Meditación';
+
+  @override
+  String get holidayUkraineUnity => 'Día de la Unidad de Ucrania';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentecostés';
+
+  @override
   String get holidayBirthday => 'Cumpleaños';
 
   @override

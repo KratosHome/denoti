@@ -2375,6 +2375,18 @@ class StringsTr extends Strings {
   String get holidayWorldMentalHealthDay => 'Dünya Ruh Sağlığı Günü';
 
   @override
+  String get holidayWorldChildrensDay => 'Dünya Çocuk Günü';
+
+  @override
+  String get holidayWorldMeditationDay => 'Dünya Meditasyon Günü';
+
+  @override
+  String get holidayUkraineUnity => 'Ukrayna Birlik Günü';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentekost';
+
+  @override
   String get holidayBirthday => 'Doğum günü';
 
   @override

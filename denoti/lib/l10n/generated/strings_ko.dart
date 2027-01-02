@@ -2293,6 +2293,18 @@ class StringsKo extends Strings {
   String get holidayWorldMentalHealthDay => '세계 정신건강의 날';
 
   @override
+  String get holidayWorldChildrensDay => '세계 어린이의 날';
+
+  @override
+  String get holidayWorldMeditationDay => '세계 명상의 날';
+
+  @override
+  String get holidayUkraineUnity => '우크라이나 통일의 날';
+
+  @override
+  String get holidayUkraineTrinity => '성령 강림절';
+
+  @override
   String get holidayBirthday => '생일';
 
   @override

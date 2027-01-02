@@ -2404,6 +2404,18 @@ class StringsNl extends Strings {
       'Werelddag van de Geestelijke Gezondheid';
 
   @override
+  String get holidayWorldChildrensDay => 'Wereldkinderdag';
+
+  @override
+  String get holidayWorldMeditationDay => 'Wereldmeditatiedag';
+
+  @override
+  String get holidayUkraineUnity => 'Dag van de Eenheid van Oekraïne';
+
+  @override
+  String get holidayUkraineTrinity => 'Pinksteren';
+
+  @override
   String get holidayBirthday => 'Verjaardag';
 
   @override

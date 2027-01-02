@@ -2406,6 +2406,18 @@ class StringsFr extends Strings {
       'Journée mondiale de la santé mentale';
 
   @override
+  String get holidayWorldChildrensDay => 'Journée mondiale de l’enfance';
+
+  @override
+  String get holidayWorldMeditationDay => 'Journée mondiale de la méditation';
+
+  @override
+  String get holidayUkraineUnity => 'Journée de l’unité de l’Ukraine';
+
+  @override
+  String get holidayUkraineTrinity => 'Pentecôte';
+
+  @override
   String get holidayBirthday => 'Anniversaire';
 
   @override

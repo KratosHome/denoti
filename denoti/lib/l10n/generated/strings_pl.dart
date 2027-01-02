@@ -2391,6 +2391,18 @@ class StringsPl extends Strings {
       'Światowy Dzień Zdrowia Psychicznego';
 
   @override
+  String get holidayWorldChildrensDay => 'Światowy Dzień Dziecka';
+
+  @override
+  String get holidayWorldMeditationDay => 'Światowy Dzień Medytacji';
+
+  @override
+  String get holidayUkraineUnity => 'Dzień Jedności Ukrainy';
+
+  @override
+  String get holidayUkraineTrinity => 'Zielone Świątki';
+
+  @override
   String get holidayBirthday => 'Urodziny';
 
   @override

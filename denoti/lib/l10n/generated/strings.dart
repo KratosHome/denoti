@@ -4504,6 +4504,30 @@ abstract class Strings {
   /// **'World Mental Health Day'**
   String get holidayWorldMentalHealthDay;
 
+  /// No description provided for @holidayWorldChildrensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Children’s Day'**
+  String get holidayWorldChildrensDay;
+
+  /// No description provided for @holidayWorldMeditationDay.
+  ///
+  /// In en, this message translates to:
+  /// **'World Meditation Day'**
+  String get holidayWorldMeditationDay;
+
+  /// No description provided for @holidayUkraineUnity.
+  ///
+  /// In en, this message translates to:
+  /// **'Unity Day of Ukraine'**
+  String get holidayUkraineUnity;
+
+  /// No description provided for @holidayUkraineTrinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Pentecost'**
+  String get holidayUkraineTrinity;
+
   /// No description provided for @holidayBirthday.
   ///
   /// In en, this message translates to:

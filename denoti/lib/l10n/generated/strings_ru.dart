@@ -2383,6 +2383,18 @@ class StringsRu extends Strings {
       'Всемирный день психического здоровья';
 
   @override
+  String get holidayWorldChildrensDay => 'Всемирный день ребёнка';
+
+  @override
+  String get holidayWorldMeditationDay => 'Всемирный день медитации';
+
+  @override
+  String get holidayUkraineUnity => 'День Соборности Украины';
+
+  @override
+  String get holidayUkraineTrinity => 'Троица';
+
+  @override
   String get holidayBirthday => 'День рождения';
 
   @override

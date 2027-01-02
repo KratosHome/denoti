@@ -2377,6 +2377,18 @@ class StringsBn extends Strings {
   String get holidayWorldMentalHealthDay => 'বিশ্ব মানসিক স্বাস্থ্য দিবস';
 
   @override
+  String get holidayWorldChildrensDay => 'বিশ্ব শিশু দিবস';
+
+  @override
+  String get holidayWorldMeditationDay => 'বিশ্ব ধ্যান দিবস';
+
+  @override
+  String get holidayUkraineUnity => 'ইউক্রেনের ঐক্য দিবস';
+
+  @override
+  String get holidayUkraineTrinity => 'পেন্টেকস্ট';
+
+  @override
   String get holidayBirthday => 'জন্মদিন';
 
   @override

@@ -2359,6 +2359,18 @@ class StringsAr extends Strings {
   String get holidayWorldMentalHealthDay => 'اليوم العالمي للصحة النفسية';
 
   @override
+  String get holidayWorldChildrensDay => 'اليوم العالمي للطفل';
+
+  @override
+  String get holidayWorldMeditationDay => 'اليوم العالمي للتأمل';
+
+  @override
+  String get holidayUkraineUnity => 'يوم وحدة أوكرانيا';
+
+  @override
+  String get holidayUkraineTrinity => 'عيد العنصرة';
+
+  @override
   String get holidayBirthday => 'عيد ميلادك';
 
   @override

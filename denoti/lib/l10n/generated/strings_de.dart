@@ -2405,6 +2405,18 @@ class StringsDe extends Strings {
       'Welttag der psychischen Gesundheit';
 
   @override
+  String get holidayWorldChildrensDay => 'Weltkindertag';
+
+  @override
+  String get holidayWorldMeditationDay => 'Weltmeditationstag';
+
+  @override
+  String get holidayUkraineUnity => 'Tag der Einheit der Ukraine';
+
+  @override
+  String get holidayUkraineTrinity => 'Pfingsten';
+
+  @override
   String get holidayBirthday => 'Geburtstag';
 
   @override

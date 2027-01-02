@@ -91,7 +91,7 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.mothersDay: (region: 'UA', date: DateTime(2027, 5, 9)),
   Holiday.internationalFamilyDay: (region: 'UA', date: DateTime(2027, 5, 15)),
   Holiday.worldOceansDay: (region: 'UA', date: DateTime(2027, 6, 8)),
-  Holiday.fathersDay: (region: 'UA', date: DateTime(2027, 6, 20)),
+  Holiday.fathersDay: (region: 'US', date: DateTime(2027, 6, 20)),
   Holiday.internationalYogaDay: (region: 'UA', date: DateTime(2027, 6, 21)),
   Holiday.internationalFriendshipDay: (
     region: 'UA',
@@ -99,4 +99,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   ),
   Holiday.internationalPeaceDay: (region: 'UA', date: DateTime(2027, 9, 21)),
   Holiday.worldMentalHealthDay: (region: 'UA', date: DateTime(2027, 10, 10)),
+  Holiday.worldChildrensDay: (region: 'UA', date: DateTime(2027, 11, 20)),
+  Holiday.worldMeditationDay: (region: 'UA', date: DateTime(2027, 12, 21)),
+  Holiday.ukraineUnity: (region: 'UA', date: DateTime(2027, 1, 22)),
+  Holiday.ukraineTrinity: (region: 'UA', date: DateTime(2027, 6, 20)),
 };

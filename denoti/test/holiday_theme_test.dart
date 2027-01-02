@@ -348,6 +348,10 @@ void main() {
     Holiday.internationalFriendshipDay,
     Holiday.internationalPeaceDay,
     Holiday.worldMentalHealthDay,
+    Holiday.worldChildrensDay,
+    Holiday.worldMeditationDay,
+    Holiday.ukraineUnity,
+    Holiday.ukraineTrinity,
   ]) {
     testWidgets(
       '${holiday.name} follows its local window without syncing the palette',
@@ -378,6 +382,9 @@ void main() {
         const animals = Holiday.worldAnimalDay;
         const kindness = Holiday.worldKindnessDay;
         const men = Holiday.internationalMensDay;
+        const children = Holiday.worldChildrensDay;
+        const meditation = Holiday.worldMeditationDay;
+        const trinity = Holiday.ukraineTrinity;
         final (before, firstDay, lastDay, after) = switch (holiday) {
           Holiday.womensDay || Holiday.nyepi => (null, 1, 12, patrick),
           patrick => (Holiday.womensDay, 13, 18, happiness),
@@ -390,9 +397,9 @@ void main() {
           family => (mothers, 12, 17, Holiday.vyshyvanka),
           Holiday.vyshyvanka || Holiday.waisak => (family, 18, day + 7, null),
           Holiday.eidAlAdha => (family, 21, day + 5, oceans),
-          oceans => (null, 1, 13, fathers),
-          fathers => (oceans, 14, 20, yoga),
-          yoga => (fathers, 21, 24, Holiday.ukraineConstitution),
+          oceans => (null, 1, 13, trinity),
+          fathers || trinity => (oceans, 14, 20, yoga),
+          yoga => (trinity, 21, 24, Holiday.ukraineConstitution),
           Holiday.ukraineConstitution => (yoga, 25, day + 7, null),
           Holiday.italyRepublic => (null, day - 7, 4, oceans),
           Holiday.portugalDay || Holiday.dragonBoat => (oceans, 9, 14, fathers),
@@ -426,9 +433,12 @@ void main() {
           Holiday.spainNationalDay => (mentalHealth, 11, 19, null),
           Holiday.halloween => (null, 24, day + 6, kindness),
           kindness => (Holiday.halloween, 7, 15, men),
-          men => (kindness, 16, 26, null),
-          Holiday.thanksgiving => (men, 22, day + 7, null),
-          Holiday.uaeUnion => (men, day - 6, 9, null),
+          men => (kindness, 16, 19, children),
+          children => (men, 20, 27, null),
+          Holiday.thanksgiving => (children, 23, day + 7, null),
+          Holiday.uaeUnion => (children, day - 6, 9, null),
+          Holiday.saintNicholas => (null, day - 7, 13, meditation),
+          meditation => (Holiday.saintNicholas, 14, 22, Holiday.christmas),
           _ => (null, day - 7, day + 7, null),
         };
         final (phone, mac) = await _syncedJournals();
@@ -606,7 +616,21 @@ void main() {
       Holiday.halloween,
       Holiday.polandIndependence,
       DateTime(2027, 11, 6),
-      DateTime(2027, 11, 27),
+      DateTime(2027, 11, 28),
+    ),
+    (
+      'UA',
+      Holiday.saintNicholas,
+      Holiday.worldMeditationDay,
+      DateTime(2026, 12, 14),
+      DateTime(2027, 1, 9),
+    ),
+    (
+      'UA',
+      Holiday.worldMeditationDay,
+      Holiday.christmas,
+      DateTime(2026, 12, 23),
+      DateTime(2027, 1, 9),
     ),
     (
       'UA',
@@ -634,7 +658,7 @@ void main() {
       Holiday.halloween,
       Holiday.dayOfTheDead,
       DateTime(2027, 11, 1),
-      DateTime(2027, 11, 27),
+      DateTime(2027, 11, 28),
     ),
     (
       'CN',
@@ -697,14 +721,14 @@ void main() {
       Holiday.loyKrathong,
       Holiday.internationalMensDay,
       DateTime(2027, 11, 16),
-      DateTime(2027, 11, 27),
+      DateTime(2027, 11, 28),
     ),
     (
       'TH',
       Holiday.halloween,
       Holiday.loyKrathong,
       DateTime(2027, 11, 7),
-      DateTime(2027, 11, 27),
+      DateTime(2027, 11, 28),
     ),
     (
       'ID',
@@ -760,7 +784,7 @@ void main() {
       Holiday.turkeyRepublic,
       Holiday.halloween,
       DateTime(2027, 10, 30),
-      DateTime(2027, 11, 27),
+      DateTime(2027, 11, 28),
     ),
   ]) {
     testWidgets(
@@ -867,7 +891,11 @@ void main() {
         (10, 30, Holiday.halloween),
         (11, 7, Holiday.worldKindnessDay),
         (11, 16, Holiday.internationalMensDay),
-        (11, 27, null),
+        (11, 20, Holiday.worldChildrensDay),
+        (11, 28, null),
+        (12, 14, Holiday.worldMeditationDay),
+        (12, 23, Holiday.christmas),
+        (12, 29, Holiday.newYear),
       ]) {
         await _changeClock(t, DateTime(2027, month, day));
         expect(

@@ -93,6 +93,10 @@ enum Holiday {
   internationalFriendshipDay,
   internationalPeaceDay,
   worldMentalHealthDay,
+  worldChildrensDay,
+  worldMeditationDay,
+  ukraineUnity,
+  ukraineTrinity,
 }
 
 /// Civil dates use UTC midnight as a storage convention, never as an instant.
@@ -340,4 +344,13 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
   _fixed(Holiday.internationalFriendshipDay, null, 7, 30),
   _fixed(Holiday.internationalPeaceDay, null, 9, 21),
   _fixed(Holiday.worldMentalHealthDay, null, 10, 10),
+  _fixed(Holiday.worldChildrensDay, null, 11, 20),
+  _fixed(Holiday.worldMeditationDay, null, 12, 21),
+
+  _fixed(Holiday.ukraineUnity, 'UA', 1, 22),
+  HolidayRule(
+    Holiday.ukraineTrinity,
+    'UA',
+    (y, _) => orthodoxEaster(y).add(const Duration(days: 49)),
+  ),
 ]);

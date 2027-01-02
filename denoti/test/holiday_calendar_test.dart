@@ -66,7 +66,7 @@ void main() {
     }
     expect(local.resolve(tomorrow), (
       active: Holiday.worldOceansDay,
-      next: Holiday.fathersDay,
+      next: Holiday.ukraineTrinity,
       nextChange: DateTime.utc(2027, 6, 14),
     ));
     expect(
@@ -128,6 +128,20 @@ void main() {
         Holiday.fathersDay,
         Holiday.fathersDay,
         DateTime.utc(2026, 7, 6),
+      ),
+      (
+        'UA',
+        DateTime.utc(2027, 6, 20),
+        Holiday.ukraineTrinity,
+        Holiday.internationalYogaDay,
+        DateTime.utc(2027, 7, 6),
+      ),
+      (
+        'UA',
+        DateTime.utc(2027, 11, 20),
+        Holiday.internationalMensDay,
+        Holiday.worldChildrensDay,
+        DateTime.utc(2027, 11, 28),
       ),
       (
         'UA',
@@ -230,13 +244,14 @@ void main() {
     }
   });
 
-  test('Halloween yields to Kindness and then Men’s Day in Ukraine', () {
+  test('Ukraine switches from Halloween through World Children’s Day', () {
     final ua = calendar('UA');
-    final back = DateTime.utc(2027, 11, 27);
+    final back = DateTime.utc(2027, 11, 28);
     for (final (first, last, active, next) in const [
       (0, 6, Holiday.halloween, Holiday.worldKindnessDay),
       (7, 15, Holiday.worldKindnessDay, Holiday.internationalMensDay),
-      (16, 26, Holiday.internationalMensDay, null),
+      (16, 19, Holiday.internationalMensDay, Holiday.worldChildrensDay),
+      (20, 27, Holiday.worldChildrensDay, null),
     ]) {
       for (final moment in [
         DateTime(2027, 11, first),
@@ -482,6 +497,8 @@ void main() {
       (Holiday.internationalDogDay, 8, 26),
       (Holiday.internationalPeaceDay, 9, 21),
       (Holiday.worldMentalHealthDay, 10, 10),
+      (Holiday.worldChildrensDay, 11, 20),
+      (Holiday.worldMeditationDay, 12, 21),
     ]) {
       final date = DateTime.utc(2027, month, day);
       for (final region in [null, 'UA', 'PL', 'CA-QC']) {
@@ -525,7 +542,12 @@ void main() {
         for (final region in [null, 'UA', 'PL', 'CA-QC']) {
           final local = calendar(region);
           expect(local.celebration(holiday, DateTime(year)), date);
-          expect(local.resolve(date).active, holiday);
+          final trinity =
+              region == 'UA' && year == 2027 && holiday == Holiday.fathersDay;
+          expect(
+            local.resolve(date).active,
+            trinity ? Holiday.ukraineTrinity : holiday,
+          );
         }
       }
     }
@@ -551,33 +573,36 @@ void main() {
     expect(yoga.resolve(date).active, Holiday.internationalYogaDay);
   });
 
-  test('In Ukraine Yoga Day follows Father’s Day before Constitution Day', () {
-    final ua = calendar('UA');
-    final back = DateTime.utc(2027, 7, 6);
-    for (final (first, active, next, change) in const [
-      (14, Holiday.fathersDay, Holiday.internationalYogaDay, 21),
-      (21, Holiday.internationalYogaDay, Holiday.ukraineConstitution, 25),
-    ]) {
-      for (final moment in [
-        DateTime(2027, 6, first),
-        DateTime(2027, 6, change - 1, 23, 59),
+  test(
+    'In Ukraine Yoga Day follows Trinity before Constitution Day in 2027',
+    () {
+      final ua = calendar('UA');
+      final back = DateTime.utc(2027, 7, 6);
+      for (final (first, active, next, change) in const [
+        (14, Holiday.ukraineTrinity, Holiday.internationalYogaDay, 21),
+        (21, Holiday.internationalYogaDay, Holiday.ukraineConstitution, 25),
       ]) {
-        final schedule = ua.resolve(moment);
-        expect(schedule, (
-          active: active,
-          next: next,
-          nextChange: DateTime.utc(2027, 6, change),
-        ));
-        expect(ua.baseReturnDate(schedule), back);
+        for (final moment in [
+          DateTime(2027, 6, first),
+          DateTime(2027, 6, change - 1, 23, 59),
+        ]) {
+          final schedule = ua.resolve(moment);
+          expect(schedule, (
+            active: active,
+            next: next,
+            nextChange: DateTime.utc(2027, 6, change),
+          ));
+          expect(ua.baseReturnDate(schedule), back);
+        }
       }
-    }
-    expect(ua.resolve(DateTime(2027, 6, 25)), (
-      active: Holiday.ukraineConstitution,
-      next: null,
-      nextChange: back,
-    ));
-    expect(ua.resolve(back).active, isNull);
-  });
+      expect(ua.resolve(DateTime(2027, 6, 25)), (
+        active: Holiday.ukraineConstitution,
+        next: null,
+        nextChange: back,
+      ));
+      expect(ua.resolve(back).active, isNull);
+    },
+  );
 
   test('Friendship Day bridges regional July themes and Cat Day', () {
     final august = DateTime.utc(2027, 8, 16);
@@ -691,6 +716,18 @@ void main() {
         Holiday.turkeyChildren,
         Holiday.worldBookDay,
         DateTime.utc(2027, 4, 23),
+      ),
+      (
+        'UA',
+        Holiday.ukraineTrinity,
+        Holiday.fathersDay,
+        DateTime.utc(2027, 6, 20),
+      ),
+      (
+        'UA',
+        Holiday.ukraineTrinity,
+        Holiday.worldOceansDay,
+        DateTime.utc(2025, 6, 8),
       ),
       (
         'UA',
@@ -1397,12 +1434,10 @@ void main() {
       final other = us ? DateTime(2027, 10, 11) : DateTime(2027, 11, 25);
       expect(local.celebration(Holiday.thanksgiving, DateTime(2027)), date);
       final first = us
-          ? DateTime.utc(2027, 11, 22)
+          ? DateTime.utc(2027, 11, 23)
           : DateTime.utc(2027, 10, 11);
       expect(local.resolve(first.subtract(const Duration(minutes: 1))), (
-        active: us
-            ? Holiday.internationalMensDay
-            : Holiday.worldMentalHealthDay,
+        active: us ? Holiday.worldChildrensDay : Holiday.worldMentalHealthDay,
         next: Holiday.thanksgiving,
         nextChange: first,
       ));
@@ -1413,7 +1448,7 @@ void main() {
       ));
       expect(
         local.resolve(other).active,
-        us ? Holiday.worldMentalHealthDay : Holiday.internationalMensDay,
+        us ? Holiday.worldMentalHealthDay : Holiday.worldChildrensDay,
       );
     }
   });
@@ -1556,12 +1591,15 @@ void main() {
       Holiday.ukraineConstitution,
       Holiday.ukraineIndependence,
       Holiday.saintNicholas,
+      Holiday.ukraineUnity,
+      Holiday.ukraineTrinity,
     ]) {
       final day = holidayExamples[holiday]!.date;
       expect(ua.resolve(day).active, holiday);
       for (final region in ['PL', 'US', null]) {
         final overlap = switch (holiday) {
           Holiday.vyshyvanka => Holiday.internationalFamilyDay,
+          Holiday.ukraineTrinity => Holiday.fathersDay,
           Holiday.ukraineIndependence => Holiday.internationalDogDay,
           Holiday.ukraineConstitution when region == 'US' =>
             Holiday.usIndependence,
@@ -1577,11 +1615,39 @@ void main() {
       ua.celebration(Holiday.vyshyvanka, DateTime(2028, 1, 1)),
       DateTime.utc(2028, 5, 18),
     );
-    expect(ua.resolve(DateTime(2027, 12, 14)).next, Holiday.christmas);
-    expect(
-      ua.resolve(DateTime(2027, 12, 14)).nextChange,
-      DateTime.utc(2027, 12, 18),
-    );
+    for (final (year, month, day) in const [
+      (2025, 6, 8),
+      (2026, 5, 31),
+      (2027, 6, 20),
+      (2028, 6, 4),
+    ]) {
+      final date = DateTime.utc(year, month, day);
+      expect(ua.celebration(Holiday.ukraineTrinity, DateTime(year)), date);
+      expect(ua.resolve(date).active, Holiday.ukraineTrinity);
+    }
+  });
+
+  test('Unity Day starts after New Year and lasts through January 29', () {
+    final ua = calendar('UA');
+    final first = DateTime.utc(2027, 1, 15);
+    final back = DateTime.utc(2027, 1, 30);
+    expect(ua.resolve(DateTime(2027, 1, 9)), (
+      active: null,
+      next: Holiday.ukraineUnity,
+      nextChange: first,
+    ));
+    for (final day in [first, DateTime(2027, 1, 29, 23, 59)]) {
+      expect(
+        ua.celebration(Holiday.ukraineUnity, day),
+        DateTime.utc(2027, 1, 22),
+      );
+      expect(ua.resolve(day), (
+        active: Holiday.ukraineUnity,
+        next: null,
+        nextChange: back,
+      ));
+    }
+    expect(ua.resolve(back).active, isNull);
   });
 
   test('Cards use the celebration date, not window or overlap boundaries', () {
@@ -1615,8 +1681,8 @@ void main() {
     );
   });
 
-  test('All 89 IDs have rules, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 89);
+  test('All 93 IDs have rules, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 93);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -1733,18 +1799,34 @@ void main() {
     expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
   });
 
-  test('Christmas hands over to New Year before the base returns on Jan 9', () {
+  test('Meditation Day leads into Christmas and New Year until Jan 9', () {
     for (final region in [null, 'UA', 'US']) {
       final local = calendar(region);
-      final before = local.resolve(DateTime(2026, 12, 17));
-      expect(local.baseReturnDate(before), isNull);
+      final back = DateTime.utc(2027, 1, 9);
+      final first = DateTime.utc(2026, 12, 14);
+      final before = local.resolve(DateTime(2026, 12, 13, 23, 59));
+      expect(before, (
+        active: region == 'UA' ? Holiday.saintNicholas : null,
+        next: Holiday.worldMeditationDay,
+        nextChange: first,
+      ));
+      expect(local.baseReturnDate(before), region == 'UA' ? back : null);
+      for (final day in [first, DateTime(2026, 12, 22, 23, 59)]) {
+        final meditation = local.resolve(day);
+        expect(meditation, (
+          active: Holiday.worldMeditationDay,
+          next: Holiday.christmas,
+          nextChange: DateTime.utc(2026, 12, 23),
+        ));
+        expect(local.baseReturnDate(meditation), back);
+      }
+      expect(local.resolve(DateTime(2026, 12, 23)).active, Holiday.christmas);
       final christmas = local.resolve(DateTime(2026, 12, 28, 23, 59));
       expect(christmas, (
         active: Holiday.christmas,
         next: Holiday.newYear,
         nextChange: DateTime.utc(2026, 12, 29),
       ));
-      final back = DateTime.utc(2027, 1, 9);
       expect(local.baseReturnDate(christmas), back);
       for (final day in [
         DateTime(2026, 12, 29),

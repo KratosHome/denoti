@@ -101,6 +101,10 @@ extension HolidayLabel on Holiday {
     Holiday.internationalFriendshipDay => s.holidayInternationalFriendshipDay,
     Holiday.internationalPeaceDay => s.holidayInternationalPeaceDay,
     Holiday.worldMentalHealthDay => s.holidayWorldMentalHealthDay,
+    Holiday.worldChildrensDay => s.holidayWorldChildrensDay,
+    Holiday.worldMeditationDay => s.holidayWorldMeditationDay,
+    Holiday.ukraineUnity => s.holidayUkraineUnity,
+    Holiday.ukraineTrinity => s.holidayUkraineTrinity,
     Holiday.birthday => s.holidayBirthday,
   };
 }

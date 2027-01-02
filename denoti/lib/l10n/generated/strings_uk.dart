@@ -2375,6 +2375,18 @@ class StringsUk extends Strings {
       'Всесвітній день психічного здоров’я';
 
   @override
+  String get holidayWorldChildrensDay => 'Всесвітній день дитини';
+
+  @override
+  String get holidayWorldMeditationDay => 'Всесвітній день медитації';
+
+  @override
+  String get holidayUkraineUnity => 'День Соборності України';
+
+  @override
+  String get holidayUkraineTrinity => 'Трійця';
+
+  @override
   String get holidayBirthday => 'День народження';
 
   @override
